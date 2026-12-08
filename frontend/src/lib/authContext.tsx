@@ -17,11 +17,10 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 interface AuthProviderProps {
   children: ReactNode;
-  // shortcut: auto-sign-in adam_student in mock mode until Wave 5 LoginPage + RoleGuard land
   autoLoginMockChild?: boolean;
 }
 
-export function AuthProvider({ children, autoLoginMockChild = true }: AuthProviderProps) {
+export function AuthProvider({ children, autoLoginMockChild = false }: AuthProviderProps) {
   const [user, setUser] = useState<UserDTO | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [initialPreferences, setInitialPreferences] = useState<LearningPreferencesDTO | null>(null);

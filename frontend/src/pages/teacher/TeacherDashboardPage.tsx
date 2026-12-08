@@ -1,0 +1,421 @@
+import type {
+  LearningActivityDTO,
+  ReportExportFormat,
+  TeacherAnalyticsResponse,
+  TeacherStudentSummaryDTO,
+} from "@bijak-ppdk/shared";
+import { ArrowRight, Download, FileSpreadsheet, Leaf, Star } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router";
+import { apiClient } from "../../lib/apiClient";
+import { Button } from "../../ui_components/Button";
+import {
+  EmptyState,
+  ErrorBanner,
+  formatDateTime,
+  formatDurationMs,
+  TableSkeleton,
+  triggerBlobDownload,
+} from "../WorkspaceStates";
+
+export function TeacherDashboardPage() {
+  const [students, setStudents] = useState<TeacherStudentSummaryDTO[]>([]);
+  const [activities, setActivities] = useState<LearningActivityDTO[]>([]);
+  const [analytics, setAnalytics] = useState<TeacherAnalyticsResponse | null>(null);
+
+  const [selectedStudentId, setSelectedStudentId] = useState("");
+  const [selectedActivityId, setSelectedActivityId] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [exportingFormat, setExportingFormat] = useState<ReportExportFormat | null>(null);
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [studentsRes, activitiesRes, analyticsRes] = await Promise.all([
+        apiClient.getTeacherStudents(),
+        apiClient.getActivities(),
+        apiClient.getTeacherAnalytics({
+          studentProfileId: selectedStudentId || undefined,
+          activityId: selectedActivityId || undefined,
+        }),
+      ]);
+      setStudents(studentsRes.students);
+      setActivities(activitiesRes.activities);
+      setAnalytics(analyticsRes);
+    } catch {
+      setError("Could not load class analytics right now. Check your connection and retry.");
+    } finally {
+      setLoading(false);
+    }
+  }, [selectedActivityId, selectedStudentId]);
+
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
+
+  const handleExport = async (format: ReportExportFormat) => {
+    setExportingFormat(format);
+    try {
+      const { blob, filename } = await apiClient.exportReport({
+        format,
+        studentProfileId: selectedStudentId || undefined,
+        activityId: selectedActivityId || undefined,
+      });
+      triggerBlobDownload(blob, filename);
+    } catch {
+      setError(`Failed to export ${format} report. Please retry.`);
+    } finally {
+      setExportingFormat(null);
+    }
+  };
+
+  const studentNameById = new Map(students.map((s) => [s.studentProfileId, s.fullName]));
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="font-display text-[1.75rem] font-bold leading-[1.3] text-[var(--color-ink)]">
+            Class Overview
+          </h1>
+          <p className="mt-1 max-w-[52ch] text-sm text-[var(--color-ink-muted)]">
+            Track learner accuracy, completion pace, sensory modes, and responsiveness.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            variant="primary"
+            size="floor"
+            loading={exportingFormat === "PDF"}
+            loadingLabel="Exporting PDF..."
+            onClick={() => void handleExport("PDF")}
+          >
+            <Download size={18} strokeWidth={2.25} aria-hidden="true" />
+            Export PDF
+          </Button>
+          <Button
+            variant="secondary"
+            size="floor"
+            loading={exportingFormat === "CSV"}
+            loadingLabel="Exporting CSV..."
+            onClick={() => void handleExport("CSV")}
+          >
+            <FileSpreadsheet size={18} strokeWidth={2.25} aria-hidden="true" />
+            Export CSV
+          </Button>
+        </div>
+      </div>
+
+      {/* Filter Toolbar */}
+      <section
+        aria-label="Analytics filters"
+        className="flex flex-wrap items-end gap-4 rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-4"
+      >
+        <div className="min-w-[200px] flex-1">
+          <label
+            htmlFor="filter-student"
+            className="block text-xs font-semibold text-[var(--color-ink-muted)]"
+          >
+            Student
+          </label>
+          <select
+            id="filter-student"
+            value={selectedStudentId}
+            onChange={(e) => setSelectedStudentId(e.target.value)}
+            className="mt-1 min-h-[48px] w-full rounded-[var(--radius-input)] border-2 border-[var(--color-border-interactive)] bg-[var(--color-surface)] px-3 py-2 text-sm font-medium text-[var(--color-ink)]"
+          >
+            <option value="">All Students</option>
+            {students.map((s) => (
+              <option key={s.studentProfileId} value={s.studentProfileId}>
+                {s.fullName} (@{s.username})
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="min-w-[200px] flex-1">
+          <label
+            htmlFor="filter-activity"
+            className="block text-xs font-semibold text-[var(--color-ink-muted)]"
+          >
+            Learning Activity
+          </label>
+          <select
+            id="filter-activity"
+            value={selectedActivityId}
+            onChange={(e) => setSelectedActivityId(e.target.value)}
+            className="mt-1 min-h-[48px] w-full rounded-[var(--radius-input)] border-2 border-[var(--color-border-interactive)] bg-[var(--color-surface)] px-3 py-2 text-sm font-medium text-[var(--color-ink)]"
+          >
+            <option value="">All Activities</option>
+            {activities.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.title}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {selectedStudentId || selectedActivityId ? (
+          <Button
+            variant="secondary"
+            size="floor"
+            onClick={() => {
+              setSelectedStudentId("");
+              setSelectedActivityId("");
+            }}
+          >
+            Clear Filters
+          </Button>
+        ) : null}
+      </section>
+
+      {error ? <ErrorBanner message={error} onRetry={() => void loadData()} /> : null}
+
+      {loading ? (
+        <TableSkeleton rows={5} />
+      ) : analytics ? (
+        <>
+          {/* 4-Column KPI Row */}
+          <section
+            aria-label="Summary metrics"
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+          >
+            <article className="rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-5">
+              <p className="text-xs font-semibold text-[var(--color-ink-muted)]">Avg Accuracy</p>
+              <p className="mt-2 text-3xl font-bold text-[var(--color-primary-text)] tabular-nums">
+                {analytics.avgAccuracyPct.toFixed(1)}%
+              </p>
+              <p className="mt-1 text-xs text-[var(--color-ink-muted)]">Across filtered attempts</p>
+            </article>
+
+            <article className="rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-5">
+              <p className="text-xs font-semibold text-[var(--color-ink-muted)]">
+                Avg Completion Time
+              </p>
+              <p className="mt-2 text-3xl font-bold text-[var(--color-ink)] tabular-nums">
+                {formatDurationMs(analytics.avgDurationMs)}
+              </p>
+              <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
+                Calm, self-paced duration
+              </p>
+            </article>
+
+            <article className="rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-5">
+              <p className="text-xs font-semibold text-[var(--color-ink-muted)]">Total Completed</p>
+              <p className="mt-2 text-3xl font-bold text-[var(--color-sage-text)] tabular-nums">
+                {analytics.totalAttempts}
+              </p>
+              <p className="mt-1 text-xs text-[var(--color-ink-muted)]">Synced progress records</p>
+            </article>
+
+            <article className="rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-5">
+              <p className="text-xs font-semibold text-[var(--color-ink-muted)]">
+                Avg Feedback p95
+              </p>
+              <p className="mt-2 text-3xl font-bold text-[var(--color-sky-text)] tabular-nums">
+                {analytics.avgFeedbackLatencyP95Ms !== null
+                  ? `${analytics.avgFeedbackLatencyP95Ms} ms`
+                  : "--"}
+              </p>
+              <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
+                Target &lt; 100 ms tap response
+              </p>
+            </article>
+          </section>
+
+          {/* Student Roster Table */}
+          <section aria-labelledby="students-heading" className="space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <h2
+                id="students-heading"
+                className="font-display text-lg font-bold text-[var(--color-ink)]"
+              >
+                Students ({students.length})
+              </h2>
+              <Link
+                to="/teacher/assignments"
+                className="inline-flex min-h-[48px] items-center gap-1.5 text-sm font-semibold text-[var(--color-primary-text)] hover:underline"
+              >
+                Manage First-Then Schedules
+                <ArrowRight size={16} strokeWidth={2.25} aria-hidden="true" />
+              </Link>
+            </div>
+
+            {students.length === 0 ? (
+              <EmptyState
+                title="No students enrolled yet"
+                description="Ask an administrator to create a student account to begin assigning activities."
+              />
+            ) : (
+              <div className="overflow-x-auto rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)]">
+                <table className="w-full border-collapse text-left text-sm">
+                  <thead className="sticky top-0 bg-[var(--color-surface-muted)] text-xs font-semibold text-[var(--color-ink-muted)]">
+                    <tr className="border-b-2 border-[var(--color-border-decorative)]">
+                      <th scope="col" className="px-4 py-3.5">
+                        Student
+                      </th>
+                      <th scope="col" className="px-4 py-3.5">
+                        Sensory Mode
+                      </th>
+                      <th scope="col" className="px-4 py-3.5">
+                        Latest Accuracy
+                      </th>
+                      <th scope="col" className="px-4 py-3.5">
+                        Completed
+                      </th>
+                      <th scope="col" className="px-4 py-3.5">
+                        Total Stars
+                      </th>
+                      <th scope="col" className="px-4 py-3.5 text-right">
+                        Profile &amp; Notes
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--color-border-decorative)]">
+                    {students.map((student) => (
+                      <tr key={student.studentProfileId} className="hover:bg-[var(--color-canvas)]">
+                        <td className="px-4 py-3.5">
+                          <p className="font-semibold text-[var(--color-ink)]">
+                            {student.fullName}
+                          </p>
+                          <p className="text-xs text-[var(--color-ink-muted)]">
+                            @{student.username}
+                          </p>
+                        </td>
+                        <td className="px-4 py-3.5">
+                          {student.calmMode ? (
+                            <span className="inline-flex whitespace-nowrap items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--color-primary)] bg-[var(--color-primary-soft)] px-3 py-1 text-xs font-semibold text-[var(--color-primary-text)]">
+                              <Leaf size={14} strokeWidth={2.25} aria-hidden="true" />
+                              Calm Mode On
+                            </span>
+                          ) : (
+                            <span className="inline-flex whitespace-nowrap items-center rounded-[var(--radius-pill)] border border-[var(--color-border-decorative)] bg-[var(--color-canvas)] px-3 py-1 text-xs font-semibold text-[var(--color-ink-muted)]">
+                              Standard Mode
+                            </span>
+                          )}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3.5 font-semibold tabular-nums">
+                          {student.latestAccuracyPct !== null
+                            ? `${student.latestAccuracyPct.toFixed(1)}%`
+                            : "--"}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3.5 tabular-nums">
+                          {student.completedCount}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3.5">
+                          <span className="inline-flex items-center gap-1 font-semibold text-[var(--color-amber-text)] tabular-nums">
+                            <Star
+                              size={14}
+                              strokeWidth={2.25}
+                              aria-hidden="true"
+                              className="text-[var(--color-amber)]"
+                            />
+                            {student.totalPoints}
+                          </span>
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3.5 text-right">
+                          <Link
+                            to={`/teacher/students/${student.studentProfileId}`}
+                            className="inline-flex min-h-[48px] whitespace-nowrap items-center gap-1.5 rounded-[var(--radius-input)] border-2 border-[var(--color-border-interactive)] bg-[var(--color-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--color-ink)] no-underline hover:bg-[var(--color-surface-muted)]"
+                          >
+                            View Profile
+                            <ArrowRight size={14} strokeWidth={2.25} aria-hidden="true" />
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
+          {/* Recent Progress Records */}
+          <section aria-labelledby="recent-progress-heading" className="space-y-3">
+            <h2
+              id="recent-progress-heading"
+              className="font-display text-lg font-bold text-[var(--color-ink)]"
+            >
+              Recent Activity Progress
+            </h2>
+
+            {analytics.recentProgress.length === 0 ? (
+              <EmptyState
+                title="No progress records match these filters"
+                description="Try clearing your student or activity filters, or assign a new activity."
+                action={
+                  <Link
+                    to="/teacher/assignments"
+                    className="inline-flex min-h-[48px] items-center rounded-[var(--radius-button)] bg-[var(--color-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--color-on-accent)] no-underline hover:bg-[var(--color-primary-hover)]"
+                  >
+                    Assign Activity
+                  </Link>
+                }
+              />
+            ) : (
+              <div className="overflow-x-auto rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)]">
+                <table className="w-full border-collapse text-left text-sm">
+                  <thead className="sticky top-0 bg-[var(--color-surface-muted)] text-xs font-semibold text-[var(--color-ink-muted)]">
+                    <tr className="border-b-2 border-[var(--color-border-decorative)]">
+                      <th scope="col" className="px-4 py-3.5">
+                        Student
+                      </th>
+                      <th scope="col" className="px-4 py-3.5">
+                        Activity
+                      </th>
+                      <th scope="col" className="px-4 py-3.5">
+                        Difficulty
+                      </th>
+                      <th scope="col" className="px-4 py-3.5">
+                        Accuracy
+                      </th>
+                      <th scope="col" className="px-4 py-3.5">
+                        Duration
+                      </th>
+                      <th scope="col" className="px-4 py-3.5">
+                        Feedback p95
+                      </th>
+                      <th scope="col" className="px-4 py-3.5">
+                        Completed At
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--color-border-decorative)]">
+                    {analytics.recentProgress.map((record) => (
+                      <tr key={record.id} className="hover:bg-[var(--color-canvas)]">
+                        <td className="px-4 py-3.5 font-semibold text-[var(--color-ink)]">
+                          {studentNameById.get(record.studentProfileId) ?? "Student"}
+                        </td>
+                        <td className="px-4 py-3.5">{record.activityTitle}</td>
+                        <td className="px-4 py-3.5 text-xs font-semibold text-[var(--color-ink-muted)]">
+                          {record.difficultyLevel}
+                        </td>
+                        <td className="px-4 py-3.5 font-semibold text-[var(--color-sage-text)] tabular-nums">
+                          {record.accuracyPct.toFixed(1)}%
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3.5 tabular-nums">
+                          {formatDurationMs(record.durationMs)}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs tabular-nums">
+                          {record.feedbackLatencyP95Ms !== null
+                            ? `${record.feedbackLatencyP95Ms} ms`
+                            : "--"}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3.5 text-xs text-[var(--color-ink-muted)] tabular-nums">
+                          {formatDateTime(record.attemptedAt)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        </>
+      ) : null}
+    </div>
+  );
+}

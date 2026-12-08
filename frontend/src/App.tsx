@@ -1,54 +1,73 @@
-import { Navigate, Route, Routes, useNavigate, useParams } from "react-router";
+import { Navigate, Route, Routes } from "react-router";
 import { AuthProvider } from "./lib/authContext";
 import { PreferencesProvider } from "./lib/preferencesContext";
+import { RoleGuard } from "./pages/RoleGuard";
+import { AdminAuditLogsPage } from "./pages/admin/AdminAuditLogsPage";
+import { AdminLayout } from "./pages/admin/AdminLayout";
+import { AdminUsersPage } from "./pages/admin/AdminUsersPage";
+import { LoginPage } from "./pages/auth/LoginPage";
+import { ActivityRunnerPage } from "./pages/child/ActivityRunnerPage";
 import { ChildHomePage } from "./pages/child/ChildHomePage";
 import { ChildLayout } from "./pages/child/ChildLayout";
 import { PreferencesPage } from "./pages/child/PreferencesPage";
 import { RewardsPage } from "./pages/child/RewardsPage";
-import { Button } from "./ui_components/Button";
-
-// shortcut: calm placeholder until Wave 3 ActivityRunnerPage + 4 plugins replace this route
-function ActivityComingSoonPlaceholder() {
-  const { slug } = useParams();
-  const navigate = useNavigate();
-
-  return (
-    <section
-      aria-labelledby="activity-placeholder-title"
-      className="mx-auto max-w-[640px] rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-8 text-center shadow-[var(--shadow-card)]"
-    >
-      <h1
-        id="activity-placeholder-title"
-        className="font-child text-[1.5rem] font-semibold text-[var(--color-ink)]"
-      >
-        Activity Ready Soon
-      </h1>
-      <p className="mt-2 font-child text-base text-[var(--color-ink-muted)]">
-        Selected activity:{" "}
-        <span className="font-semibold text-[var(--color-ink)]">{slug ?? "activity"}</span>.
-        Interactive activity plugins arrive in Wave 3.
-      </p>
-      <div className="mt-6 flex justify-center">
-        <Button size="child" variant="primary" onClick={() => navigate("/child")}>
-          Back to Board
-        </Button>
-      </div>
-    </section>
-  );
-}
+import { AssignmentsPage } from "./pages/teacher/AssignmentsPage";
+import { ManageRewardsPage } from "./pages/teacher/ManageRewardsPage";
+import { ReportsPage } from "./pages/teacher/ReportsPage";
+import { StudentDetailPage } from "./pages/teacher/StudentDetailPage";
+import { TeacherDashboardPage } from "./pages/teacher/TeacherDashboardPage";
+import { TeacherLayout } from "./pages/teacher/TeacherLayout";
 
 export function App() {
   return (
     <AuthProvider>
       <PreferencesProvider>
         <Routes>
-          <Route path="/child" element={<ChildLayout />}>
+          <Route path="/login" element={<LoginPage />} />
+
+          <Route
+            path="/child"
+            element={
+              <RoleGuard allowedRoles={["CHILD"]}>
+                <ChildLayout />
+              </RoleGuard>
+            }
+          >
             <Route index element={<ChildHomePage />} />
             <Route path="preferences" element={<PreferencesPage />} />
             <Route path="rewards" element={<RewardsPage />} />
-            <Route path="activity/:slug" element={<ActivityComingSoonPlaceholder />} />
+            <Route path="activity/:slug" element={<ActivityRunnerPage />} />
           </Route>
-          <Route path="*" element={<Navigate to="/child" replace />} />
+
+          <Route
+            path="/teacher"
+            element={
+              <RoleGuard allowedRoles={["TEACHER", "ADMIN"]}>
+                <TeacherLayout />
+              </RoleGuard>
+            }
+          >
+            <Route index element={<TeacherDashboardPage />} />
+            <Route path="students/:studentProfileId" element={<StudentDetailPage />} />
+            <Route path="assignments" element={<AssignmentsPage />} />
+            <Route path="rewards" element={<ManageRewardsPage />} />
+            <Route path="reports" element={<ReportsPage />} />
+          </Route>
+
+          <Route
+            path="/admin"
+            element={
+              <RoleGuard allowedRoles={["ADMIN"]}>
+                <AdminLayout />
+              </RoleGuard>
+            }
+          >
+            <Route index element={<Navigate to="/admin/users" replace />} />
+            <Route path="users" element={<AdminUsersPage />} />
+            <Route path="audit-logs" element={<AdminAuditLogsPage />} />
+          </Route>
+
+          <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
       </PreferencesProvider>
     </AuthProvider>

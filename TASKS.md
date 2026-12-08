@@ -30,7 +30,7 @@
 - [ ] Implement all repositories in `database/repository/` (strictly append-only `auditLogRepository.ts`)
 - [ ] Implement `backend/src/authentication/` (`authService.ts`, `rbacMiddleware.ts`, `auditLogger.ts`)
 - [ ] Implement `/api/v1/auth/*`, `/api/v1/admin/*`, and `/api/v1/health` routes
-- [ ] Build `LoginPage.tsx`, `AdminUsersPage.tsx`, and `AdminAuditLogsPage.tsx` (with loading/empty/error states)
+- [x] Build `LoginPage.tsx`, `AdminUsersPage.tsx`, and `AdminAuditLogsPage.tsx` (with loading/empty/error states)
 - [ ] **QA-5 Proof:** Write & pass `tests/integration/rbac.test.ts` (401/403 matrix + `ACCESS_DENIED` & admin `AuditLog` assertions)
 
 ---
@@ -45,7 +45,7 @@
 ---
 
 ## Slice 3 — Activity Plugin Engine, Audio Engine & 2 Core Activities *(Owner: Johan | QA-4: Performance `<100ms`)*
-- [ ] Build `ActivityRunnerPage.tsx` (100% plugin-agnostic host), `AudioEngine.ts` (preloaded Web Audio buffers + Web Speech TTS), and `latencyProbe.ts` + `LatencyHud.tsx`
+- [x] Build `ActivityRunnerPage.tsx` (100% plugin-agnostic host), `AudioEngine.ts` (preloaded Web Audio buffers + Web Speech TTS), and `latencyProbe.ts` + `LatencyHud.tsx`
 - [ ] Create flat SVG & lightweight audio assets for Sound Matching & Daily Living Routines
 - [ ] Build **Sound Matching** plugin (`frontend/src/activities/sound-matching/` — Animal & Instrument, 3 difficulties, "Hear It Again", gentle retry)
 - [ ] Build **Daily Living Routines** plugin (`frontend/src/activities/daily-living/` — ordered step tapping, 3 difficulties, gentle retry)
@@ -57,7 +57,7 @@
 - [ ] Create flat SVG assets for Money & Shopping (MYR coins/notes), Face-to-Emotion, Colour & Shape Sorting, and Rewards
 - [ ] Build **Money & Shopping** plugin (`frontend/src/activities/money-shopping/` — virtual basket + MYR payment matching)
 - [ ] Build **Face-to-Emotion Matching** plugin (`frontend/src/activities/emotion-matching/` — expressions to emotion labels + TTS)
-- [ ] Build `rewardService.ts`, `RewardCelebration.tsx` (static & silent in Calm Mode), `RewardsPage.tsx`, and Teacher `ManageRewardsPage.tsx`
+- [/] Build `rewardService.ts`, `RewardCelebration.tsx` (static & silent in Calm Mode), `RewardsPage.tsx`, and Teacher `ManageRewardsPage.tsx` *(Frontend UI complete; backend `rewardService.ts` pending)*
 - [ ] **QA-2 Proof:** Add 5th plugin **Colour & Shape Sorting** (`frontend/src/activities/colour-shape-sorting/`) in a clean standalone PR touching **0 core files** + write & pass `tests/integration/activityPlugins.test.ts`
 
 ---
@@ -67,7 +67,7 @@
 - [ ] Implement `backend/src/offline_sync/offlineSyncService.ts` (idempotent batch upsert by `clientRecordId`) and `POST /api/v1/offline-sync`
 - [ ] Implement `backend/src/services/{progressService,assignmentService,analyticsService,studentService}.ts` and corresponding `/api/v1/child/*`, `/api/v1/progress`, `/api/v1/teacher/*` routes
 - [ ] Implement `backend/src/reports/{pdfReportBuilder.ts,csvReportBuilder.ts}` (`pdfkit` PDF + RFC-4180 CSV) and `GET /api/v1/reports/export`
-- [ ] Build Teacher pages: `TeacherDashboardPage.tsx`, `AssignmentsPage.tsx`, `StudentDetailPage.tsx` (timestamped notes), `ReportsPage.tsx`
+- [x] Build Teacher pages: `TeacherDashboardPage.tsx`, `AssignmentsPage.tsx`, `StudentDetailPage.tsx` (timestamped notes), `ReportsPage.tsx`
 - [ ] **QA-3 Proof:** Write & pass `tests/integration/offlineSync.test.ts` (idempotency / zero duplicates) and `tests/e2e/offlineSync.spec.ts` (offline completion → reconnect → Teacher Dashboard update)
 
 ---

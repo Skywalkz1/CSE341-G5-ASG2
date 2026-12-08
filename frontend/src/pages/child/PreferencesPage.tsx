@@ -1,7 +1,10 @@
-import { CheckCircle2, Gauge, Leaf, MessageSquareText, Volume2 } from "lucide-react";
+import { CheckCircle2, Gauge, Leaf, LogOut, MessageSquareText, Volume2 } from "lucide-react";
 import { useState } from "react";
+import { useNavigate } from "react-router";
+import { useAuth } from "../../lib/authContext";
 import { usePreferences } from "../../lib/preferencesContext";
 import { audioEngine } from "../../ui_components/AudioEngine";
+import { Button } from "../../ui_components/Button";
 import { HearItAgainButton } from "../../ui_components/HearItAgainButton";
 
 const SPEECH_RATE_OPTIONS = [
@@ -66,8 +69,15 @@ function PreferenceToggleRow({
 }
 
 export function PreferencesPage() {
+  const navigate = useNavigate();
+  const { logout } = useAuth();
   const { preferences, updatePreferences } = usePreferences();
   const [isTestingVoice, setIsTestingVoice] = useState(false);
+
+  const handleSignOut = async () => {
+    await logout();
+    navigate("/login", { replace: true });
+  };
 
   const handleTestVoice = async () => {
     setIsTestingVoice(true);
@@ -188,6 +198,13 @@ export function PreferencesPage() {
           />
         </div>
       </section>
+
+      <div className="flex justify-end pt-2">
+        <Button size="floor" variant="secondary" onClick={() => void handleSignOut()}>
+          <LogOut size={18} strokeWidth={2.25} aria-hidden="true" />
+          Switch Account / Sign Out
+        </Button>
+      </div>
     </div>
   );
 }

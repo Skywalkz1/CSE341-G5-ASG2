@@ -3,17 +3,21 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { App } from "../../App";
-import { resetMockApiState } from "../../lib/mockApi";
+import { setAuthToken } from "../../lib/apiClient";
+import { mockApi, resetMockApiState } from "../../lib/mockApi";
 
 describe("Child workspace pages", () => {
   afterEach(() => {
     cleanup();
   });
 
-  beforeEach(() => {
+  beforeEach(async () => {
     resetMockApiState();
     sessionStorage.clear();
     delete document.documentElement.dataset.calmMode;
+    const res = await mockApi.login({ username: "adam_student", password: "Child@PPDK2026" });
+    setAuthToken(res.token);
+    sessionStorage.setItem("bijak_ppdk_session_token", res.token);
   });
 
   it("loads ChildHomePage with First-Then schedule, top strip controls, and live Calm Mode switch", async () => {

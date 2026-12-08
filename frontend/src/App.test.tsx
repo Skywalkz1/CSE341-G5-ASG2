@@ -25,7 +25,7 @@ describe("App shell", () => {
     );
 
     expect(
-      await screen.findByRole("heading", { level: 1, name: /Today's Learning Board/i }),
+      await screen.findByRole("heading", { level: 1, name: /Bijak PPDK/i }),
     ).toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveAttribute("id", "main-content");
 

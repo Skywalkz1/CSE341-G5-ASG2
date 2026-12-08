@@ -3,9 +3,10 @@ import { Leaf } from "lucide-react";
 export interface CalmModeToggleProps {
   calmMode: boolean;
   onToggle: () => void;
+  className?: string;
 }
 
-export function CalmModeToggle({ calmMode, onToggle }: CalmModeToggleProps) {
+export function CalmModeToggle({ calmMode, onToggle, className = "" }: CalmModeToggleProps) {
   return (
     <button
       type="button"
@@ -18,7 +19,10 @@ export function CalmModeToggle({ calmMode, onToggle }: CalmModeToggleProps) {
         calmMode
           ? "border-[var(--color-primary)] bg-[var(--color-primary-soft)] text-[var(--color-primary-text)]"
           : "border-[var(--color-border-interactive)] bg-[var(--color-surface)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]",
-      ].join(" ")}
+        className,
+      ]
+        .filter(Boolean)
+        .join(" ")}
     >
       <Leaf size={20} strokeWidth={2.25} aria-hidden="true" />
       <span>{calmMode ? "Calm Mode: On" : "Calm Mode: Off"}</span>

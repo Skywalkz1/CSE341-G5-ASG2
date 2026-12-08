@@ -5,7 +5,14 @@ const CHILD_ROUTES = [
   { path: "/child", heading: /Today's Learning Board/i },
   { path: "/child/preferences", heading: /Sound & Calm Settings/i },
   { path: "/child/rewards", heading: /My Stars & Stickers/i },
+  { path: "/child/activity/sound-matching?difficulty=EASY", heading: /Sound Matching/i },
 ] as const;
+
+async function signInViaDemoButton(page: Page, buttonPattern: RegExp) {
+  await page.goto("/login");
+  await expect(page.getByRole("heading", { level: 1, name: /Bijak PPDK/i })).toBeVisible();
+  await page.getByRole("button", { name: buttonPattern }).click();
+}
 
 async function assertChildAccessibilityInvariants(page: Page, routeLabel: string) {
   const axeResult = await new AxeBuilder({ page }).analyze();
@@ -51,7 +58,6 @@ async function assertChildAccessibilityInvariants(page: Page, routeLabel: string
       }
     }
 
-    // Check minimum 16px spacing between adjacent interactive controls on the same row
     const tightGaps: Array<{ a: string; b: string; gap: number }> = [];
     for (let i = 0; i < interactive.length; i += 1) {
       for (let j = i + 1; j < interactive.length; j += 1) {
@@ -93,11 +99,15 @@ async function assertChildAccessibilityInvariants(page: Page, routeLabel: string
   );
 }
 
-test.describe("QA-1: Child UI Accessibility, Touch Targets & Calm Mode", () => {
+test.describe("QA-1: Full Application Accessibility, Touch Targets & Calm Mode", () => {
   test("passes axe-core WCAG AA, >=48px/>=64px targets, >=16px gaps, and instant Calm Mode across child routes", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1024, height: 768 });
+    await signInViaDemoButton(page, /Adam.*Child/i);
+    await expect(
+      page.getByRole("heading", { level: 1, name: /Today's Learning Board/i }),
+    ).toBeVisible();
 
     for (const route of CHILD_ROUTES) {
       await page.goto(route.path);
@@ -105,18 +115,12 @@ test.describe("QA-1: Child UI Accessibility, Touch Targets & Calm Mode", () => {
       await assertChildAccessibilityInvariants(page, `${route.path} [Standard 1024x768]`);
     }
 
-    // Toggle Calm Mode via top-bar switch and verify immediate DOM + CSS state
     await page.goto("/child");
-    await expect(
-      page.getByRole("heading", { level: 1, name: /Today's Learning Board/i }),
-    ).toBeVisible();
-
-    const calmSwitch = page.getByRole("switch", { name: /Calm Mode: Off/i });
+    const calmSwitch = page.locator("header").getByRole("switch", { name: /Calm Mode: Off/i });
     await calmSwitch.click();
-    await expect(page.getByRole("switch", { name: /Calm Mode: On/i })).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
+    await expect(
+      page.locator("header").getByRole("switch", { name: /Calm Mode: On/i }),
+    ).toHaveAttribute("aria-checked", "true");
 
     const calmCss = await page.evaluate(() => {
       const htmlAttr = document.documentElement.dataset.calmMode;
@@ -135,12 +139,56 @@ test.describe("QA-1: Child UI Accessibility, Touch Targets & Calm Mode", () => {
     expect(calmCss.cardShadow).toBe("none");
     expect(calmCss.cardTransition).toBe("0s");
 
-    // Re-verify all routes under Calm Mode and Tablet Portrait (768x1024)
     await page.setViewportSize({ width: 768, height: 1024 });
     for (const route of CHILD_ROUTES) {
       await page.goto(route.path);
       await expect(page.getByRole("heading", { level: 1, name: route.heading })).toBeVisible();
       await assertChildAccessibilityInvariants(page, `${route.path} [Calm 768x1024]`);
+    }
+  });
+
+  test("passes axe-core WCAG AA across Teacher and Admin workspaces on desktop and tablet", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await signInViaDemoButton(page, /Cikgu Amina/i);
+
+    const teacherRoutes = [
+      { path: "/teacher", heading: /Class Overview/i },
+      { path: "/teacher/students/33333333-3333-4333-9333-333333333331", heading: /Adam/i },
+      { path: "/teacher/assignments", heading: /Activity Assignments/i },
+      { path: "/teacher/rewards", heading: /Manage Rewards/i },
+      { path: "/teacher/reports", heading: /Progress Reports/i },
+    ];
+
+    for (const route of teacherRoutes) {
+      await page.goto(route.path);
+      await expect(page.getByRole("heading", { level: 1, name: route.heading })).toBeVisible();
+      const axe = await new AxeBuilder({ page }).analyze();
+      expect(axe.violations, `Axe violations on ${route.path}`).toEqual([]);
+      const overflowX = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth,
+      );
+      expect(overflowX, `Horizontal overflow on ${route.path}`).toBe(false);
+    }
+
+    await page.getByRole("button", { name: /Sign Out/i }).click();
+    await signInViaDemoButton(page, /Admin PPDK/i);
+
+    const adminRoutes = [
+      { path: "/admin/users", heading: /User Directory/i },
+      { path: "/admin/audit-logs", heading: /System Audit Logs/i },
+    ];
+
+    for (const route of adminRoutes) {
+      await page.goto(route.path);
+      await expect(page.getByRole("heading", { level: 1, name: route.heading })).toBeVisible();
+      const axe = await new AxeBuilder({ page }).analyze();
+      expect(axe.violations, `Axe violations on ${route.path}`).toEqual([]);
+      const overflowX = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth,
+      );
+      expect(overflowX, `Horizontal overflow on ${route.path}`).toBe(false);
     }
   });
 });
