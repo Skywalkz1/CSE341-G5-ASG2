@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
-  <rect x="6" y="6" width="148" height="148" rx="28" fill="#FCEBC8" stroke="#C57616" stroke-width="3" />
+  <rect x="6" y="6" width="148" height="148" rx="28" fill="#E0CB9E" stroke="#9D5D12" stroke-width="3" />
   <!-- Botanical sage laurel leaves behind star -->
-  <path d="M40 116C28 96 30 70 46 52" stroke="#2E6F50" stroke-width="4" stroke-linecap="round" />
-  <path d="M120 116C132 96 130 70 114 52" stroke="#2E6F50" stroke-width="4" stroke-linecap="round" />
-  <ellipse cx="30" cy="84" rx="9" ry="5" transform="rotate(-25 30 84)" fill="#2E6F50" stroke="#1D292B" stroke-width="2" />
-  <ellipse cx="130" cy="84" rx="9" ry="5" transform="rotate(25 130 84)" fill="#2E6F50" stroke="#1D292B" stroke-width="2" />
-  <!-- Tactile sunlit gold storybook star -->
-  <path d="M80 28L94 58L127 62L103 85L109 118L80 102L51 118L57 85L33 62L66 58L80 28Z" fill="#F4C469" stroke="#1D292B" stroke-width="3.5" stroke-linejoin="round" />
-  <circle cx="80" cy="76" r="11" fill="#FBF7EE" stroke="#C57616" stroke-width="2.5" />
+  <path d="M40 116C28 96 30 70 46 52" stroke="#24573F" stroke-width="4" stroke-linecap="round" />
+  <path d="M120 116C132 96 130 70 114 52" stroke="#24573F" stroke-width="4" stroke-linecap="round" />
+  <ellipse cx="30" cy="84" rx="9" ry="5" transform="rotate(-25 30 84)" fill="#24573F" stroke="#182224" stroke-width="2" />
+  <ellipse cx="130" cy="84" rx="9" ry="5" transform="rotate(25 130 84)" fill="#24573F" stroke="#182224" stroke-width="2" />
+  <!-- Tactile honey-gold storybook star -->
+  <path d="M80 28L94 58L127 62L103 85L109 118L80 102L51 118L57 85L33 62L66 58L80 28Z" fill="#D8A84E" stroke="#182224" stroke-width="3.5" stroke-linejoin="round" />
+  <circle cx="80" cy="76" r="11" fill="#E5DBC7" stroke="#9D5D12" stroke-width="2.5" />
 </svg>

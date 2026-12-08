@@ -6,7 +6,7 @@ import type {
 } from "@bijak-ppdk/shared";
 import { DIFFICULTY_LEVELS } from "@bijak-ppdk/shared";
 import { ArrowDown, ArrowUp, CheckCircle2, Plus, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router";
 import { apiClient } from "../../lib/apiClient";
 import { Button } from "../../ui_components/Button";
@@ -14,10 +14,11 @@ import { EmptyState, ErrorBanner, TableSkeleton } from "../WorkspaceStates";
 
 export function AssignmentsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const initialStudentRef = useRef(searchParams.get("student") ?? "");
 
   const [students, setStudents] = useState<TeacherStudentSummaryDTO[]>([]);
   const [activities, setActivities] = useState<LearningActivityDTO[]>([]);
-  const [selectedStudentId, setSelectedStudentId] = useState(searchParams.get("student") ?? "");
+  const [selectedStudentId, setSelectedStudentId] = useState(initialStudentRef.current);
   const [assignments, setAssignments] = useState<ScheduleAssignmentDTO[]>([]);
 
   const [newActivityId, setNewActivityId] = useState("");
@@ -37,21 +38,20 @@ export function AssignmentsPage() {
       ]);
       setStudents(studentsRes.students);
       setActivities(activitiesRes.activities);
-      const initialStudent = selectedStudentId || studentsRes.students[0]?.studentProfileId || "";
+      const initialStudent =
+        initialStudentRef.current || studentsRes.students[0]?.studentProfileId || "";
       if (initialStudent) {
         setSelectedStudentId(initialStudent);
         const sched = await apiClient.getStudentScheduleForTeacher(initialStudent);
         setAssignments(sched.assignments);
       }
-      if (!newActivityId && activitiesRes.activities[0]) {
-        setNewActivityId(activitiesRes.activities[0].id);
-      }
+      setNewActivityId((prev) => prev || activitiesRes.activities[0]?.id || "");
     } catch {
       setError("Could not load assignments right now. Please retry.");
     } finally {
       setLoading(false);
     }
-  }, [newActivityId, selectedStudentId]);
+  }, []);
 
   useEffect(() => {
     void loadBootstrap();

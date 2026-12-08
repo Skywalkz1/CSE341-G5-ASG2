@@ -135,7 +135,7 @@ test.describe("QA-1: Full Application Accessibility, Touch Targets & Calm Mode",
     });
 
     expect(calmCss.htmlAttr).toBe("true");
-    expect(calmCss.htmlBg).toBe("rgb(243, 244, 242)");
+    expect(calmCss.htmlBg).toBe("rgb(196, 204, 198)");
     expect(calmCss.cardShadow).toBe("none");
     expect(calmCss.cardTransition).toBe("0s");
 

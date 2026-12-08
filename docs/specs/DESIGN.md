@@ -8,19 +8,19 @@
 
 Bijak PPDK serves **children with special needs (including autistic learners)** on tablets and classroom smartboards alongside **teachers and administrators** on laptops. A bare, near-white wireframe feels sterile and clinical; Bijak PPDK should feel like opening a beloved, sunlit wooden-table Montessori storybook the instant it loads:
 
-1. **Zero Pure-White Glare — Rich 4-Step Warm Parchment Surface Ladder:**
-   - **Sunlit Parchment Canvas (`--color-canvas: #F3EAD8`):** Noticeably warm, grounded cream-sand backdrop that eliminates white-screen glare immediately on first paint.
-   - **Warm Ivory Montessori Cards (`--color-surface: #FBF7EE`):** Soft warm-ivory card tiles (never stark `#FFFFFF`) that lift clearly off the parchment canvas with warm sepia bottom depth (`--shadow-card`).
-   - **Warm Oat Trays & Table Headers (`--color-surface-muted: #E8DEC8`):** Tactile secondary framing for the First-Then board tray, sticky table headers, and top strips.
-   - **Deep Botanical Teal Anchors (`--color-rail: #1E4D4B`):** Confident classroom-chalkboard botanical teal anchoring the `LoginPage` storybook showcase, `ChildHomePage` welcome band, and the persistent `Teacher`/`Admin` left navigation rail.
+1. **Zero White Glare — Dimmed 4-Step Warm Parchment Surface Ladder:**
+   - **Dimmed Parchment Canvas (`--color-canvas: #D6C9B2`):** Low-glare, shaded warm kraft-parchment backdrop (`L = 0.59`, `-28%` screen luminance vs bright cream) that feels restful immediately on first paint.
+   - **Dimmed Warm Linen Cards (`--color-surface: #E5DBC7`):** Soft antique-linen card tiles (never stark `#FFFFFF` or glaring cream) that lift clearly off the parchment canvas with warm sepia bottom depth (`--shadow-card`).
+   - **Shaded Oat-Kraft Trays & Table Headers (`--color-surface-muted: #C8B99F`):** Tactile secondary framing for the First-Then board tray, sticky table headers, and top strips.
+   - **Deep Shaded Botanical Teal Anchors (`--color-rail: #183D3B`):** Confident classroom-chalkboard botanical teal anchoring the `LoginPage` storybook showcase, `ChildHomePage` welcome band, and the persistent `Teacher`/`Admin` left navigation rail, paired with dimmed parchment ink (`#EAE1D0`) to prevent white-text halation.
 2. **Illustrated & Color-Coded Joy (Child Tablet Workspace — `/child/*`):**
-   - Custom flat storybook SVGs (`frontend/public/illustrations/`) give every activity card, reward banner, and entry screen an inviting illustrated focal point (never raw system emoji or bare wireframe icons).
-   - Confident nature accents (botanical teal, sunlit honey amber `#FCEBC8`, meadow sage, storybook sky, warm terracotta) distinguish `FIRST` vs `THEN` vs `Audio` vs `Earned Stars` at a glance.
+   - Custom flat storybook SVGs (`frontend/public/illustrations/`) matched to our dimmed pastel-ochre tones give every activity card, reward banner, and entry screen an inviting illustrated focal point (never raw system emoji or bare wireframe icons).
+   - Confident nature accents (botanical teal, dimmed honey-butter `#E0CB9E`, shaded sage, storybook sky, warm clay) distinguish `FIRST` vs `THEN` vs `Audio` vs `Earned Stars` at a glance without eye fatigue.
    - **Non-Punitive Gentle Feedback:** Never show harsh red `X` icons, `--color-danger`, buzzing sounds, or the word `"Wrong"` in Child UI. Always encourage (`"Good try! Let's listen and try again."`) with optional hints and calm visual cues.
 3. **Editorial Botanical Notebook Clarity (Teacher & Admin Workspace — `/teacher/*`, `/admin/*`):**
-   - Grounded deep botanical-teal left navigation rail (`240px` desktop / collapsible drawer on tablet & mobile) framing warm parchment content, color-coded KPI icon medallions, clean `tabular-nums` tables, and explicit loading/empty/error states.
+   - Grounded deep botanical-teal left navigation rail (`248px` desktop / collapsible drawer on tablet & mobile) framing dimmed parchment content, color-coded KPI icon medallions, clean `tabular-nums` tables, and explicit loading/empty/error states.
 4. **Instant Sensory Dial-Down (Calm Mode):**
-   - Because Standard Mode is warm, rich, and expressive, **1-tap Calm Mode** (`html[data-calm-mode="true"]`) immediately dials every surface—including `--color-rail`—into a low-arousal soft-stone palette (`#F3F4F2` canvas, `#374B4C` muted slate rail), `0ms` motion, flat zero-shadow surfaces, and silent automatic celebration chimes.
+   - **1-tap Calm Mode** (`html[data-calm-mode="true"]`) immediately dials every surface—including `--color-rail` and illustrations—into an equally dimmed, cool low-arousal soft-stone palette (`#C4CCC6` canvas, `#D4DCD6` cards, `#2B3D3E` muted slate rail — never brighter than Standard Mode), `0ms` motion, flat zero-shadow surfaces, and silent automatic celebration chimes.
 
 ---
 
@@ -61,59 +61,59 @@ Bijak PPDK serves **children with special needs (including autistic learners)** 
   --font-dashboard: "Inter", system-ui, sans-serif;
   --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, monospace;
 
-  /* Standard Mode — 4-Step Warm Parchment Surface Ladder & Botanical Rail */
-  --color-canvas: #F3EAD8;             /* Warm sunlit parchment canvas (zero white glare) */
-  --color-surface: #FBF7EE;            /* Soft warm-ivory Montessori card (never pure #FFFFFF) */
-  --color-surface-muted: #E8DEC8;      /* Warm oat tray / First-Then board / sticky table headers */
-  --color-surface-warm: #EFE3CB;       /* Sunlit biscuit highlight strip */
-  --color-rail: #1E4D4B;               /* Deep botanical teal — hero panel, welcome band & staff rail */
-  --color-rail-surface: #28605E;       /* Elevated card / pill inside botanical rail */
-  --color-rail-ink: #FBF7EE;           /* Warm ivory text on rail (8.85:1 AAA) */
-  --color-rail-ink-muted: #CBE0DD;     /* Soft eucalyptus secondary text on rail (6.87:1 AA+) */
-  --color-rail-accent: #F4C469;        /* Sunlit honey-gold decorative icon/border on rail ONLY */
+  /* Standard Mode — Dimmed 4-Step Warm Parchment Surface Ladder & Botanical Rail (Low-Glare) */
+  --color-canvas: #D6C9B2;             /* Dimmed warm kraft-parchment canvas (-28% luminance, zero glare) */
+  --color-surface: #E5DBC7;            /* Dimmed warm linen Montessori card (never pure white or bright cream) */
+  --color-surface-muted: #C8B99F;      /* Shaded oat-kraft tray / First-Then board / sticky table headers */
+  --color-surface-warm: #DDD0B9;       /* Warm biscuit highlight strip */
+  --color-rail: #183D3B;               /* Deep shaded botanical teal — hero panel, welcome band & staff rail */
+  --color-rail-surface: #224D4B;       /* Elevated card / pill inside botanical rail */
+  --color-rail-ink: #EAE1D0;           /* Dimmed warm parchment text on rail (9.14:1 AAA, zero halation) */
+  --color-rail-ink-muted: #B7CCC9;     /* Soft eucalyptus secondary text on rail (7.06:1 AA+) */
+  --color-rail-accent: #D8A84E;        /* Brushed honey-gold decorative icon/border on rail ONLY */
 
   /* Standard Mode — Ink & On-Accent */
-  --color-ink: #1D292B;                /* Warm pine-charcoal ink (12.51:1 canvas, 13.99:1 surface) */
-  --color-ink-muted: #4C5B5C;          /* Warm slate-olive secondary text (5.94:1 canvas, 5.31:1 muted) */
-  --color-on-accent: #FBF7EE;          /* Warm ivory text on filled accents ONLY (see §4.2 Matrix) */
+  --color-ink: #182224;                /* Deep warm pine-charcoal ink (9.94:1 canvas, 11.82:1 surface) */
+  --color-ink-muted: #3A4647;          /* Shaded slate-olive secondary text (5.99:1 canvas, 5.08:1 muted) */
+  --color-on-accent: #EAE1D0;          /* Dimmed warm parchment text on filled accents ONLY (see §4.2 Matrix) */
 
   /* Standard Mode — Borders (Decorative vs. Interactive split per WCAG 1.4.11) */
-  --color-border-decorative: #D4C5AA;  /* Warm kraft non-interactive dividers & hairlines */
-  --color-border-interactive: #766854; /* Interactive cards, inputs, switches (4.53:1 canvas >= 3:1) */
-  --color-border-strong: #54493B;      /* Selected / active emphasis (7.34:1 canvas) */
-  --color-focus-ring: #1D292B;         /* Universal dark outer focus ring paired with ivory halo */
+  --color-border-decorative: #B3A388;  /* Shaded kraft non-interactive dividers & hairlines */
+  --color-border-interactive: #594E3E; /* Interactive cards, inputs, switches (4.98:1 canvas >= 3:1) */
+  --color-border-strong: #3F372B;      /* Selected / active emphasis */
+  --color-focus-ring: #182224;         /* Universal dark outer focus ring paired with parchment halo */
 
-  /* Standard Mode — Confident Nature Palette (Fills, Hovers, Rich Soft Tints & AA Text Tokens) */
-  --color-primary: #1F5E5B;            /* Botanical Teal CTA (6.99:1 w/ ivory) */
-  --color-primary-hover: #174947;
-  --color-primary-soft: #D8ECE9;
-  --color-primary-text: #154442;       /* AA+ text on primary-soft / canvas (8.82:1) */
+  /* Standard Mode — Dimmed Nature Palette (Fills, Hovers, Soft Tints & AA Text Tokens) */
+  --color-primary: #194C49;            /* Deep Botanical Teal CTA (7.45:1 w/ parchment) */
+  --color-primary-hover: #133B39;
+  --color-primary-soft: #BDD3D0;
+  --color-primary-text: #103533;       /* AA+ text on primary-soft / canvas (8.48:1) */
 
-  --color-sage: #2E6F50;               /* Meadow Sage success fill/border (5.60:1 w/ ivory) */
-  --color-sage-hover: #23573E;
-  --color-sage-soft: #D7ECE0;
-  --color-sage-text: #1C4E36;          /* AA+ text on sage-soft / canvas (7.74:1) */
+  --color-sage: #24573F;               /* Shaded Meadow Sage success fill/border (6.45:1 w/ parchment) */
+  --color-sage-hover: #1B4431;
+  --color-sage-soft: #BCD4C6;
+  --color-sage-text: #153B29;          /* AA+ text on sage-soft / canvas (7.91:1) */
 
-  --color-sky: #226188;                /* Storybook Sky audio / "Hear It Again" CTA (6.27:1 w/ ivory) */
-  --color-sky-hover: #194B6B;
-  --color-sky-soft: #D7E9F5;
-  --color-sky-text: #164766;           /* AA+ text on sky-soft / canvas (7.93:1) */
+  --color-sky: #1B4E6D;                /* Shaded Storybook Sky audio / "Hear It Again" CTA (6.86:1 w/ parchment) */
+  --color-sky-hover: #143B53;
+  --color-sky-soft: #BCD1DF;
+  --color-sky-text: #11364E;           /* AA+ text on sky-soft / canvas (8.02:1) */
 
-  --color-amber: #C57616;              /* Sunlit Amber borders/icons/stars (NO white/ivory text!) */
-  --color-amber-soft: #FCEBC8;         /* Rich warm buttercream-honey card tint */
-  --color-amber-text: #744004;         /* AA+ text on amber-soft / canvas (7.21:1) */
+  --color-amber: #9D5D12;              /* Burnished Ochre borders/icons/stars (NO white/parchment text!) */
+  --color-amber-soft: #E0CB9E;         /* Dimmed toasted honey-butter card tint (zero yellow glare) */
+  --color-amber-text: #572F04;         /* AA+ text on amber-soft / canvas (7.28:1) */
 
-  --color-terracotta: #B6543A;         /* Warm Terracotta gentle-retry border/icon (NO white text!) */
-  --color-terracotta-soft: #F8DFD6;
-  --color-terracotta-text: #7D321E;    /* AA+ text on terracotta-soft / canvas (7.04:1) */
+  --color-terracotta: #94442F;         /* Shaded Clay gentle-retry border/icon (NO white text!) */
+  --color-terracotta-soft: #DEC0B4;
+  --color-terracotta-text: #632617;    /* AA+ text on terracotta-soft / canvas (6.76:1) */
 
-  --color-danger: #B42318;             /* Teacher/Admin auth & destructive errors ONLY — BANNED in Child UI */
-  --color-danger-hover: #8E1B13;
-  --color-danger-soft: #FADBD8;
-  --color-danger-text: #851A12;        /* AA+ text on danger-soft (7.52:1) */
+  --color-danger: #941F17;             /* Teacher/Admin auth & destructive errors ONLY — BANNED in Child UI */
+  --color-danger-hover: #751710;
+  --color-danger-soft: #E2BCB9;
+  --color-danger-text: #6B140E;        /* AA+ text on danger-soft (7.00:1) */
 
-  --color-disabled-bg: #E2D8C5;
-  --color-disabled-text: #4F5B5C;      /* 4.98:1 AA on disabled-bg */
+  --color-disabled-bg: #C3B59D;
+  --color-disabled-text: #394445;      /* 4.99:1 AA on disabled-bg */
 
   /* Radii & Warm Sepia Montessori Depth (flattens completely in Calm Mode) */
   --radius-card: 20px;
@@ -217,50 +217,56 @@ Bijak PPDK serves **children with special needs (including autistic learners)** 
 }
 
 html[data-calm-mode="true"] {
-  --color-canvas: #F3F4F2;             /* Low-arousal soft stone */
-  --color-surface: #FAFBFA;
-  --color-surface-muted: #E6EAE6;
-  --color-surface-warm: #ECEFE9;
-  --color-rail: #374B4C;               /* Muted stone-slate rail (8.91:1 w/ rail-ink) */
-  --color-rail-surface: #445B5C;
-  --color-rail-ink: #FAFBFA;
-  --color-rail-ink-muted: #D0DCDC;     /* 6.58:1 on calm rail */
-  --color-rail-accent: #C7B99D;        /* Desaturated warm stone accent */
-  --color-on-accent: #FAFBFA;
+  --color-canvas: #C4CCC6;             /* Dimmed low-arousal soft stone (never brighter than Standard Mode) */
+  --color-surface: #D4DCD6;
+  --color-surface-muted: #B6BFB9;
+  --color-surface-warm: #CCD4CE;
+  --color-rail: #2B3D3E;               /* Muted deep slate-stone rail (8.74:1 w/ rail-ink) */
+  --color-rail-surface: #364C4D;
+  --color-rail-ink: #DCE3DE;
+  --color-rail-ink-muted: #B4C4C4;     /* 6.32:1 on calm rail */
+  --color-rail-accent: #B3A58A;        /* Desaturated warm stone accent */
+  --color-ink: #162022;
+  --color-ink-muted: #344041;          /* 6.54:1 canvas, 5.70:1 muted */
+  --color-on-accent: #DCE3DE;
 
-  --color-border-decorative: #C9D0C9;
-  --color-border-interactive: #6B766E; /* 4.29:1 on canvas, 4.56:1 on surface (>= 3:1) */
-  --color-border-strong: #4E5851;
+  --color-border-decorative: #9EA8A1;
+  --color-border-interactive: #4C5750; /* 4.59:1 canvas, 5.39:1 surface (>= 3:1) */
+  --color-border-strong: #353E38;
 
-  --color-primary: #425D5E;            /* Muted slate-teal (6.84:1 w/ on-accent) */
-  --color-primary-hover: #354B4C;
-  --color-primary-soft: #E2EBEB;
-  --color-primary-text: #293E3F;       /* 9.33:1 on primary-soft */
+  --color-primary: #314748;            /* Muted slate-teal (7.57:1 w/ on-accent) */
+  --color-primary-hover: #263839;
+  --color-primary-soft: #BAC8C8;
+  --color-primary-text: #192B2C;       /* 8.56:1 on primary-soft */
 
-  --color-sage: #4E6C5E;               /* 5.58:1 w/ on-accent */
-  --color-sage-hover: #3F584C;
-  --color-sage-soft: #E4ECE8;
-  --color-sage-text: #30493D;          /* 8.14:1 on sage-soft */
+  --color-sage: #385246;               /* 6.53:1 w/ on-accent */
+  --color-sage-hover: #2C4238;
+  --color-sage-soft: #BBCAC3;
+  --color-sage-text: #1C3228;          /* 8.04:1 on sage-soft */
 
-  --color-sky: #446275;                /* 6.23:1 w/ on-accent */
-  --color-sky-hover: #364F5F;
-  --color-sky-soft: #E3ECF1;
-  --color-sky-text: #2C4657;           /* 8.27:1 on sky-soft */
+  --color-sky: #314A5B;                /* 7.11:1 w/ on-accent */
+  --color-sky-hover: #263B49;
+  --color-sky-soft: #BAC6CE;
+  --color-sky-text: #192F3D;           /* 7.96:1 on sky-soft */
 
-  --color-amber: #8A7352;              /* Border/icon only */
-  --color-amber-soft: #EFECE4;
-  --color-amber-text: #59482F;         /* 7.43:1 on amber-soft */
+  --color-amber: #6E5A3D;              /* Border/icon only */
+  --color-amber-soft: #CBC6B9;
+  --color-amber-text: #40311C;         /* 7.36:1 on amber-soft */
 
-  --color-terracotta: #85675D;         /* Border/icon only */
-  --color-terracotta-soft: #EFEAE8;
-  --color-terracotta-text: #59423B;    /* 7.76:1 on terracotta-soft */
+  --color-terracotta: #6A4F47;         /* Border/icon only */
+  --color-terracotta-soft: #CAC2BE;
+  --color-terracotta-text: #422D27;    /* 7.32:1 on terracotta-soft */
 
-  --color-disabled-bg: #E0E4E0;
-  --color-disabled-text: #4C5752;      /* 5.85:1 on disabled-bg */
+  --color-disabled-bg: #B2BBB5;
+  --color-disabled-text: #313D38;      /* 5.75:1 on disabled-bg */
 
   --shadow-card: none;
   --shadow-tactile: none;
   --default-transition-duration: 0ms;
+}
+
+html[data-calm-mode="true"] img[src*="/illustrations/"] {
+  filter: saturate(0.62) brightness(0.95);
 }
 
 html[data-calm-mode="true"] *,
@@ -303,15 +309,15 @@ html[data-calm-mode="true"] *::after {
 
 | Use Case | Permitted Foreground | Permitted Background | Verified Ratio (Std / Calm) |
 |---|---|---|---|
-| **Primary body & headings** | `--color-ink` | `--color-canvas`, `--color-surface`, `--color-surface-muted` | `11.19–13.99:1` / `13.55:1` AAA ✅ |
-| **Secondary / helper / placeholders** | `--color-ink-muted` | `--color-canvas`, `--color-surface`, `--color-surface-muted` | `5.31–6.64:1` / `5.84:1` AA ✅ |
-| **Botanical rail primary text** | `--color-rail-ink` | `--color-rail`, `--color-rail-surface` | `8.85:1` & `6.71:1` / `8.91:1` & `6.99:1` AAA/AA+ ✅ |
-| **Botanical rail secondary text** | `--color-rail-ink-muted` | `--color-rail` | `6.87:1` / `6.58:1` AA+ ✅ |
-| **Ivory text on filled buttons** | `--color-on-accent` (`#FBF7EE`) | `--color-primary`, `--color-sage`, `--color-sky`, `--color-danger` *(Staff only)* | `5.60–6.99:1` / `5.58–6.84:1` AA ✅ |
-| **Coloured text on light/soft surfaces** | `--color-primary-text`, `--color-sage-text`, `--color-sky-text`, `--color-amber-text`, `--color-terracotta-text`, `--color-danger-text` | Matching `*-soft`, `--color-canvas`, `--color-surface` | `7.04–8.82:1` / `7.43–9.33:1` AAA ✅ |
-| **Disabled controls** | `--color-disabled-text` | `--color-disabled-bg` | `4.98:1` / `5.85:1` AA ✅ |
-| **FORBIDDEN for normal text** | `--color-amber`, `--color-terracotta`, `--color-rail-accent`, `--color-border-decorative` | Any light/soft surface or with `#FBF7EE`/`#FFFFFF` text | Fails `4.5:1` ❌ (borders/icons/illustrations only!) |
-| **Interactive control borders** | `--color-border-interactive` (`2px`), `--color-border-strong` (`2–3px`) | `--color-canvas`, `--color-surface` | `4.53–7.34:1` / `4.29–4.56:1` SC 1.4.11 ✅ |
+| **Primary body & headings** | `--color-ink` | `--color-canvas`, `--color-surface`, `--color-surface-muted` | `8.43–11.82:1` / `8.82–11.87:1` AAA ✅ |
+| **Secondary / helper / placeholders** | `--color-ink-muted` | `--color-canvas`, `--color-surface`, `--color-surface-muted` | `5.08–7.12:1` / `5.70–7.67:1` AA ✅ |
+| **Botanical rail primary text** | `--color-rail-ink` | `--color-rail`, `--color-rail-surface` | `9.14:1` & `7.25:1` / `8.74:1` & `7.00:1` AAA ✅ |
+| **Botanical rail secondary text** | `--color-rail-ink-muted` | `--color-rail` | `7.06:1` / `6.32:1` AA+ ✅ |
+| **Parchment text on filled buttons** | `--color-on-accent` (`#EAE1D0`) | `--color-primary`, `--color-sage`, `--color-sky`, `--color-danger` *(Staff only)* | `6.45–7.45:1` / `6.53–7.57:1` AA+ ✅ |
+| **Coloured text on dimmed soft surfaces** | `--color-primary-text`, `--color-sage-text`, `--color-sky-text`, `--color-amber-text`, `--color-terracotta-text`, `--color-danger-text` | Matching `*-soft`, `--color-canvas`, `--color-surface` | `6.76–8.48:1` / `7.32–8.56:1` AAA ✅ |
+| **Disabled controls** | `--color-disabled-text` | `--color-disabled-bg` | `4.99:1` / `5.75:1` AA ✅ |
+| **FORBIDDEN for normal text** | `--color-amber`, `--color-terracotta`, `--color-rail-accent`, `--color-border-decorative` | Any light/soft surface or with `#EAE1D0`/`#FFFFFF` text | Fails `4.5:1` ❌ (borders/icons/illustrations only!) |
+| **Interactive control borders** | `--color-border-interactive` (`2px`), `--color-border-strong` (`2–3px`) | `--color-canvas`, `--color-surface`, `--color-surface-muted` | `4.22–5.92:1` / `4.00–5.39:1` SC 1.4.11 ✅ |
 | **Keyboard focus ring** | Dual-ring `--color-focus-ring` + `--color-surface` halo | All surfaces & buttons | `>= 7:1` SC 2.4.7 ✅ |
 
 ---

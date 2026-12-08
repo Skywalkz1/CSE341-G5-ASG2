@@ -1,17 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
-  <rect x="6" y="6" width="148" height="148" rx="28" fill="#FCEBC8" stroke="#C57616" stroke-width="3" />
+  <rect x="6" y="6" width="148" height="148" rx="28" fill="#E0CB9E" stroke="#9D5D12" stroke-width="3" />
   <!-- Storybook MYR note tucked in basket -->
-  <rect x="46" y="34" width="68" height="40" rx="8" transform="rotate(-6 46 34)" fill="#D7ECE0" stroke="#1D292B" stroke-width="3" />
-  <text x="58" y="60" font-family="Nunito, sans-serif" font-size="16" font-weight="800" fill="#1C4E36">RM 5</text>
+  <rect x="46" y="34" width="68" height="40" rx="8" transform="rotate(-6 46 34)" fill="#BCD4C6" stroke="#182224" stroke-width="3" />
+  <text x="58" y="60" font-family="Nunito, sans-serif" font-size="16" font-weight="800" fill="#153B29">RM 5</text>
   <!-- Woven rattan shopping basket -->
-  <path d="M30 76H130L118 128H42L30 76Z" fill="#DFB06E" stroke="#1D292B" stroke-width="3" stroke-linejoin="round" />
-  <rect x="24" y="68" width="112" height="12" rx="6" fill="#C57616" stroke="#1D292B" stroke-width="3" />
-  <line x1="56" y1="80" x2="62" y2="128" stroke="#1D292B" stroke-width="2.5" />
-  <line x1="80" y1="80" x2="80" y2="128" stroke="#1D292B" stroke-width="2.5" />
-  <line x1="104" y1="80" x2="98" y2="128" stroke="#1D292B" stroke-width="2.5" />
-  <line x1="36" y1="102" x2="124" y2="102" stroke="#1D292B" stroke-width="2.5" />
+  <path d="M30 76H130L118 128H42L30 76Z" fill="#C79B5F" stroke="#182224" stroke-width="3" stroke-linejoin="round" />
+  <rect x="24" y="68" width="112" height="12" rx="6" fill="#9D5D12" stroke="#182224" stroke-width="3" />
+  <line x1="56" y1="80" x2="62" y2="128" stroke="#182224" stroke-width="2.5" />
+  <line x1="80" y1="80" x2="80" y2="128" stroke="#182224" stroke-width="2.5" />
+  <line x1="104" y1="80" x2="98" y2="128" stroke="#182224" stroke-width="2.5" />
+  <line x1="36" y1="102" x2="124" y2="102" stroke="#182224" stroke-width="2.5" />
   <!-- Golden Ringgit coins -->
-  <circle cx="116" cy="118" r="20" fill="#F4C469" stroke="#1D292B" stroke-width="3" />
-  <circle cx="116" cy="118" r="13" stroke="#C57616" stroke-width="2" />
-  <text x="105" y="123" font-family="Nunito, sans-serif" font-size="13" font-weight="800" fill="#744004">50s</text>
+  <circle cx="116" cy="118" r="20" fill="#D8A84E" stroke="#182224" stroke-width="3" />
+  <circle cx="116" cy="118" r="13" stroke="#9D5D12" stroke-width="2" />
+  <text x="105" y="123" font-family="Nunito, sans-serif" font-size="13" font-weight="800" fill="#572F04">50s</text>
 </svg>

@@ -32,59 +32,59 @@
   --font-dashboard: "Inter", system-ui, sans-serif;
   --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, monospace;
 
-  /* Standard Mode — 4-Step Warm Parchment Surface Ladder & Botanical Rail */
-  --color-canvas: #f3ead8; /* Warm sunlit parchment canvas (zero white glare) */
-  --color-surface: #fbf7ee; /* Soft warm-ivory Montessori card (never pure #FFFFFF) */
-  --color-surface-muted: #e8dec8; /* Warm oat tray / First-Then board / sticky table headers */
-  --color-surface-warm: #efe3cb; /* Sunlit biscuit highlight strip */
-  --color-rail: #1e4d4b; /* Deep botanical teal — hero panel, welcome band & staff rail */
-  --color-rail-surface: #28605e; /* Elevated card / pill inside botanical rail */
-  --color-rail-ink: #fbf7ee; /* Warm ivory text on rail (8.85:1 AAA) */
-  --color-rail-ink-muted: #cbe0dd; /* Soft eucalyptus secondary text on rail (6.87:1 AA+) */
-  --color-rail-accent: #f4c469; /* Sunlit honey-gold decorative icon/border on rail ONLY */
+  /* Standard Mode — Dimmed 4-Step Warm Parchment Surface Ladder & Botanical Rail (Low-Glare) */
+  --color-canvas: #d6c9b2; /* Dimmed warm kraft-parchment canvas (-28% luminance, zero glare) */
+  --color-surface: #e5dbc7; /* Dimmed warm linen Montessori card (never pure white or bright cream) */
+  --color-surface-muted: #c8b99f; /* Shaded oat-kraft tray / First-Then board / sticky table headers */
+  --color-surface-warm: #ddd0b9; /* Warm biscuit highlight strip */
+  --color-rail: #183d3b; /* Deep shaded botanical teal — hero panel, welcome band & staff rail */
+  --color-rail-surface: #224d4b; /* Elevated card / pill inside botanical rail */
+  --color-rail-ink: #eae1d0; /* Dimmed warm parchment text on rail (9.14:1 AAA, zero white halation) */
+  --color-rail-ink-muted: #b7ccc9; /* Soft eucalyptus secondary text on rail (7.06:1 AA+) */
+  --color-rail-accent: #d8a84e; /* Brushed honey-gold decorative icon/border on rail ONLY */
 
   /* Standard Mode — Ink & On-Accent */
-  --color-ink: #1d292b; /* Warm pine-charcoal ink (12.51:1 canvas, 13.99:1 surface) */
-  --color-ink-muted: #4c5b5c; /* Warm slate-olive secondary text (5.94:1 canvas, 5.31:1 muted) */
-  --color-on-accent: #fbf7ee; /* Warm ivory text on filled accents ONLY (see DESIGN.md §4.2) */
+  --color-ink: #182224; /* Deep warm pine-charcoal ink (9.94:1 canvas, 11.82:1 surface) */
+  --color-ink-muted: #3a4647; /* Shaded slate-olive secondary text (5.99:1 canvas, 5.08:1 muted) */
+  --color-on-accent: #eae1d0; /* Dimmed warm parchment text on filled accents ONLY (see DESIGN.md §4.2) */
 
   /* Standard Mode — Borders (Decorative vs. Interactive split per WCAG 1.4.11) */
-  --color-border-decorative: #d4c5aa; /* Warm kraft non-interactive dividers & hairlines */
-  --color-border-interactive: #766854; /* Interactive cards, inputs, switches (4.53:1 canvas >= 3:1) */
-  --color-border-strong: #54493b; /* Selected / active emphasis (7.34:1 canvas) */
-  --color-focus-ring: #1d292b; /* Universal dark outer focus ring paired with ivory halo */
+  --color-border-decorative: #b3a388; /* Shaded kraft non-interactive dividers & hairlines */
+  --color-border-interactive: #594e3e; /* Interactive cards, inputs, switches (4.98:1 canvas >= 3:1) */
+  --color-border-strong: #3f372b; /* Selected / active emphasis (7.8:1 canvas) */
+  --color-focus-ring: #182224; /* Universal dark outer focus ring paired with parchment halo */
 
-  /* Standard Mode — Confident Nature Palette (Fills, Hovers, Rich Soft Tints & AA Text Tokens) */
-  --color-primary: #1f5e5b; /* Botanical Teal CTA (6.99:1 w/ ivory) */
-  --color-primary-hover: #174947;
-  --color-primary-soft: #d8ece9;
-  --color-primary-text: #154442; /* AA+ text on primary-soft / canvas (8.82:1) */
+  /* Standard Mode — Dimmed Nature Palette (Fills, Hovers, Soft Tints & AA Text Tokens) */
+  --color-primary: #194c49; /* Deep Botanical Teal CTA (7.45:1 w/ parchment) */
+  --color-primary-hover: #133b39;
+  --color-primary-soft: #bdd3d0;
+  --color-primary-text: #103533; /* AA+ text on primary-soft / canvas (8.48:1) */
 
-  --color-sage: #2e6f50; /* Meadow Sage success fill/border (5.60:1 w/ ivory) */
-  --color-sage-hover: #23573e;
-  --color-sage-soft: #d7ece0;
-  --color-sage-text: #1c4e36; /* AA+ text on sage-soft / canvas (7.74:1) */
+  --color-sage: #24573f; /* Shaded Meadow Sage success fill/border (6.45:1 w/ parchment) */
+  --color-sage-hover: #1b4431;
+  --color-sage-soft: #bcd4c6;
+  --color-sage-text: #153b29; /* AA+ text on sage-soft / canvas (7.91:1) */
 
-  --color-sky: #226188; /* Storybook Sky audio / "Hear It Again" CTA (6.27:1 w/ ivory) */
-  --color-sky-hover: #194b6b;
-  --color-sky-soft: #d7e9f5;
-  --color-sky-text: #164766; /* AA+ text on sky-soft / canvas (7.93:1) */
+  --color-sky: #1b4e6d; /* Shaded Storybook Sky audio / "Hear It Again" CTA (6.86:1 w/ parchment) */
+  --color-sky-hover: #143b53;
+  --color-sky-soft: #bcd1df;
+  --color-sky-text: #11364e; /* AA+ text on sky-soft / canvas (8.02:1) */
 
-  --color-amber: #c57616; /* Sunlit Amber borders/icons/stars (NO white/ivory text!) */
-  --color-amber-soft: #fcebc8; /* Rich warm buttercream-honey card tint */
-  --color-amber-text: #744004; /* AA+ text on amber-soft / canvas (7.21:1) */
+  --color-amber: #9d5d12; /* Burnished Ochre borders/icons/stars (NO white/parchment text!) */
+  --color-amber-soft: #e0cb9e; /* Dimmed toasted honey-butter card tint (zero yellow glare) */
+  --color-amber-text: #572f04; /* AA+ text on amber-soft / canvas (7.28:1) */
 
-  --color-terracotta: #b6543a; /* Warm Terracotta gentle-retry border/icon (NO white text!) */
-  --color-terracotta-soft: #f8dfd6;
-  --color-terracotta-text: #7d321e; /* AA+ text on terracotta-soft / canvas (7.04:1) */
+  --color-terracotta: #94442f; /* Shaded Clay gentle-retry border/icon (NO white text!) */
+  --color-terracotta-soft: #dec0b4;
+  --color-terracotta-text: #632617; /* AA+ text on terracotta-soft / canvas (6.76:1) */
 
-  --color-danger: #b42318; /* Teacher/Admin auth & destructive errors ONLY — BANNED in Child UI */
-  --color-danger-hover: #8e1b13;
-  --color-danger-soft: #fadbd8;
-  --color-danger-text: #851a12; /* AA+ text on danger-soft (7.52:1) */
+  --color-danger: #941f17; /* Teacher/Admin auth & destructive errors ONLY — BANNED in Child UI */
+  --color-danger-hover: #751710;
+  --color-danger-soft: #e2bcb9;
+  --color-danger-text: #6b140e; /* AA+ text on danger-soft (7.00:1) */
 
-  --color-disabled-bg: #e2d8c5;
-  --color-disabled-text: #4f5b5c; /* 4.98:1 AA on disabled-bg */
+  --color-disabled-bg: #c3b59d;
+  --color-disabled-text: #394445; /* 4.99:1 AA on disabled-bg */
 
   /* Radii & Warm Sepia Montessori Depth (flattens completely in Calm Mode) */
   --radius-card: 20px;
@@ -200,50 +200,56 @@
 }
 
 html[data-calm-mode="true"] {
-  --color-canvas: #f3f4f2; /* Low-arousal soft stone */
-  --color-surface: #fafbfa;
-  --color-surface-muted: #e6eae6;
-  --color-surface-warm: #ecefe9;
-  --color-rail: #374b4c; /* Muted stone-slate rail (8.91:1 w/ rail-ink) */
-  --color-rail-surface: #445b5c;
-  --color-rail-ink: #fafbfa;
-  --color-rail-ink-muted: #d0dcdc; /* 6.58:1 on calm rail */
-  --color-rail-accent: #c7b99d; /* Desaturated warm stone accent */
-  --color-on-accent: #fafbfa;
+  --color-canvas: #c4ccc6; /* Dimmed low-arousal soft stone (never brighter than Standard Mode) */
+  --color-surface: #d4dcd6;
+  --color-surface-muted: #b6bfb9;
+  --color-surface-warm: #ccd4ce;
+  --color-rail: #2b3d3e; /* Muted deep slate-stone rail (8.74:1 w/ rail-ink) */
+  --color-rail-surface: #364c4d;
+  --color-rail-ink: #dce3de;
+  --color-rail-ink-muted: #b4c4c4; /* 6.32:1 on calm rail */
+  --color-rail-accent: #b3a58a; /* Desaturated warm stone accent */
+  --color-ink: #162022;
+  --color-ink-muted: #344041; /* 6.54:1 canvas, 5.70:1 muted */
+  --color-on-accent: #dce3de;
 
-  --color-border-decorative: #c9d0c9;
-  --color-border-interactive: #6b766e; /* 4.29:1 on canvas, 4.56:1 on surface (>= 3:1) */
-  --color-border-strong: #4e5851;
+  --color-border-decorative: #9ea8a1;
+  --color-border-interactive: #4c5750; /* 4.59:1 canvas, 5.39:1 surface (>= 3:1) */
+  --color-border-strong: #353e38;
 
-  --color-primary: #425d5e; /* Muted slate-teal (6.84:1 w/ on-accent) */
-  --color-primary-hover: #354b4c;
-  --color-primary-soft: #e2ebeb;
-  --color-primary-text: #293e3f; /* 9.33:1 on primary-soft */
+  --color-primary: #314748; /* Muted slate-teal (7.57:1 w/ on-accent) */
+  --color-primary-hover: #263839;
+  --color-primary-soft: #bac8c8;
+  --color-primary-text: #192b2c; /* 8.56:1 on primary-soft */
 
-  --color-sage: #4e6c5e; /* 5.58:1 w/ on-accent */
-  --color-sage-hover: #3f584c;
-  --color-sage-soft: #e4ece8;
-  --color-sage-text: #30493d; /* 8.14:1 on sage-soft */
+  --color-sage: #385246; /* 6.53:1 w/ on-accent */
+  --color-sage-hover: #2c4238;
+  --color-sage-soft: #bbcac3;
+  --color-sage-text: #1c3228; /* 8.04:1 on sage-soft */
 
-  --color-sky: #446275; /* 6.23:1 w/ on-accent */
-  --color-sky-hover: #364f5f;
-  --color-sky-soft: #e3ecf1;
-  --color-sky-text: #2c4657; /* 8.27:1 on sky-soft */
+  --color-sky: #314a5b; /* 7.11:1 w/ on-accent */
+  --color-sky-hover: #263b49;
+  --color-sky-soft: #bac6ce;
+  --color-sky-text: #192f3d; /* 7.96:1 on sky-soft */
 
-  --color-amber: #8a7352; /* Border/icon only */
-  --color-amber-soft: #efece4;
-  --color-amber-text: #59482f; /* 7.43:1 on amber-soft */
+  --color-amber: #6e5a3d; /* Border/icon only */
+  --color-amber-soft: #cbc6b9;
+  --color-amber-text: #40311c; /* 7.36:1 on amber-soft */
 
-  --color-terracotta: #85675d; /* Border/icon only */
-  --color-terracotta-soft: #efeae8;
-  --color-terracotta-text: #59423b; /* 7.76:1 on terracotta-soft */
+  --color-terracotta: #6a4f47; /* Border/icon only */
+  --color-terracotta-soft: #cac2be;
+  --color-terracotta-text: #422d27; /* 7.32:1 on terracotta-soft */
 
-  --color-disabled-bg: #e0e4e0;
-  --color-disabled-text: #4c5752; /* 5.85:1 on disabled-bg */
+  --color-disabled-bg: #b2bbb5;
+  --color-disabled-text: #313d38; /* 5.75:1 on disabled-bg */
 
   --shadow-card: none;
   --shadow-tactile: none;
   --default-transition-duration: 0ms;
+}
+
+html[data-calm-mode="true"] img[src*="/illustrations/"] {
+  filter: saturate(0.62) brightness(0.95);
 }
 
 html[data-calm-mode="true"] *,

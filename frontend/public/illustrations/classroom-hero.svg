@@ -1,37 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220" fill="none">
   <!-- Warm parchment storybook backdrop -->
-  <rect x="4" y="4" width="352" height="212" rx="22" fill="#F3EAD8" stroke="#D4C5AA" stroke-width="3" />
+  <rect x="4" y="4" width="352" height="212" rx="22" fill="#D6C9B2" stroke="#B3A388" stroke-width="3" />
   <!-- Sunlit classroom window arch -->
-  <path d="M52 150V72C52 44 74 26 102 26C130 26 152 44 152 72V150H52Z" fill="#D7E9F5" stroke="#1D292B" stroke-width="3" />
-  <circle cx="122" cy="60" r="18" fill="#F4C469" stroke="#1D292B" stroke-width="2.5" />
-  <line x1="102" y1="26" x2="102" y2="150" stroke="#1D292B" stroke-width="2.5" />
-  <line x1="52" y1="92" x2="152" y2="92" stroke="#1D292B" stroke-width="2.5" />
+  <path d="M52 150V72C52 44 74 26 102 26C130 26 152 44 152 72V150H52Z" fill="#BCD1DF" stroke="#182224" stroke-width="3" />
+  <circle cx="122" cy="60" r="18" fill="#D8A84E" stroke="#182224" stroke-width="2.5" />
+  <line x1="102" y1="26" x2="102" y2="150" stroke="#182224" stroke-width="2.5" />
+  <line x1="52" y1="92" x2="152" y2="92" stroke="#182224" stroke-width="2.5" />
   <!-- Potted botanical classroom plant -->
-  <path d="M40 156L46 184H74L80 156H40Z" fill="#B6543A" stroke="#1D292B" stroke-width="3" stroke-linejoin="round" />
-  <rect x="36" y="148" width="48" height="10" rx="4" fill="#D47458" stroke="#1D292B" stroke-width="3" />
-  <path d="M60 148C56 128 40 120 34 106C52 106 62 118 62 138" fill="#2E6F50" stroke="#1D292B" stroke-width="2.5" stroke-linejoin="round" />
-  <path d="M60 148C66 124 82 116 90 104C72 104 62 118 60 140" fill="#3D8A65" stroke="#1D292B" stroke-width="2.5" stroke-linejoin="round" />
+  <path d="M40 156L46 184H74L80 156H40Z" fill="#94442F" stroke="#182224" stroke-width="3" stroke-linejoin="round" />
+  <rect x="36" y="148" width="48" height="10" rx="4" fill="#B55D44" stroke="#182224" stroke-width="3" />
+  <path d="M60 148C56 128 40 120 34 106C52 106 62 118 62 138" fill="#24573F" stroke="#182224" stroke-width="2.5" stroke-linejoin="round" />
+  <path d="M60 148C66 124 82 116 90 104C72 104 62 118 60 140" fill="#317052" stroke="#182224" stroke-width="2.5" stroke-linejoin="round" />
   <!-- Wooden classroom desk surface -->
-  <rect x="20" y="182" width="320" height="20" rx="8" fill="#DFC397" stroke="#1D292B" stroke-width="3" />
+  <rect x="20" y="182" width="320" height="20" rx="8" fill="#C4A87E" stroke="#182224" stroke-width="3" />
   <!-- Open illustrated storybook -->
-  <path d="M114 182V114C114 108 134 104 166 112V180C134 172 114 176 114 182Z" fill="#FBF7EE" stroke="#1D292B" stroke-width="3" stroke-linejoin="round" />
-  <path d="M218 182V114C218 108 198 104 166 112V180C198 172 218 176 218 182Z" fill="#FBF7EE" stroke="#1D292B" stroke-width="3" stroke-linejoin="round" />
-  <path d="M108 182H224" stroke="#1F5E5B" stroke-width="5" stroke-linecap="round" />
+  <path d="M114 182V114C114 108 134 104 166 112V180C134 172 114 176 114 182Z" fill="#E5DBC7" stroke="#182224" stroke-width="3" stroke-linejoin="round" />
+  <path d="M218 182V114C218 108 198 104 166 112V180C198 172 218 176 218 182Z" fill="#E5DBC7" stroke="#182224" stroke-width="3" stroke-linejoin="round" />
+  <path d="M108 182H224" stroke="#194C49" stroke-width="5" stroke-linecap="round" />
   <!-- Storybook page motifs (sun + lines) -->
-  <circle cx="140" cy="136" r="11" fill="#F4C469" stroke="#1D292B" stroke-width="2.5" />
-  <line x1="126" y1="158" x2="154" y2="158" stroke="#766854" stroke-width="2.5" stroke-linecap="round" />
-  <line x1="178" y1="130" x2="206" y2="130" stroke="#1F5E5B" stroke-width="2.5" stroke-linecap="round" />
-  <line x1="178" y1="142" x2="202" y2="142" stroke="#766854" stroke-width="2.5" stroke-linecap="round" />
-  <line x1="178" y1="154" x2="198" y2="154" stroke="#766854" stroke-width="2.5" stroke-linecap="round" />
+  <circle cx="140" cy="136" r="11" fill="#D8A84E" stroke="#182224" stroke-width="2.5" />
+  <line x1="126" y1="158" x2="154" y2="158" stroke="#594E3E" stroke-width="2.5" stroke-linecap="round" />
+  <line x1="178" y1="130" x2="206" y2="130" stroke="#194C49" stroke-width="2.5" stroke-linecap="round" />
+  <line x1="178" y1="142" x2="202" y2="142" stroke="#594E3E" stroke-width="2.5" stroke-linecap="round" />
+  <line x1="178" y1="154" x2="198" y2="154" stroke="#594E3E" stroke-width="2.5" stroke-linecap="round" />
   <!-- Tactile Montessori wooden shape blocks on right -->
-  <rect x="244" y="140" width="42" height="42" rx="8" fill="#1F5E5B" stroke="#1D292B" stroke-width="3" />
-  <circle cx="265" cy="161" r="10" fill="#F4C469" stroke="#1D292B" stroke-width="2.5" />
-  <rect x="286" y="152" width="38" height="30" rx="7" fill="#FCEBC8" stroke="#1D292B" stroke-width="3" />
-  <path d="M266 102L288 140H244L266 102Z" fill="#C44D4D" stroke="#1D292B" stroke-width="3" stroke-linejoin="round" />
+  <rect x="244" y="140" width="42" height="42" rx="8" fill="#194C49" stroke="#182224" stroke-width="3" />
+  <circle cx="265" cy="161" r="10" fill="#D8A84E" stroke="#182224" stroke-width="2.5" />
+  <rect x="286" y="152" width="38" height="30" rx="7" fill="#E0CB9E" stroke="#182224" stroke-width="3" />
+  <path d="M266 102L288 140H244L266 102Z" fill="#AD4343" stroke="#182224" stroke-width="3" stroke-linejoin="round" />
   <!-- Floating warm star badge -->
-  <circle cx="262" cy="58" r="28" fill="#FCEBC8" stroke="#C57616" stroke-width="3" />
-  <path d="M262 39L267.5 50.5L280 52.2L271 61L273.2 73.5L262 67.5L250.8 73.5L253 61L244 52.2L256.5 50.5L262 39Z" fill="#F4C469" stroke="#1D292B" stroke-width="2.5" stroke-linejoin="round" />
+  <circle cx="262" cy="58" r="28" fill="#E0CB9E" stroke="#9D5D12" stroke-width="3" />
+  <path d="M262 39L267.5 50.5L280 52.2L271 61L273.2 73.5L262 67.5L250.8 73.5L253 61L244 52.2L256.5 50.5L262 39Z" fill="#D8A84E" stroke="#182224" stroke-width="2.5" stroke-linejoin="round" />
   <!-- Gentle sound wave arcs above book -->
-  <path d="M196 66C204 58 214 58 222 66" stroke="#226188" stroke-width="3" stroke-linecap="round" />
-  <path d="M202 76C207 71 213 71 218 76" stroke="#226188" stroke-width="3" stroke-linecap="round" />
+  <path d="M196 66C204 58 214 58 222 66" stroke="#1B4E6D" stroke-width="3" stroke-linecap="round" />
+  <path d="M202 76C207 71 213 71 218 76" stroke="#1B4E6D" stroke-width="3" stroke-linecap="round" />
 </svg>

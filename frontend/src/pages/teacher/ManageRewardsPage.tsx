@@ -26,18 +26,14 @@ export function ManageRewardsPage() {
       ]);
       setStudents(studentsRes.students);
       setRewards(rewardsRes.rewards);
-      if (!selectedStudentId && studentsRes.students[0]) {
-        setSelectedStudentId(studentsRes.students[0].studentProfileId);
-      }
-      if (!selectedRewardId && rewardsRes.rewards[0]?.id) {
-        setSelectedRewardId(rewardsRes.rewards[0].id);
-      }
+      setSelectedStudentId((prev) => prev || studentsRes.students[0]?.studentProfileId || "");
+      setSelectedRewardId((prev) => prev || rewardsRes.rewards[0]?.id || "");
     } catch {
       setError("Could not load reward catalogue right now. Please retry.");
     } finally {
       setLoading(false);
     }
-  }, [selectedRewardId, selectedStudentId]);
+  }, []);
 
   useEffect(() => {
     void loadData();

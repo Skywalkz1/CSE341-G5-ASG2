@@ -35,7 +35,7 @@ describe("App shell", () => {
 
   it("locks Warm Classroom Storybook and Calm Mode tokens without external font URLs", () => {
     expect(themeCss).toContain('html[data-calm-mode="true"]');
-    expect(themeCss).toMatch(/--color-canvas:\s*#f3ead8/i);
+    expect(themeCss).toMatch(/--color-canvas:\s*#d6c9b2/i);
     expect(themeCss).not.toContain("https://");
   });
 

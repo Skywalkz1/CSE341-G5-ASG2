@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
-  <rect x="6" y="6" width="148" height="148" rx="28" fill="#F8DFD6" stroke="#B6543A" stroke-width="3" />
+  <rect x="6" y="6" width="148" height="148" rx="28" fill="#DEC0B4" stroke="#94442F" stroke-width="3" />
   <!-- Wooden Montessori shape tray base -->
-  <rect x="22" y="106" width="116" height="24" rx="10" fill="#DFC397" stroke="#1D292B" stroke-width="3" />
+  <rect x="22" y="106" width="116" height="24" rx="10" fill="#C4A87E" stroke="#182224" stroke-width="3" />
   <!-- Muted storybook crimson circle (AGENTS.md #9 red-object guard) -->
-  <circle cx="52" cy="76" r="24" fill="#C44D4D" stroke="#1D292B" stroke-width="3" />
+  <circle cx="52" cy="76" r="24" fill="#AD4343" stroke="#182224" stroke-width="3" />
   <!-- Storybook sky triangle -->
-  <path d="M108 42L134 94H82L108 42Z" fill="#226188" stroke="#1D292B" stroke-width="3" stroke-linejoin="round" />
-  <!-- Sunlit honey square block -->
-  <rect x="64" y="66" width="36" height="36" rx="8" fill="#F4C469" stroke="#1D292B" stroke-width="3" />
+  <path d="M108 42L134 94H82L108 42Z" fill="#1B4E6D" stroke="#182224" stroke-width="3" stroke-linejoin="round" />
+  <!-- Brushed honey square block -->
+  <rect x="64" y="66" width="36" height="36" rx="8" fill="#D8A84E" stroke="#182224" stroke-width="3" />
 </svg>
