@@ -1,0 +1,240 @@
+@import "tailwindcss";
+
+/* Self-hosted offline WOFF2 fonts (precached by Workbox — NEVER link external CDN fonts) */
+@font-face {
+  font-family: "Lexend";
+  src: url("/fonts/Lexend-Variable.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Nunito";
+  src: url("/fonts/Nunito-Variable.woff2") format("woff2");
+  font-weight: 600 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/Inter-Variable.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  /* Typography */
+  --font-child: "Lexend", "Nunito", system-ui, sans-serif;
+  --font-display: "Nunito", "Lexend", system-ui, sans-serif;
+  --font-dashboard: "Inter", system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, monospace;
+
+  /* Standard Mode — Surfaces & Text */
+  --color-canvas: #faf7f0; /* Warm cream paper background */
+  --color-surface: #ffffff; /* Primary card surface */
+  --color-surface-muted: #f2ece1; /* Soft linen tray / First-Then bar */
+  --color-ink: #1f2933; /* Primary text (13.78:1 AAA on canvas, 14.75:1 on white) */
+  --color-ink-muted: #52606d; /* Secondary text & input placeholders (6.03:1 AA on canvas) */
+  --color-on-accent: #ffffff; /* Text on dark filled accents ONLY (see §4 Contrast Matrix) */
+
+  /* Standard Mode — Borders (Decorative vs. Interactive split per WCAG 1.4.11) */
+  --color-border-decorative: #ddd4c4; /* Non-interactive dividers & table hairlines ONLY */
+  --color-border-interactive: #7e7362; /* Interactive cards, inputs, switches (4.35:1 on canvas >= 3:1) */
+  --color-border-strong: #5e5548; /* Selected / active card emphasis (6.63:1 on canvas) */
+  --color-focus-ring: #1f2933; /* Universal dark outer focus ring paired with surface halo */
+
+  /* Standard Mode — Semantic Nature Accents (Fills, Hovers, Soft Tints & AA Text Tokens) */
+  --color-primary: #2f6f6d; /* Calm Deep Teal — primary CTA & Teacher nav (5.81:1 w/ white) */
+  --color-primary-hover: #245755;
+  --color-primary-soft: #e5f0ef;
+  --color-primary-text: #1f514f; /* AA text on canvas / primary-soft (7.4:1+) */
+
+  --color-sage: #3d7a5e; /* Success fill / border (5.07:1 w/ white) */
+  --color-sage-hover: #2f634b;
+  --color-sage-soft: #e6f2ec;
+  --color-sage-text: #275a42; /* AA text on canvas / sage-soft (6.7:1) */
+
+  --color-sky: #2e6f95; /* Audio / "Hear It Again" / TTS fill (5.49:1 w/ white) */
+  --color-sky-hover: #235878;
+  --color-sky-soft: #e5f1f8;
+  --color-sky-text: #1e5475; /* AA text on canvas / sky-soft (6.8:1) */
+
+  --color-amber: #c47a1e; /* Stars, Stickers & "Then" border/icon (NO white text!) */
+  --color-amber-soft: #fdf3e1;
+  --color-amber-text: #854f0b; /* AA text on canvas / amber-soft (6.2:1) */
+
+  --color-terracotta: #b85d43; /* Gentle retry border/icon ONLY (NO white or light-bg text!) */
+  --color-terracotta-soft: #faece7;
+  --color-terracotta-text: #8c3f2a; /* AA text on canvas / terracotta-soft (6.5:1) */
+
+  --color-danger: #b42318; /* Teacher/Admin auth & destructive errors ONLY — BANNED in Child UI */
+  --color-danger-hover: #912018;
+  --color-danger-soft: #fdecec;
+  --color-danger-text: #912018; /* AA text on danger-soft (7.1:1) */
+
+  --color-disabled-bg: #e9e4da;
+  --color-disabled-text: #596570; /* 4.77:1 on disabled-bg */
+
+  /* Radii & Tactile Soft Depth (zero-blur neo-brutalist blocks avoided; flattens in Calm Mode) */
+  --radius-card: 20px;
+  --radius-button: 16px;
+  --radius-input: 12px;
+  --radius-pill: 9999px;
+  --shadow-card: 0 2px 4px rgba(31, 41, 51, 0.06), 0 3px 0 0 rgba(126, 115, 98, 0.28);
+  --shadow-tactile: 0 2px 6px rgba(31, 41, 51, 0.14), 0 3px 0 0 rgba(31, 41, 51, 0.24);
+
+  /* Touch Targets, Spacing & Layout */
+  --touch-floor: 48px; /* Absolute floor (A1 48x48dp; Utility/Teacher controls) */
+  --touch-child: 64px; /* Primary Child buttons (Home, Hear It Again, Start, Next) */
+  --touch-option: 88px; /* Activity answer cards minimum height */
+  --touch-gap: 16px; /* Minimum gap between adjacent Child targets */
+  --topbar-height: 76px;
+  --sidebar-width: 240px;
+  --canvas-child-max: 960px; /* Cap so smartboard buttons stay reachable */
+  --canvas-dashboard-max: 1280px;
+
+  /* Z-Index Layers */
+  --z-topbar: 20;
+  --z-drawer: 30;
+  --z-modal: 40;
+  --z-hud: 50;
+  --z-skip-link: 60;
+
+  /* Default Transition Duration (Standard Mode) */
+  --default-transition-duration: 160ms;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-dashboard);
+  }
+
+  ::selection {
+    background-color: var(--color-sky-soft);
+    color: var(--color-ink);
+  }
+
+  input,
+  textarea,
+  select {
+    caret-color: var(--color-primary);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-ink-muted);
+    opacity: 1;
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
+
+  /* Universal dual-ring focus indicator — high contrast on light AND dark/coloured surfaces */
+  :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+    outline: 3px solid var(--color-focus-ring);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-surface);
+  }
+
+  /* Eliminate 300ms tablet tap delay & accidental selection on interactive controls */
+  button,
+  [role="button"],
+  [role="switch"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.child-interactive {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.skip-link {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: var(--z-skip-link);
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius-button);
+  background-color: var(--color-primary);
+  color: var(--color-on-accent);
+  font-family: var(--font-child);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html[data-calm-mode="true"] {
+  --color-canvas: #f3f4f2; /* Low-arousal soft stone */
+  --color-surface: #fafbfa;
+  --color-surface-muted: #e6eae6;
+  --color-border-decorative: #c9d0c9;
+  --color-border-interactive: #6f7a72; /* 4.05:1 on canvas, 4.30:1 on surface (>= 3:1) */
+  --color-border-strong: #515b54; /* 6.26:1 on canvas */
+
+  --color-primary: #4a6566; /* Muted slate-teal (6.27:1 w/ white) */
+  --color-primary-hover: #3b5253;
+  --color-primary-soft: #e5ecec;
+  --color-primary-text: #2f4445; /* 7.9:1 on primary-soft */
+
+  --color-sage: #557365; /* 5.21:1 w/ white */
+  --color-sage-hover: #445e52;
+  --color-sage-soft: #e8eeeb;
+  --color-sage-text: #364f43; /* 7.4:1 on sage-soft */
+
+  --color-sky: #4d6a7d; /* 5.72:1 w/ white */
+  --color-sky-hover: #3d5666;
+  --color-sky-soft: #e8eef2;
+  --color-sky-text: #344d5e; /* 7.5:1 on sky-soft */
+
+  --color-amber: #8e7756; /* Border/icon only */
+  --color-amber-soft: #f2efe9;
+  --color-amber-text: #5e4d34; /* 7.0:1 on amber-soft */
+
+  --color-terracotta: #876a60; /* Border/icon only */
+  --color-terracotta-soft: #f0ecea;
+  --color-terracotta-text: #5e463f; /* 7.4:1 on terracotta-soft */
+
+  --color-disabled-bg: #e2e6e2;
+  --color-disabled-text: #525e58; /* 5.27:1 on disabled-bg */
+
+  --shadow-card: none;
+  --shadow-tactile: none;
+  --default-transition-duration: 0ms;
+}
+
+html[data-calm-mode="true"] *,
+html[data-calm-mode="true"] *::before,
+html[data-calm-mode="true"] *::after {
+  animation-duration: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0ms !important;
+  scroll-behavior: auto !important;
+}

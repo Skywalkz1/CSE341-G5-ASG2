@@ -16,12 +16,12 @@
 ---
 
 ## Sprint 0 — Contract Lock & Monorepo Scaffold (Week 10, Days 1–3)
-- [ ] Initialize npm workspaces (`shared/`, `database/`, `backend/`, `frontend/`) + root `package.json`, TypeScript strict config, ESLint, Prettier *(Hamimi Syakir)*
+- [/] Initialize npm workspaces (`shared/`, `database/`, `backend/`, `frontend/`) + root `package.json`, TypeScript strict config, ESLint, Prettier *(Hamimi Syakir — `shared/` + `frontend/` complete; `backend/` + `database/` deferred to backend sprint)*
 - [ ] Create `docker-compose.yml` (PostgreSQL 16) + `.env.example` *(Hamimi Syakir)*
-- [ ] Populate `shared/src/{enums.ts,types.ts,schemas.ts}` matching `DATABASE.md` & `API_CONTRACTS.md` *(Hamimi Syakir + Johan)*
+- [x] Populate `shared/src/{enums.ts,types.ts,schemas.ts}` matching `DATABASE.md` & `API_CONTRACTS.md` *(Hamimi Syakir + Johan)*
 - [ ] Scaffold `database/models/schema.prisma`, initial migration, and deterministic `seed.ts` *(Hamimi Syakir)*
-- [ ] Lock `ActivityPlugin` interface (`frontend/src/activities/types.ts`) and empty `registry.ts` *(Johan)*
-- [ ] Lock Warm Classroom Storybook tokens + Calm Mode CSS in `frontend/src/styles/theme.css` *(Haris Zakuwan)*
+- [x] Lock `ActivityPlugin` interface (`frontend/src/activities/types.ts`) and empty `registry.ts` *(Johan)*
+- [x] Lock Warm Classroom Storybook tokens + Calm Mode CSS in `frontend/src/styles/theme.css` *(Haris Zakuwan)*
 - [ ] Merge Sprint 0 contract baseline into `develop` *(All)*
 
 ---
