@@ -1,0 +1,54 @@
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# Environment & Secrets (NEVER commit backend/.env)
+.env
+.env.local
+.env.*.local
+backend/.env
+frontend/.env
+database/.env
+!*.env.example
+!backend/.env.example
+!frontend/.env.example
+
+# Build & TypeScript Outputs
+dist/
+build/
+frontend/dist/
+frontend/dev-dist/
+backend/dist/
+shared/dist/
+database/dist/
+*.tsbuildinfo
+
+# Testing, Coverage & Playwright Artifacts
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# AI Agent & Local Tool Outputs (keep repo clean for all 5 teammates)
+graphify-out/
+.worktrees/
+.superpowers/
+Skills/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*.swo
