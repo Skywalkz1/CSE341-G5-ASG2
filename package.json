@@ -11,9 +11,9 @@
   ],
   "scripts": {
     "lint": "eslint .",
-    "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present",
-    "test:e2e": "playwright test",
+    "typecheck": "npm run build --workspace shared && npm run typecheck --workspaces --if-present",
+    "test": "npm run build --workspace shared && npm run test --workspaces --if-present",
+    "test:e2e": "npm run build --workspace shared && playwright test",
     "build": "npm run build --workspace shared && npm run build --workspace frontend",
     "format:check": "prettier --check ."
   },

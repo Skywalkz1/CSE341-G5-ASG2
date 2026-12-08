@@ -75,5 +75,48 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    files: ["frontend/src/activities/*/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["**/pages", "**/pages/**"],
+              message: "AGENTS.md #2: activities/ must never import from pages/.",
+            },
+            {
+              regex: "^\\.\\./(?!types(?:\\.ts|\\.js)?$|\\.\\./)",
+              message:
+                "AGENTS.md #2: activity plugins must never import from sibling activity folders.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["frontend/src/activities/*/*/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["**/pages", "**/pages/**"],
+              message: "AGENTS.md #2: activities/ must never import from pages/.",
+            },
+            {
+              regex:
+                "^\\.\\./\\.\\./(?!types(?:\\.ts|\\.js)?$|ui_components(?:/|$)|lib(?:/|$)|styles(?:/|$)|offline(?:/|$)|\\.\\./)",
+              message:
+                "AGENTS.md #2: activity plugins must never import from sibling activity folders.",
+            },
+          ],
+        },
+      ],
+    },
+  },
   prettier,
 );

@@ -26,10 +26,14 @@ test("Sprint 0 smoke: Warm Classroom Storybook tokens, Calm Mode toggle, offline
   await expect(page.locator("main#main-content")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1, name: "Bijak PPDK" })).toBeVisible();
 
-  const standardBg = await page.evaluate(
-    () => getComputedStyle(document.documentElement).backgroundColor,
-  );
-  expect(standardBg).toBe("rgb(250, 247, 240)");
+  const standardStyles = await page.evaluate(() => {
+    const htmlBg = getComputedStyle(document.documentElement).backgroundColor;
+    const card = document.querySelector("main section");
+    const cardTransition = card ? getComputedStyle(card).transitionDuration : null;
+    return { htmlBg, cardTransition };
+  });
+  expect(standardStyles.htmlBg).toBe("rgb(250, 247, 240)");
+  expect(standardStyles.cardTransition).toBe("0.16s");
 
   const standardAxe = await new AxeBuilder({ page }).analyze();
   expect(standardAxe.violations).toEqual([]);
@@ -40,12 +44,12 @@ test("Sprint 0 smoke: Warm Classroom Storybook tokens, Calm Mode toggle, offline
 
   const calmStyles = await page.evaluate(() => {
     const htmlBg = getComputedStyle(document.documentElement).backgroundColor;
-    const main = document.querySelector("main");
-    const mainTransition = main ? getComputedStyle(main).transitionDuration : null;
-    return { htmlBg, mainTransition };
+    const card = document.querySelector("main section");
+    const cardTransition = card ? getComputedStyle(card).transitionDuration : null;
+    return { htmlBg, cardTransition };
   });
   expect(calmStyles.htmlBg).toBe("rgb(243, 244, 242)");
-  expect(calmStyles.mainTransition).toBe("0s");
+  expect(calmStyles.cardTransition).toBe("0s");
 
   const calmAxe = await new AxeBuilder({ page }).analyze();
   expect(calmAxe.violations).toEqual([]);

@@ -4,7 +4,7 @@ function WelcomeCanvas() {
   return (
     <section
       aria-labelledby="app-title"
-      className="mx-auto max-w-[var(--canvas-child-max)] rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-8 shadow-[var(--shadow-card)]"
+      className="mx-auto max-w-[var(--canvas-child-max)] rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-8 shadow-[var(--shadow-card)] transition-colors"
     >
       <h1
         id="app-title"
