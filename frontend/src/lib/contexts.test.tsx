@@ -44,7 +44,12 @@ describe("authContext, preferencesContext, and latencyProbe", () => {
         new Promise((resolve) => {
           resolvePatch = () =>
             resolve({
-              preferences: { audioInstructions: true, textToSpeech: true, calmMode: true, speechRate: 0.9 },
+              preferences: {
+                audioInstructions: true,
+                textToSpeech: true,
+                calmMode: true,
+                speechRate: 0.9,
+              },
             });
         }),
     );

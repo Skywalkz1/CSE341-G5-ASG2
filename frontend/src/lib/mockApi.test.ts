@@ -24,14 +24,18 @@ describe("mockApi contract compliance", () => {
   });
 
   it("authenticates all 4 canonical personas without exposing passwordHash and rejects bad credentials", async () => {
-    const adam = loginResponseSchema.parse(await mockApi.login({ username: "adam_student", password: "Child@PPDK2026" }));
+    const adam = loginResponseSchema.parse(
+      await mockApi.login({ username: "adam_student", password: "Child@PPDK2026" }),
+    );
     expect(adam.user.role).toBe("CHILD");
     expect("passwordHash" in adam.user).toBe(false);
 
     const adamMe = authMeResponseSchema.parse(await mockApi.getMe(adam.token));
     expect(adamMe.preferences?.calmMode).toBe(false);
 
-    const sara = loginResponseSchema.parse(await mockApi.login({ username: "sara_student", password: "Child@PPDK2026" }));
+    const sara = loginResponseSchema.parse(
+      await mockApi.login({ username: "sara_student", password: "Child@PPDK2026" }),
+    );
     const saraMe = authMeResponseSchema.parse(await mockApi.getMe(sara.token));
     expect(saraMe.preferences?.calmMode).toBe(true);
 
@@ -40,10 +44,14 @@ describe("mockApi contract compliance", () => {
     );
     expect(teacher.user.role).toBe("TEACHER");
 
-    const admin = loginResponseSchema.parse(await mockApi.login({ username: "admin_ppdk", password: "Admin@PPDK2026" }));
+    const admin = loginResponseSchema.parse(
+      await mockApi.login({ username: "admin_ppdk", password: "Admin@PPDK2026" }),
+    );
     expect(admin.user.role).toBe("ADMIN");
 
-    await expect(mockApi.login({ username: "adam_student", password: "wrong" })).rejects.toMatchObject({
+    await expect(
+      mockApi.login({ username: "adam_student", password: "wrong" }),
+    ).rejects.toMatchObject({
       status: 401,
       code: "UNAUTHORIZED",
     } satisfies Partial<ApiError>);
@@ -89,7 +97,9 @@ describe("mockApi contract compliance", () => {
       attemptedAt: new Date().toISOString(),
     };
 
-    const firstRes = submitProgressResponseSchema.parse(await mockApi.submitProgress(token, payload));
+    const firstRes = submitProgressResponseSchema.parse(
+      await mockApi.submitProgress(token, payload),
+    );
     expect(firstRes.status).toBe("CREATED");
     const pointsAfterFirst = firstRes.award!.newTotalPoints;
     expect(pointsAfterFirst).toBeGreaterThan(before.totalPoints);
@@ -130,11 +140,16 @@ describe("mockApi contract compliance", () => {
     expect(students.length).toBeGreaterThanOrEqual(2);
 
     const analytics = teacherAnalyticsResponseSchema.parse(
-      await mockApi.getTeacherAnalytics(teacher.token, { studentProfileId: students[0]!.studentProfileId }),
+      await mockApi.getTeacherAnalytics(teacher.token, {
+        studentProfileId: students[0]!.studentProfileId,
+      }),
     );
     expect(analytics.totalAttempts).toBeGreaterThan(0);
 
-    const sched = await mockApi.getStudentScheduleForTeacher(teacher.token, students[0]!.studentProfileId);
+    const sched = await mockApi.getStudentScheduleForTeacher(
+      teacher.token,
+      students[0]!.studentProfileId,
+    );
     const origIds = sched.assignments.map((a) => scheduleAssignmentSchema.parse(a).assignmentId);
     const reordered = await mockApi.reorderSchedule(teacher.token, students[0]!.studentProfileId, {
       orderedAssignmentIds: [...origIds].reverse(),
@@ -147,7 +162,9 @@ describe("mockApi contract compliance", () => {
     teacherNoteSchema.parse(noteRes.note);
 
     const rewardsRes = await mockApi.getTeacherRewards(teacher.token);
-    expect(rewardsRes.rewards.map((r) => rewardItemSchema.parse(r)).length).toBeGreaterThanOrEqual(5);
+    expect(rewardsRes.rewards.map((r) => rewardItemSchema.parse(r)).length).toBeGreaterThanOrEqual(
+      5,
+    );
 
     const pdf = await mockApi.exportReport(teacher.token, { format: "PDF" });
     expect(pdf.filename).toBe("bijak-ppdk-report.pdf");
@@ -158,6 +175,8 @@ describe("mockApi contract compliance", () => {
     expect(usersRes.users.map((u) => userDtoSchema.parse(u)).length).toBe(4);
 
     const logsRes = auditLogsResponseSchema.parse(await mockApi.getAdminAuditLogs(admin.token));
-    expect(logsRes.logs.some((l) => l.action === "ACCESS_DENIED" && l.actorUsername === "adam_student")).toBe(true);
+    expect(
+      logsRes.logs.some((l) => l.action === "ACCESS_DENIED" && l.actorUsername === "adam_student"),
+    ).toBe(true);
   });
 });

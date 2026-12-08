@@ -41,7 +41,11 @@ function formatDifficulty(level: ScheduleAssignmentDTO["difficultyLevel"]): stri
   return "Hard";
 }
 
-export function FirstThenBoard({ assignments, onStartActivity, onViewRewards }: FirstThenBoardProps) {
+export function FirstThenBoard({
+  assignments,
+  onStartActivity,
+  onViewRewards,
+}: FirstThenBoardProps) {
   const sorted = [...assignments].sort((a, b) => a.scheduleOrder - b.scheduleOrder);
   const completedCount = sorted.filter((item) => item.isCompleted).length;
   const remaining = sorted.filter((item) => !item.isCompleted);
@@ -55,7 +59,12 @@ export function FirstThenBoard({ assignments, onStartActivity, onViewRewards }: 
         className="rounded-[var(--radius-card)] border-2 border-[var(--color-sage)] bg-[var(--color-sage-soft)] p-8 text-center"
       >
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[var(--color-surface)] border-2 border-[var(--color-sage)]">
-          <CheckCircle2 size={36} strokeWidth={2.25} aria-hidden="true" className="text-[var(--color-sage)]" />
+          <CheckCircle2
+            size={36}
+            strokeWidth={2.25}
+            aria-hidden="true"
+            className="text-[var(--color-sage)]"
+          />
         </div>
         <h2 className="mt-4 font-child text-[1.5rem] font-semibold leading-[1.35] text-[var(--color-sage-text)]">
           You finished today&apos;s board!
@@ -94,7 +103,7 @@ export function FirstThenBoard({ assignments, onStartActivity, onViewRewards }: 
               </span>
             </div>
 
-            <div className="mt-5 flex items-center gap-4">
+            <div className="mt-5 flex items-start gap-4">
               <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[var(--radius-button)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-canvas)]">
                 <ActivityGlyph activityType={firstItem.activity.activityType} />
               </div>
@@ -112,7 +121,12 @@ export function FirstThenBoard({ assignments, onStartActivity, onViewRewards }: 
           </div>
 
           <div className="mt-6">
-            <Button size="child" variant="primary" className="w-full" onClick={() => onStartActivity(firstItem)}>
+            <Button
+              size="child"
+              variant="primary"
+              className="w-full"
+              onClick={() => onStartActivity(firstItem)}
+            >
               <Play size={22} strokeWidth={2.25} aria-hidden="true" />
               Start Activity
             </Button>
@@ -129,7 +143,11 @@ export function FirstThenBoard({ assignments, onStartActivity, onViewRewards }: 
 
         {/* THEN slot — next assignment or final Star reward preview */}
         <article
-          aria-label={thenItem ? `Then next activity: ${thenItem.activity.title}` : "Then reward: Earn Your Star!"}
+          aria-label={
+            thenItem
+              ? `Then next activity: ${thenItem.activity.title}`
+              : "Then reward: Earn Your Star!"
+          }
           className="flex flex-col justify-between rounded-[var(--radius-card)] border-2 border-[var(--color-amber)] bg-[var(--color-amber-soft)] p-6"
         >
           <div>
@@ -138,7 +156,7 @@ export function FirstThenBoard({ assignments, onStartActivity, onViewRewards }: 
             </span>
 
             {thenItem ? (
-              <div className="mt-5 flex items-center gap-4">
+              <div className="mt-5 flex items-start gap-4">
                 <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[var(--radius-button)] border-2 border-[var(--color-amber)] bg-[var(--color-surface)]">
                   <ActivityGlyph activityType={thenItem.activity.activityType} />
                 </div>
@@ -149,18 +167,28 @@ export function FirstThenBoard({ assignments, onStartActivity, onViewRewards }: 
                   <p className="mt-1 font-child text-sm font-semibold text-[var(--color-amber-text)]">
                     Next up · {formatDifficulty(thenItem.difficultyLevel)}
                   </p>
+                  {thenItem.activity.description ? (
+                    <p className="mt-2 font-child text-sm leading-[1.45] text-[var(--color-ink-muted)]">
+                      {thenItem.activity.description}
+                    </p>
+                  ) : null}
                 </div>
               </div>
             ) : (
-              <div className="mt-5 flex items-center gap-4">
+              <div className="mt-5 flex items-start gap-4">
                 <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[var(--radius-button)] border-2 border-[var(--color-amber)] bg-[var(--color-surface)]">
-                  <Star size={30} strokeWidth={2.25} aria-hidden="true" className="text-[var(--color-amber)]" />
+                  <Star
+                    size={30}
+                    strokeWidth={2.25}
+                    aria-hidden="true"
+                    className="text-[var(--color-amber)]"
+                  />
                 </div>
                 <div>
                   <h3 className="font-child text-[1.25rem] font-semibold leading-[1.3] text-[var(--color-amber-text)]">
                     Earn Your Star!
                   </h3>
-                  <p className="mt-1 font-child text-sm text-[var(--color-ink)]">
+                  <p className="mt-1 font-child text-sm leading-[1.45] text-[var(--color-ink)]">
                     Finish this activity to complete today&apos;s board.
                   </p>
                 </div>
@@ -168,8 +196,14 @@ export function FirstThenBoard({ assignments, onStartActivity, onViewRewards }: 
             )}
           </div>
 
-          <p className="mt-6 font-child text-sm font-semibold text-[var(--color-amber-text)] tabular-nums">
-            +{firstItem.activity.defaultPoints} Stars when you finish First
+          <p className="mt-6 inline-flex items-center gap-2 rounded-[var(--radius-input)] border border-[var(--color-amber)] bg-[var(--color-surface)] px-3.5 py-2 font-child text-sm font-semibold text-[var(--color-amber-text)] tabular-nums">
+            <Star
+              size={16}
+              strokeWidth={2.25}
+              aria-hidden="true"
+              className="shrink-0 text-[var(--color-amber)]"
+            />
+            <span>+{firstItem.activity.defaultPoints} Stars when you finish First</span>
           </p>
         </article>
       </div>

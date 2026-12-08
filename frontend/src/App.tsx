@@ -1,45 +1,56 @@
-import { Route, Routes } from "react-router";
+import { Navigate, Route, Routes, useNavigate, useParams } from "react-router";
+import { AuthProvider } from "./lib/authContext";
+import { PreferencesProvider } from "./lib/preferencesContext";
+import { ChildHomePage } from "./pages/child/ChildHomePage";
+import { ChildLayout } from "./pages/child/ChildLayout";
+import { PreferencesPage } from "./pages/child/PreferencesPage";
+import { RewardsPage } from "./pages/child/RewardsPage";
+import { Button } from "./ui_components/Button";
 
-function WelcomeCanvas() {
+// shortcut: calm placeholder until Wave 3 ActivityRunnerPage + 4 plugins replace this route
+function ActivityComingSoonPlaceholder() {
+  const { slug } = useParams();
+  const navigate = useNavigate();
+
   return (
     <section
-      aria-labelledby="app-title"
-      className="mx-auto max-w-[var(--canvas-child-max)] rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-8 shadow-[var(--shadow-card)] transition-colors"
+      aria-labelledby="activity-placeholder-title"
+      className="mx-auto max-w-[640px] rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-8 text-center shadow-[var(--shadow-card)]"
     >
       <h1
-        id="app-title"
-        className="font-display text-[1.75rem] font-bold leading-[1.3] text-[var(--color-ink)]"
+        id="activity-placeholder-title"
+        className="font-child text-[1.5rem] font-semibold text-[var(--color-ink)]"
       >
-        Bijak PPDK
+        Activity Ready Soon
       </h1>
-      <p className="mt-3 text-base leading-relaxed text-[var(--color-ink-muted)]">
-        Warm Classroom Storybook learning workspace for PPDK USM.
+      <p className="mt-2 font-child text-base text-[var(--color-ink-muted)]">
+        Selected activity:{" "}
+        <span className="font-semibold text-[var(--color-ink)]">{slug ?? "activity"}</span>.
+        Interactive activity plugins arrive in Wave 3.
       </p>
+      <div className="mt-6 flex justify-center">
+        <Button size="child" variant="primary" onClick={() => navigate("/child")}>
+          Back to Board
+        </Button>
+      </div>
     </section>
   );
 }
 
 export function App() {
   return (
-    <div className="min-h-screen bg-[var(--color-canvas)] text-[var(--color-ink)]">
-      <a href="#main-content" className="skip-link">
-        Skip to main content
-      </a>
-
-      <header className="border-b border-[var(--color-border-decorative)] bg-[var(--color-surface-muted)]">
-        <div className="mx-auto flex min-h-[var(--topbar-height)] max-w-[var(--canvas-dashboard-max)] items-center justify-between px-6">
-          <span className="font-display text-lg font-bold text-[var(--color-primary-text)]">
-            Bijak PPDK
-          </span>
-          <nav aria-label="Primary" />
-        </div>
-      </header>
-
-      <main id="main-content" className="px-6 py-10">
+    <AuthProvider>
+      <PreferencesProvider>
         <Routes>
-          <Route path="*" element={<WelcomeCanvas />} />
+          <Route path="/child" element={<ChildLayout />}>
+            <Route index element={<ChildHomePage />} />
+            <Route path="preferences" element={<PreferencesPage />} />
+            <Route path="rewards" element={<RewardsPage />} />
+            <Route path="activity/:slug" element={<ActivityComingSoonPlaceholder />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/child" replace />} />
         </Routes>
-      </main>
-    </div>
+      </PreferencesProvider>
+    </AuthProvider>
   );
 }

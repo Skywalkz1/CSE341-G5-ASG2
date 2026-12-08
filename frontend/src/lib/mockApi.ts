@@ -154,7 +154,15 @@ function createInitialDb(): MockDb {
   ];
 
   const rewards: RewardItemDTO[] = [
-    { id: IDS.rewStar, code: "gold_star", title: "Gold Star", rewardType: "STAR", pointValue: 10, iconKey: "star", isActive: true },
+    {
+      id: IDS.rewStar,
+      code: "gold_star",
+      title: "Gold Star",
+      rewardType: "STAR",
+      pointValue: 10,
+      iconKey: "star",
+      isActive: true,
+    },
     {
       id: IDS.rewOwl,
       code: "listening_owl_sticker",
@@ -242,7 +250,12 @@ function createInitialDb(): MockDb {
       userId: IDS.adamUser,
       scheduleTitle: "Today's Learning Board",
       totalPoints: 40,
-      preferences: { audioInstructions: true, textToSpeech: true, calmMode: false, speechRate: 0.9 },
+      preferences: {
+        audioInstructions: true,
+        textToSpeech: true,
+        calmMode: false,
+        speechRate: 0.9,
+      },
       assignments: [
         {
           assignmentId: "77777777-7777-4777-8777-777777777701",
@@ -472,7 +485,12 @@ function appendAudit(
   });
 }
 
-function requireUser(db: MockDb, token: string | null, allowedRoles?: readonly Role[], routePath = ""): MockUserRecord {
+function requireUser(
+  db: MockDb,
+  token: string | null,
+  allowedRoles?: readonly Role[],
+  routePath = "",
+): MockUserRecord {
   if (!token || !token.startsWith("mock-jwt:")) {
     throw new ApiError(401, "UNAUTHORIZED", "Authentication required.");
   }
@@ -482,14 +500,24 @@ function requireUser(db: MockDb, token: string | null, allowedRoles?: readonly R
     throw new ApiError(401, "UNAUTHORIZED", "Invalid or expired session.");
   }
   if (allowedRoles && !allowedRoles.includes(user.role)) {
-    appendAudit(db, user, "ACCESS_DENIED", "ROUTE", routePath || null, { requiredRoles: allowedRoles });
+    appendAudit(db, user, "ACCESS_DENIED", "ROUTE", routePath || null, {
+      requiredRoles: allowedRoles,
+    });
     saveDb(db);
-    throw new ApiError(403, "FORBIDDEN", `Role ${user.role} is not permitted to access this resource.`);
+    throw new ApiError(
+      403,
+      "FORBIDDEN",
+      `Role ${user.role} is not permitted to access this resource.`,
+    );
   }
   return user;
 }
 
-function requireChildStudent(db: MockDb, token: string | null, routePath: string): { user: MockUserRecord; student: MockStudentState } {
+function requireChildStudent(
+  db: MockDb,
+  token: string | null,
+  routePath: string,
+): { user: MockUserRecord; student: MockStudentState } {
   const user = requireUser(db, token, ["CHILD"], routePath);
   const student = db.students.find((s) => s.userId === user.id);
   if (!student) throw new ApiError(404, "NOT_FOUND", "Student profile not found.");
@@ -500,7 +528,11 @@ function recordProgressInternal(
   db: MockDb,
   student: MockStudentState,
   payload: SubmitProgressRequest,
-): { status: "CREATED" | "ALREADY_SYNCED"; record: ProgressRecordSummaryDTO; pointsEarned: number } {
+): {
+  status: "CREATED" | "ALREADY_SYNCED";
+  record: ProgressRecordSummaryDTO;
+  pointsEarned: number;
+} {
   const existing = db.progressRecords.find((r) => r.clientRecordId === payload.clientRecordId);
   if (existing) {
     return { status: "ALREADY_SYNCED", record: existing, pointsEarned: 0 };
@@ -556,7 +588,9 @@ export const mockApi = {
     const db = loadDb();
     const user = db.users.find((u) => u.username === body.username);
     if (!user || user.password !== body.password || user.isActive === false) {
-      appendAudit(db, user ?? null, "LOGIN_FAILED", "USER", user?.id ?? null, { username: body.username });
+      appendAudit(db, user ?? null, "LOGIN_FAILED", "USER", user?.id ?? null, {
+        username: body.username,
+      });
       saveDb(db);
       throw new ApiError(401, "UNAUTHORIZED", "Invalid username or password.");
     }
@@ -568,7 +602,8 @@ export const mockApi = {
   async getMe(token: string | null): Promise<AuthMeResponse> {
     const db = loadDb();
     const user = requireUser(db, token, undefined, "/api/v1/auth/me");
-    const student = user.role === "CHILD" ? db.students.find((s) => s.userId === user.id) : undefined;
+    const student =
+      user.role === "CHILD" ? db.students.find((s) => s.userId === user.id) : undefined;
     return { user: toUserDto(user), preferences: student ? { ...student.preferences } : undefined };
   },
 
@@ -616,7 +651,10 @@ export const mockApi = {
     return { activities: db.activities.filter((a) => a.isActive !== false) };
   },
 
-  async submitProgress(token: string | null, rawBody: SubmitProgressRequest): Promise<SubmitProgressResponse> {
+  async submitProgress(
+    token: string | null,
+    rawBody: SubmitProgressRequest,
+  ): Promise<SubmitProgressResponse> {
     const body = submitProgressRequestSchema.parse(rawBody);
     const db = loadDb();
     const { student } = requireChildStudent(db, token, "/api/v1/progress");
@@ -637,7 +675,10 @@ export const mockApi = {
     };
   },
 
-  async offlineSync(token: string | null, rawBody: OfflineSyncRequest): Promise<OfflineSyncResponse> {
+  async offlineSync(
+    token: string | null,
+    rawBody: OfflineSyncRequest,
+  ): Promise<OfflineSyncResponse> {
     const body = offlineSyncRequestSchema.parse(rawBody);
     const db = loadDb();
     const { user, student } = requireChildStudent(db, token, "/api/v1/offline-sync");
@@ -683,13 +724,19 @@ export const mockApi = {
     };
   },
 
-  async getTeacherStudents(token: string | null): Promise<{ students: TeacherStudentSummaryDTO[] }> {
+  async getTeacherStudents(
+    token: string | null,
+  ): Promise<{ students: TeacherStudentSummaryDTO[] }> {
     const db = loadDb();
     requireUser(db, token, ["TEACHER", "ADMIN"], "/api/v1/teacher/students");
     const students: TeacherStudentSummaryDTO[] = db.students.map((s) => {
       const user = db.users.find((u) => u.id === s.userId)!;
-      const studentRecords = db.progressRecords.filter((r) => r.studentProfileId === s.studentProfileId);
-      const completedCount = studentRecords.filter((r) => r.completionStatus === "COMPLETED").length;
+      const studentRecords = db.progressRecords.filter(
+        (r) => r.studentProfileId === s.studentProfileId,
+      );
+      const completedCount = studentRecords.filter(
+        (r) => r.completionStatus === "COMPLETED",
+      ).length;
       return {
         studentProfileId: s.studentProfileId,
         userId: user.id,
@@ -716,9 +763,15 @@ export const mockApi = {
       return true;
     });
     const count = filtered.length;
-    const avgAccuracyPct = count ? Number((filtered.reduce((a, r) => a + r.accuracyPct, 0) / count).toFixed(1)) : 0;
-    const avgDurationMs = count ? Math.round(filtered.reduce((a, r) => a + r.durationMs, 0) / count) : 0;
-    const latencies = filtered.map((r) => r.feedbackLatencyP95Ms).filter((v): v is number => v !== null);
+    const avgAccuracyPct = count
+      ? Number((filtered.reduce((a, r) => a + r.accuracyPct, 0) / count).toFixed(1))
+      : 0;
+    const avgDurationMs = count
+      ? Math.round(filtered.reduce((a, r) => a + r.durationMs, 0) / count)
+      : 0;
+    const latencies = filtered
+      .map((r) => r.feedbackLatencyP95Ms)
+      .filter((v): v is number => v !== null);
     const avgFeedbackLatencyP95Ms = latencies.length
       ? Number((latencies.reduce((a, v) => a + v, 0) / latencies.length).toFixed(1))
       : null;
@@ -740,7 +793,9 @@ export const mockApi = {
     requireUser(db, token, ["TEACHER", "ADMIN"], `/api/v1/teacher/schedules/${studentProfileId}`);
     const student = db.students.find((s) => s.studentProfileId === studentProfileId);
     if (!student) throw new ApiError(404, "NOT_FOUND", "Student profile not found.");
-    return { assignments: [...student.assignments].sort((a, b) => a.scheduleOrder - b.scheduleOrder) };
+    return {
+      assignments: [...student.assignments].sort((a, b) => a.scheduleOrder - b.scheduleOrder),
+    };
   },
 
   async createAssignment(
@@ -752,7 +807,8 @@ export const mockApi = {
     const actor = requireUser(db, token, ["TEACHER", "ADMIN"], "/api/v1/teacher/assignments");
     const student = db.students.find((s) => s.studentProfileId === body.studentProfileId);
     const activity = db.activities.find((a) => a.id === body.activityId);
-    if (!student || !activity) throw new ApiError(404, "NOT_FOUND", "Student or activity not found.");
+    if (!student || !activity)
+      throw new ApiError(404, "NOT_FOUND", "Student or activity not found.");
 
     const assignment: ScheduleAssignmentDTO = {
       assignmentId: nextUuidV4(),
@@ -778,7 +834,12 @@ export const mockApi = {
   ): Promise<{ assignments: ScheduleAssignmentDTO[] }> {
     const body = reorderScheduleRequestSchema.parse(rawBody);
     const db = loadDb();
-    const actor = requireUser(db, token, ["TEACHER", "ADMIN"], `/api/v1/teacher/schedules/${studentProfileId}/reorder`);
+    const actor = requireUser(
+      db,
+      token,
+      ["TEACHER", "ADMIN"],
+      `/api/v1/teacher/schedules/${studentProfileId}/reorder`,
+    );
     const student = db.students.find((s) => s.studentProfileId === studentProfileId);
     if (!student) throw new ApiError(404, "NOT_FOUND", "Student profile not found.");
 
@@ -819,9 +880,17 @@ export const mockApi = {
     throw new ApiError(404, "NOT_FOUND", "Assignment not found.");
   },
 
-  async getStudentNotes(token: string | null, studentProfileId: string): Promise<{ notes: TeacherNoteDTO[] }> {
+  async getStudentNotes(
+    token: string | null,
+    studentProfileId: string,
+  ): Promise<{ notes: TeacherNoteDTO[] }> {
     const db = loadDb();
-    requireUser(db, token, ["TEACHER", "ADMIN"], `/api/v1/teacher/students/${studentProfileId}/notes`);
+    requireUser(
+      db,
+      token,
+      ["TEACHER", "ADMIN"],
+      `/api/v1/teacher/students/${studentProfileId}/notes`,
+    );
     const student = db.students.find((s) => s.studentProfileId === studentProfileId);
     if (!student) throw new ApiError(404, "NOT_FOUND", "Student profile not found.");
     return { notes: [...student.notes] };
@@ -834,7 +903,12 @@ export const mockApi = {
   ): Promise<{ note: TeacherNoteDTO }> {
     const body = createTeacherNoteRequestSchema.parse(rawBody);
     const db = loadDb();
-    const actor = requireUser(db, token, ["TEACHER", "ADMIN"], `/api/v1/teacher/students/${studentProfileId}/notes`);
+    const actor = requireUser(
+      db,
+      token,
+      ["TEACHER", "ADMIN"],
+      `/api/v1/teacher/students/${studentProfileId}/notes`,
+    );
     const student = db.students.find((s) => s.studentProfileId === studentProfileId);
     if (!student) throw new ApiError(404, "NOT_FOUND", "Student profile not found.");
 
@@ -898,7 +972,8 @@ export const mockApi = {
     saveDb(db);
 
     if (params.format === "CSV") {
-      const header = "Activity,Difficulty,Status,Score,AccuracyPct,DurationMs,FeedbackP95Ms,AttemptedAt";
+      const header =
+        "Activity,Difficulty,Status,Score,AccuracyPct,DurationMs,FeedbackP95Ms,AttemptedAt";
       const rows = analytics.recentProgress.map(
         (r) =>
           `"${r.activityTitle.replace(/"/g, '""')}",${r.difficultyLevel},${r.completionStatus},${r.score},${r.accuracyPct},${r.durationMs},${r.feedbackLatencyP95Ms ?? ""},${r.attemptedAt}`,
@@ -922,7 +997,10 @@ export const mockApi = {
     return { users: db.users.map(toUserDto) };
   },
 
-  async createAdminUser(token: string | null, rawBody: CreateUserRequest): Promise<{ user: UserDTO }> {
+  async createAdminUser(
+    token: string | null,
+    rawBody: CreateUserRequest,
+  ): Promise<{ user: UserDTO }> {
     const body = createUserRequestSchema.parse(rawBody);
     const db = loadDb();
     const actor = requireUser(db, token, ["ADMIN"], "/api/v1/admin/users");
@@ -948,13 +1026,21 @@ export const mockApi = {
         userId,
         scheduleTitle: "Today's Learning Board",
         totalPoints: 0,
-        preferences: { audioInstructions: true, textToSpeech: true, calmMode: false, speechRate: 0.9 },
+        preferences: {
+          audioInstructions: true,
+          textToSpeech: true,
+          calmMode: false,
+          speechRate: 0.9,
+        },
         assignments: [],
         awards: [],
         notes: [],
       });
     }
-    appendAudit(db, actor, "USER_CREATED", "USER", userId, { role: body.role, username: body.username });
+    appendAudit(db, actor, "USER_CREATED", "USER", userId, {
+      role: body.role,
+      username: body.username,
+    });
     saveDb(db);
     return { user: toUserDto(record) };
   },
@@ -971,7 +1057,10 @@ export const mockApi = {
     if (!target) throw new ApiError(404, "NOT_FOUND", "User not found.");
     if (body.role !== undefined) target.role = body.role;
     if (body.isActive !== undefined) target.isActive = body.isActive;
-    appendAudit(db, actor, "ROLE_UPDATED", "USER", target.id, { role: target.role, isActive: target.isActive });
+    appendAudit(db, actor, "ROLE_UPDATED", "USER", target.id, {
+      role: target.role,
+      isActive: target.isActive,
+    });
     saveDb(db);
     return { user: toUserDto(target) };
   },
@@ -983,7 +1072,9 @@ export const mockApi = {
     const db = loadDb();
     requireUser(db, token, ["ADMIN"], "/api/v1/admin/audit-logs");
     const limit = params?.limit ?? 50;
-    const filtered = params?.action ? db.auditLogs.filter((l) => l.action === params.action) : db.auditLogs;
+    const filtered = params?.action
+      ? db.auditLogs.filter((l) => l.action === params.action)
+      : db.auditLogs;
     return { logs: filtered.slice(0, limit) };
   },
 

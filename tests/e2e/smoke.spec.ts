@@ -24,7 +24,9 @@ test("Sprint 0 smoke: Warm Classroom Storybook tokens, Calm Mode toggle, offline
   await page.goto("/");
 
   await expect(page.locator("main#main-content")).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1, name: "Bijak PPDK" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: /Today's Learning Board/i }),
+  ).toBeVisible();
 
   const standardStyles = await page.evaluate(() => {
     const htmlBg = getComputedStyle(document.documentElement).backgroundColor;

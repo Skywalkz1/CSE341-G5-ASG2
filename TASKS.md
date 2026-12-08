@@ -36,11 +36,11 @@
 ---
 
 ## Slice 2 — Child UI Kit, Accessibility & First-Then Schedule *(Owner: Haris Zakuwan | QA-1: Usability)*
-- [ ] Build `frontend/src/ui_components/` (`Button`, `Card`, `FirstThenBoard`, `GentleFeedbackBanner`, `CalmModeToggle`, `HearItAgainButton`, `SyncStatusBadge`)
-- [ ] Implement `preferencesContext.tsx` syncing `data-calm-mode` and persisting via `PATCH /api/v1/child/preferences`
-- [ ] Build `ChildHomePage.tsx` (First-Then board auto-advancing on completion) and `PreferencesPage.tsx`
-- [ ] Verify WCAG AA contrast, visible focus rings, and zero harsh red/"Wrong" copy in Child UI
-- [ ] **QA-1 Proof:** Write & pass `tests/e2e/accessibility.spec.ts` (`@axe-core/playwright` + `>=48px` touch-target bounding-box checks + Calm Mode CSS verification)
+- [x] Build `frontend/src/ui_components/` (`Button`, `Card`, `FirstThenBoard`, `GentleFeedbackBanner`, `CalmModeToggle`, `HearItAgainButton`, `SyncStatusBadge`)
+- [x] Implement `preferencesContext.tsx` syncing `data-calm-mode` and persisting via `PATCH /api/v1/child/preferences`
+- [x] Build `ChildHomePage.tsx` (First-Then board auto-advancing on completion) and `PreferencesPage.tsx`
+- [x] Verify WCAG AA contrast, visible focus rings, and zero harsh red/"Wrong" copy in Child UI
+- [x] **QA-1 Proof:** Write & pass `tests/e2e/accessibility.spec.ts` (`@axe-core/playwright` + `>=48px` touch-target bounding-box checks + Calm Mode CSS verification)
 
 ---
 

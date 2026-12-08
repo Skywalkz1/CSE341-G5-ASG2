@@ -1,5 +1,13 @@
 import type { LearningPreferencesDTO, PatchPreferencesRequest } from "@bijak-ppdk/shared";
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { apiClient } from "./apiClient";
 import { useAuth } from "./authContext";
 
@@ -74,7 +82,9 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   }, [updatePreferences]);
 
   return (
-    <PreferencesContext.Provider value={{ preferences, updatePreferences, toggleCalmMode, syncPreferences }}>
+    <PreferencesContext.Provider
+      value={{ preferences, updatePreferences, toggleCalmMode, syncPreferences }}
+    >
       {children}
     </PreferencesContext.Provider>
   );

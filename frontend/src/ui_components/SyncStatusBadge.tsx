@@ -37,7 +37,9 @@ export function SyncStatusBadge({
       >
         <WifiOff size={18} strokeWidth={2.25} aria-hidden="true" />
         <span>
-          {pendingCount > 0 ? `Offline · ${pendingCount} saved on tablet` : "Offline · Saved on tablet"}
+          {pendingCount > 0
+            ? `Offline · ${pendingCount} saved on tablet`
+            : "Offline · Saved on tablet"}
         </span>
       </span>
     );
@@ -58,7 +60,7 @@ export function SyncStatusBadge({
   return (
     <span
       role="status"
-      className="inline-flex min-h-[48px] items-center gap-2 rounded-[var(--radius-pill)] border-2 border-[var(--color-sage)] bg-[var(--color-sage-soft)] px-4 py-2 text-sm font-semibold text-[var(--color-sage-text)]"
+      className="inline-flex min-h-[48px] items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--color-sage)] bg-[var(--color-sage-soft)] px-3.5 py-2 text-sm font-semibold text-[var(--color-sage-text)]"
     >
       <Wifi size={18} strokeWidth={2.25} aria-hidden="true" />
       <span>Online</span>

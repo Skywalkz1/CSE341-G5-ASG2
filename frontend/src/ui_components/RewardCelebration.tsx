@@ -25,7 +25,12 @@ export function RewardCelebration({
       className="mx-auto max-w-[600px] rounded-[var(--radius-card)] border-2 border-[var(--color-sage)] bg-[var(--color-surface)] p-8 text-center shadow-[var(--shadow-card)]"
     >
       <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border-2 border-[var(--color-amber)] bg-[var(--color-amber-soft)]">
-        <Star size={40} strokeWidth={2.25} aria-hidden="true" className="text-[var(--color-amber)]" />
+        <Star
+          size={40}
+          strokeWidth={2.25}
+          aria-hidden="true"
+          className="text-[var(--color-amber)]"
+        />
       </div>
 
       <h2 className="mt-5 font-child text-[1.75rem] font-semibold leading-[1.3] text-[var(--color-ink)]">
@@ -33,7 +38,12 @@ export function RewardCelebration({
       </h2>
 
       <p className="mt-3 inline-flex items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--color-amber)] bg-[var(--color-amber-soft)] px-4 py-1.5 font-child text-[1.125rem] font-semibold text-[var(--color-amber-text)] tabular-nums">
-        <Star size={18} strokeWidth={2.25} aria-hidden="true" className="text-[var(--color-amber)]" />
+        <Star
+          size={18}
+          strokeWidth={2.25}
+          aria-hidden="true"
+          className="text-[var(--color-amber)]"
+        />
         +{pointsEarned} Stars
       </p>
 
@@ -44,7 +54,11 @@ export function RewardCelebration({
             <ArrowRight size={22} strokeWidth={2.25} aria-hidden="true" />
           </Button>
         ) : null}
-        <Button size="child" variant={hasNextActivity ? "secondary" : "primary"} onClick={onBackToBoard}>
+        <Button
+          size="child"
+          variant={hasNextActivity ? "secondary" : "primary"}
+          onClick={onBackToBoard}
+        >
           <Home size={22} strokeWidth={2.25} aria-hidden="true" />
           Back to Board
         </Button>

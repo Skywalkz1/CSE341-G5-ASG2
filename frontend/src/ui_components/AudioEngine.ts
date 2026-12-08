@@ -37,7 +37,9 @@ export class AudioEngine {
   private getAudioContext(): AudioContext | null {
     if (typeof window === "undefined") return null;
     if (this.context) return this.context;
-    const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    const Ctor =
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctor) return null;
     try {
       this.context = new Ctor();
@@ -111,7 +113,11 @@ export class AudioEngine {
       return;
     }
 
-    const spec = CUE_TONES[keyOrUrl] ?? { frequencies: [440, 523.25], durationSec: 0.14, type: "sine" };
+    const spec = CUE_TONES[keyOrUrl] ?? {
+      frequencies: [440, 523.25],
+      durationSec: 0.14,
+      type: "sine",
+    };
     this.playSynth(spec);
   }
 

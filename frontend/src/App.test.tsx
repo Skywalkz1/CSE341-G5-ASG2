@@ -1,20 +1,32 @@
 import "@testing-library/jest-dom/vitest";
 import { ROLES } from "@bijak-ppdk/shared";
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { App } from "./App";
+import { resetMockApiState } from "./lib/mockApi";
 import themeCss from "./styles/theme.css?raw";
 
 describe("App shell", () => {
-  it("renders Warm Classroom Storybook landmark markup and skip link", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  beforeEach(() => {
+    resetMockApiState();
+    sessionStorage.clear();
+  });
+
+  it("renders Warm Classroom Storybook landmark markup and skip link", async () => {
     render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={["/"]}>
         <App />
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole("heading", { level: 1, name: "Bijak PPDK" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /Today's Learning Board/i }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveAttribute("id", "main-content");
 
     const skipLink = screen.getByRole("link", { name: "Skip to main content" });

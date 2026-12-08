@@ -101,7 +101,10 @@ function buildQuery(params: Record<string, string | number | undefined>): string
 export const apiClient = {
   async login(body: LoginRequest): Promise<LoginResponse> {
     if (isMockApiEnabled()) return mockApi.login(body);
-    return requestJson<LoginResponse>("/auth/login", { method: "POST", body: JSON.stringify(body) });
+    return requestJson<LoginResponse>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
   },
 
   async getMe(): Promise<AuthMeResponse> {
@@ -173,13 +176,16 @@ export const apiClient = {
   async getStudentScheduleForTeacher(
     studentProfileId: string,
   ): Promise<{ assignments: ScheduleAssignmentDTO[] }> {
-    if (isMockApiEnabled()) return mockApi.getStudentScheduleForTeacher(currentToken, studentProfileId);
+    if (isMockApiEnabled())
+      return mockApi.getStudentScheduleForTeacher(currentToken, studentProfileId);
     return requestJson<{ assignments: ScheduleAssignmentDTO[] }>(
       `/teacher/schedules/${encodeURIComponent(studentProfileId)}`,
     );
   },
 
-  async createAssignment(body: CreateAssignmentRequest): Promise<{ assignment: ScheduleAssignmentDTO }> {
+  async createAssignment(
+    body: CreateAssignmentRequest,
+  ): Promise<{ assignment: ScheduleAssignmentDTO }> {
     if (isMockApiEnabled()) return mockApi.createAssignment(currentToken, body);
     return requestJson<{ assignment: ScheduleAssignmentDTO }>("/teacher/assignments", {
       method: "POST",
@@ -200,9 +206,12 @@ export const apiClient = {
 
   async deleteAssignment(assignmentId: string): Promise<{ deleted: true }> {
     if (isMockApiEnabled()) return mockApi.deleteAssignment(currentToken, assignmentId);
-    return requestJson<{ deleted: true }>(`/teacher/assignments/${encodeURIComponent(assignmentId)}`, {
-      method: "DELETE",
-    });
+    return requestJson<{ deleted: true }>(
+      `/teacher/assignments/${encodeURIComponent(assignmentId)}`,
+      {
+        method: "DELETE",
+      },
+    );
   },
 
   async getStudentNotes(studentProfileId: string): Promise<{ notes: TeacherNoteDTO[] }> {
@@ -232,10 +241,13 @@ export const apiClient = {
     body: GrantRewardRequest,
   ): Promise<{ award: RewardAwardDTO; newTotalPoints: number }> {
     if (isMockApiEnabled()) return mockApi.grantReward(currentToken, body);
-    return requestJson<{ award: RewardAwardDTO; newTotalPoints: number }>("/teacher/rewards/award", {
-      method: "POST",
-      body: JSON.stringify(body),
-    });
+    return requestJson<{ award: RewardAwardDTO; newTotalPoints: number }>(
+      "/teacher/rewards/award",
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+    );
   },
 
   async exportReport(params: {
@@ -255,7 +267,11 @@ export const apiClient = {
       { headers },
     );
     if (!response.ok) {
-      throw new ApiError(response.status, "EXPORT_FAILED", `Report export failed (${response.status})`);
+      throw new ApiError(
+        response.status,
+        "EXPORT_FAILED",
+        `Report export failed (${response.status})`,
+      );
     }
     const ext = params.format.toLowerCase();
     return { blob: await response.blob(), filename: `bijak-ppdk-report.${ext}` };
@@ -274,7 +290,10 @@ export const apiClient = {
     });
   },
 
-  async updateAdminUserRole(userId: string, body: UpdateUserRoleRequest): Promise<{ user: UserDTO }> {
+  async updateAdminUserRole(
+    userId: string,
+    body: UpdateUserRoleRequest,
+  ): Promise<{ user: UserDTO }> {
     if (isMockApiEnabled()) return mockApi.updateAdminUserRole(currentToken, userId, body);
     return requestJson<{ user: UserDTO }>(`/admin/users/${encodeURIComponent(userId)}/role`, {
       method: "PATCH",
@@ -282,7 +301,10 @@ export const apiClient = {
     });
   },
 
-  async getAdminAuditLogs(params?: { action?: AuditAction; limit?: number }): Promise<AuditLogsResponse> {
+  async getAdminAuditLogs(params?: {
+    action?: AuditAction;
+    limit?: number;
+  }): Promise<AuditLogsResponse> {
     if (isMockApiEnabled()) return mockApi.getAdminAuditLogs(currentToken, params);
     return requestJson<AuditLogsResponse>(
       `/admin/audit-logs${buildQuery({ action: params?.action, limit: params?.limit })}`,

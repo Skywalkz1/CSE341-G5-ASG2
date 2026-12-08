@@ -20,5 +20,8 @@ export default defineConfig({
     command: "npm --workspace frontend run dev -- --port 5173",
     url: "http://localhost:5173",
     reuseExistingServer: !process.env.CI,
+    env: {
+      VITE_USE_MOCK_API: "true",
+    },
   },
 });

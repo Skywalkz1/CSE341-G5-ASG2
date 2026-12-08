@@ -17,20 +17,50 @@ const DEFAULT_COPY: Record<GentleFeedbackState, string> = {
 export function GentleFeedbackBanner({ state, message }: GentleFeedbackBannerProps) {
   const copy = message ?? DEFAULT_COPY[state];
 
-  let surfaceClasses = "border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface-muted)] text-[var(--color-ink-muted)]";
-  let icon = <Sparkles size={22} strokeWidth={2.25} aria-hidden="true" className="shrink-0 text-[var(--color-primary-text)]" />;
+  let surfaceClasses =
+    "border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface-muted)] text-[var(--color-ink-muted)]";
+  let icon = (
+    <Sparkles
+      size={22}
+      strokeWidth={2.25}
+      aria-hidden="true"
+      className="shrink-0 text-[var(--color-primary-text)]"
+    />
+  );
 
   if (state === "retry") {
     surfaceClasses =
       "border-2 border-[var(--color-terracotta)] bg-[var(--color-terracotta-soft)] text-[var(--color-terracotta-text)]";
-    icon = <Sparkles size={22} strokeWidth={2.25} aria-hidden="true" className="shrink-0 text-[var(--color-terracotta)]" />;
+    icon = (
+      <Sparkles
+        size={22}
+        strokeWidth={2.25}
+        aria-hidden="true"
+        className="shrink-0 text-[var(--color-terracotta)]"
+      />
+    );
   } else if (state === "hint") {
     surfaceClasses =
       "border-2 border-[var(--color-terracotta)] bg-[var(--color-terracotta-soft)] text-[var(--color-terracotta-text)]";
-    icon = <Lightbulb size={22} strokeWidth={2.25} aria-hidden="true" className="shrink-0 text-[var(--color-terracotta)]" />;
+    icon = (
+      <Lightbulb
+        size={22}
+        strokeWidth={2.25}
+        aria-hidden="true"
+        className="shrink-0 text-[var(--color-terracotta)]"
+      />
+    );
   } else if (state === "correct") {
-    surfaceClasses = "border-2 border-[var(--color-sage)] bg-[var(--color-sage-soft)] text-[var(--color-sage-text)]";
-    icon = <CheckCircle2 size={22} strokeWidth={2.25} aria-hidden="true" className="shrink-0 text-[var(--color-sage)]" />;
+    surfaceClasses =
+      "border-2 border-[var(--color-sage)] bg-[var(--color-sage-soft)] text-[var(--color-sage-text)]";
+    icon = (
+      <CheckCircle2
+        size={22}
+        strokeWidth={2.25}
+        aria-hidden="true"
+        className="shrink-0 text-[var(--color-sage)]"
+      />
+    );
   }
 
   return (

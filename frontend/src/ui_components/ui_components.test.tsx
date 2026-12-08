@@ -99,10 +99,16 @@ describe("Warm Classroom Storybook leaf ui_components", () => {
     const onRewards = vi.fn();
 
     const { rerender } = render(
-      <FirstThenBoard assignments={SAMPLE_ASSIGNMENTS} onStartActivity={onStart} onViewRewards={onRewards} />,
+      <FirstThenBoard
+        assignments={SAMPLE_ASSIGNMENTS}
+        onStartActivity={onStart}
+        onViewRewards={onRewards}
+      />,
     );
     expect(screen.getByRole("heading", { level: 2, name: "Sound Matching" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 3, name: "Daily Living Routines" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 3, name: "Daily Living Routines" }),
+    ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Start Activity/i }));
     expect(onStart).toHaveBeenCalledWith(SAMPLE_ASSIGNMENTS[0]);
 
@@ -110,11 +116,18 @@ describe("Warm Classroom Storybook leaf ui_components", () => {
       { ...SAMPLE_ASSIGNMENTS[0]!, isCompleted: true },
       SAMPLE_ASSIGNMENTS[1]!,
     ];
-    rerender(<FirstThenBoard assignments={oneDone} onStartActivity={onStart} onViewRewards={onRewards} />);
+    rerender(
+      <FirstThenBoard assignments={oneDone} onStartActivity={onStart} onViewRewards={onRewards} />,
+    );
     expect(screen.getByText("Earn Your Star!")).toBeInTheDocument();
 
-    const allDone: ScheduleAssignmentDTO[] = SAMPLE_ASSIGNMENTS.map((a) => ({ ...a, isCompleted: true }));
-    rerender(<FirstThenBoard assignments={allDone} onStartActivity={onStart} onViewRewards={onRewards} />);
+    const allDone: ScheduleAssignmentDTO[] = SAMPLE_ASSIGNMENTS.map((a) => ({
+      ...a,
+      isCompleted: true,
+    }));
+    rerender(
+      <FirstThenBoard assignments={allDone} onStartActivity={onStart} onViewRewards={onRewards} />,
+    );
     expect(screen.getByText("You finished today's board!")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /See My Stars/i }));
     expect(onRewards).toHaveBeenCalledTimes(1);

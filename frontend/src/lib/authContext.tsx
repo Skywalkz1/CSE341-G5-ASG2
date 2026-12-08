@@ -32,7 +32,8 @@ export function AuthProvider({ children, autoLoginMockChild = true }: AuthProvid
 
     async function hydrate() {
       try {
-        const stored = typeof sessionStorage !== "undefined" ? sessionStorage.getItem(TOKEN_STORAGE_KEY) : null;
+        const stored =
+          typeof sessionStorage !== "undefined" ? sessionStorage.getItem(TOKEN_STORAGE_KEY) : null;
         if (stored) {
           setAuthToken(stored);
           const me = await apiClient.getMe();
@@ -44,9 +45,13 @@ export function AuthProvider({ children, autoLoginMockChild = true }: AuthProvid
         }
 
         if (autoLoginMockChild && isMockApiEnabled()) {
-          const res = await apiClient.login({ username: "adam_student", password: "Child@PPDK2026" });
+          const res = await apiClient.login({
+            username: "adam_student",
+            password: "Child@PPDK2026",
+          });
           setAuthToken(res.token);
-          if (typeof sessionStorage !== "undefined") sessionStorage.setItem(TOKEN_STORAGE_KEY, res.token);
+          if (typeof sessionStorage !== "undefined")
+            sessionStorage.setItem(TOKEN_STORAGE_KEY, res.token);
           const me = await apiClient.getMe();
           if (!active) return;
           setToken(res.token);
