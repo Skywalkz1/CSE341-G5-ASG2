@@ -36,6 +36,7 @@ graphify-out/
 .worktrees/
 .superpowers/
 Skills/
+.obsidian/
 
 # Logs
 logs/
