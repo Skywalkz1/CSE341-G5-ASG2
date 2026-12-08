@@ -22,22 +22,21 @@ export function RewardCelebration({
     <section
       aria-label="Activity complete celebration"
       data-calm-static={calmMode ? "true" : "false"}
-      className="mx-auto max-w-[600px] rounded-[var(--radius-card)] border-2 border-[var(--color-sage)] bg-[var(--color-surface)] p-8 text-center shadow-[var(--shadow-card)]"
+      className="mx-auto max-w-[620px] rounded-[var(--radius-card)] border-2 border-[var(--color-sage)] bg-[var(--color-surface)] p-8 text-center shadow-[var(--shadow-card)]"
     >
-      <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border-2 border-[var(--color-amber)] bg-[var(--color-amber-soft)]">
-        <Star
-          size={40}
-          strokeWidth={2.25}
-          aria-hidden="true"
-          className="text-[var(--color-amber)]"
-        />
-      </div>
+      <img
+        src="/illustrations/reward-star.svg"
+        alt="Earned gold star medallion"
+        width={104}
+        height={104}
+        className="mx-auto h-26 w-26 rounded-[var(--radius-card)]"
+      />
 
-      <h2 className="mt-5 font-child text-[1.75rem] font-semibold leading-[1.3] text-[var(--color-ink)]">
+      <h2 className="mt-5 font-display text-[1.75rem] font-extrabold leading-[1.25] text-[var(--color-ink)]">
         Well done! You earned a {rewardTitle}
       </h2>
 
-      <p className="mt-3 inline-flex items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--color-amber)] bg-[var(--color-amber-soft)] px-4 py-1.5 font-child text-[1.125rem] font-semibold text-[var(--color-amber-text)] tabular-nums">
+      <p className="mt-3 inline-flex items-center gap-2 rounded-[var(--radius-pill)] border-2 border-[var(--color-amber)] bg-[var(--color-amber-soft)] px-4 py-1.5 font-child text-[1.125rem] font-semibold text-[var(--color-amber-text)] tabular-nums">
         <Star
           size={18}
           strokeWidth={2.25}

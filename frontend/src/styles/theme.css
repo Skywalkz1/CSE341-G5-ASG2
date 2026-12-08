@@ -32,59 +32,67 @@
   --font-dashboard: "Inter", system-ui, sans-serif;
   --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, monospace;
 
-  /* Standard Mode — Surfaces & Text */
-  --color-canvas: #faf7f0; /* Warm cream paper background */
-  --color-surface: #ffffff; /* Primary card surface */
-  --color-surface-muted: #f2ece1; /* Soft linen tray / First-Then bar */
-  --color-ink: #1f2933; /* Primary text (13.78:1 AAA on canvas, 14.75:1 on white) */
-  --color-ink-muted: #52606d; /* Secondary text & input placeholders (6.03:1 AA on canvas) */
-  --color-on-accent: #ffffff; /* Text on dark filled accents ONLY (see §4 Contrast Matrix) */
+  /* Standard Mode — 4-Step Warm Parchment Surface Ladder & Botanical Rail */
+  --color-canvas: #f3ead8; /* Warm sunlit parchment canvas (zero white glare) */
+  --color-surface: #fbf7ee; /* Soft warm-ivory Montessori card (never pure #FFFFFF) */
+  --color-surface-muted: #e8dec8; /* Warm oat tray / First-Then board / sticky table headers */
+  --color-surface-warm: #efe3cb; /* Sunlit biscuit highlight strip */
+  --color-rail: #1e4d4b; /* Deep botanical teal — hero panel, welcome band & staff rail */
+  --color-rail-surface: #28605e; /* Elevated card / pill inside botanical rail */
+  --color-rail-ink: #fbf7ee; /* Warm ivory text on rail (8.85:1 AAA) */
+  --color-rail-ink-muted: #cbe0dd; /* Soft eucalyptus secondary text on rail (6.87:1 AA+) */
+  --color-rail-accent: #f4c469; /* Sunlit honey-gold decorative icon/border on rail ONLY */
+
+  /* Standard Mode — Ink & On-Accent */
+  --color-ink: #1d292b; /* Warm pine-charcoal ink (12.51:1 canvas, 13.99:1 surface) */
+  --color-ink-muted: #4c5b5c; /* Warm slate-olive secondary text (5.94:1 canvas, 5.31:1 muted) */
+  --color-on-accent: #fbf7ee; /* Warm ivory text on filled accents ONLY (see DESIGN.md §4.2) */
 
   /* Standard Mode — Borders (Decorative vs. Interactive split per WCAG 1.4.11) */
-  --color-border-decorative: #ddd4c4; /* Non-interactive dividers & table hairlines ONLY */
-  --color-border-interactive: #7e7362; /* Interactive cards, inputs, switches (4.35:1 on canvas >= 3:1) */
-  --color-border-strong: #5e5548; /* Selected / active card emphasis (6.63:1 on canvas) */
-  --color-focus-ring: #1f2933; /* Universal dark outer focus ring paired with surface halo */
+  --color-border-decorative: #d4c5aa; /* Warm kraft non-interactive dividers & hairlines */
+  --color-border-interactive: #766854; /* Interactive cards, inputs, switches (4.53:1 canvas >= 3:1) */
+  --color-border-strong: #54493b; /* Selected / active emphasis (7.34:1 canvas) */
+  --color-focus-ring: #1d292b; /* Universal dark outer focus ring paired with ivory halo */
 
-  /* Standard Mode — Semantic Nature Accents (Fills, Hovers, Soft Tints & AA Text Tokens) */
-  --color-primary: #2f6f6d; /* Calm Deep Teal — primary CTA & Teacher nav (5.81:1 w/ white) */
-  --color-primary-hover: #245755;
-  --color-primary-soft: #e5f0ef;
-  --color-primary-text: #1f514f; /* AA text on canvas / primary-soft (7.4:1+) */
+  /* Standard Mode — Confident Nature Palette (Fills, Hovers, Rich Soft Tints & AA Text Tokens) */
+  --color-primary: #1f5e5b; /* Botanical Teal CTA (6.99:1 w/ ivory) */
+  --color-primary-hover: #174947;
+  --color-primary-soft: #d8ece9;
+  --color-primary-text: #154442; /* AA+ text on primary-soft / canvas (8.82:1) */
 
-  --color-sage: #3d7a5e; /* Success fill / border (5.07:1 w/ white) */
-  --color-sage-hover: #2f634b;
-  --color-sage-soft: #e6f2ec;
-  --color-sage-text: #275a42; /* AA text on canvas / sage-soft (6.7:1) */
+  --color-sage: #2e6f50; /* Meadow Sage success fill/border (5.60:1 w/ ivory) */
+  --color-sage-hover: #23573e;
+  --color-sage-soft: #d7ece0;
+  --color-sage-text: #1c4e36; /* AA+ text on sage-soft / canvas (7.74:1) */
 
-  --color-sky: #2e6f95; /* Audio / "Hear It Again" / TTS fill (5.49:1 w/ white) */
-  --color-sky-hover: #235878;
-  --color-sky-soft: #e5f1f8;
-  --color-sky-text: #1e5475; /* AA text on canvas / sky-soft (6.8:1) */
+  --color-sky: #226188; /* Storybook Sky audio / "Hear It Again" CTA (6.27:1 w/ ivory) */
+  --color-sky-hover: #194b6b;
+  --color-sky-soft: #d7e9f5;
+  --color-sky-text: #164766; /* AA+ text on sky-soft / canvas (7.93:1) */
 
-  --color-amber: #c47a1e; /* Stars, Stickers & "Then" border/icon (NO white text!) */
-  --color-amber-soft: #fdf3e1;
-  --color-amber-text: #854f0b; /* AA text on canvas / amber-soft (6.2:1) */
+  --color-amber: #c57616; /* Sunlit Amber borders/icons/stars (NO white/ivory text!) */
+  --color-amber-soft: #fcebc8; /* Rich warm buttercream-honey card tint */
+  --color-amber-text: #744004; /* AA+ text on amber-soft / canvas (7.21:1) */
 
-  --color-terracotta: #b85d43; /* Gentle retry border/icon ONLY (NO white or light-bg text!) */
-  --color-terracotta-soft: #faece7;
-  --color-terracotta-text: #8c3f2a; /* AA text on canvas / terracotta-soft (6.5:1) */
+  --color-terracotta: #b6543a; /* Warm Terracotta gentle-retry border/icon (NO white text!) */
+  --color-terracotta-soft: #f8dfd6;
+  --color-terracotta-text: #7d321e; /* AA+ text on terracotta-soft / canvas (7.04:1) */
 
   --color-danger: #b42318; /* Teacher/Admin auth & destructive errors ONLY — BANNED in Child UI */
-  --color-danger-hover: #912018;
-  --color-danger-soft: #fdecec;
-  --color-danger-text: #912018; /* AA text on danger-soft (7.1:1) */
+  --color-danger-hover: #8e1b13;
+  --color-danger-soft: #fadbd8;
+  --color-danger-text: #851a12; /* AA+ text on danger-soft (7.52:1) */
 
-  --color-disabled-bg: #e9e4da;
-  --color-disabled-text: #596570; /* 4.77:1 on disabled-bg */
+  --color-disabled-bg: #e2d8c5;
+  --color-disabled-text: #4f5b5c; /* 4.98:1 AA on disabled-bg */
 
-  /* Radii & Tactile Soft Depth (zero-blur neo-brutalist blocks avoided; flattens in Calm Mode) */
+  /* Radii & Warm Sepia Montessori Depth (flattens completely in Calm Mode) */
   --radius-card: 20px;
   --radius-button: 16px;
   --radius-input: 12px;
   --radius-pill: 9999px;
-  --shadow-card: 0 2px 4px rgba(31, 41, 51, 0.06), 0 3px 0 0 rgba(126, 115, 98, 0.28);
-  --shadow-tactile: 0 2px 6px rgba(31, 41, 51, 0.14), 0 3px 0 0 rgba(31, 41, 51, 0.24);
+  --shadow-card: 0 3px 8px rgba(42, 34, 22, 0.08), 0 4px 0 0 rgba(118, 104, 84, 0.28);
+  --shadow-tactile: 0 3px 8px rgba(29, 41, 43, 0.16), 0 4px 0 0 rgba(23, 73, 71, 0.34);
 
   /* Touch Targets, Spacing & Layout */
   --touch-floor: 48px; /* Absolute floor (A1 48x48dp; Utility/Teacher controls) */
@@ -92,8 +100,8 @@
   --touch-option: 88px; /* Activity answer cards minimum height */
   --touch-gap: 16px; /* Minimum gap between adjacent Child targets */
   --topbar-height: 76px;
-  --sidebar-width: 240px;
-  --canvas-child-max: 960px; /* Cap so smartboard buttons stay reachable */
+  --sidebar-width: 248px;
+  --canvas-child-max: 980px; /* Cap so smartboard buttons stay comfortably reachable */
   --canvas-dashboard-max: 1280px;
 
   /* Z-Index Layers */
@@ -115,7 +123,7 @@
   }
 
   ::selection {
-    background-color: var(--color-sky-soft);
+    background-color: var(--color-amber-soft);
     color: var(--color-ink);
   }
 
@@ -195,35 +203,43 @@ html[data-calm-mode="true"] {
   --color-canvas: #f3f4f2; /* Low-arousal soft stone */
   --color-surface: #fafbfa;
   --color-surface-muted: #e6eae6;
+  --color-surface-warm: #ecefe9;
+  --color-rail: #374b4c; /* Muted stone-slate rail (8.91:1 w/ rail-ink) */
+  --color-rail-surface: #445b5c;
+  --color-rail-ink: #fafbfa;
+  --color-rail-ink-muted: #d0dcdc; /* 6.58:1 on calm rail */
+  --color-rail-accent: #c7b99d; /* Desaturated warm stone accent */
+  --color-on-accent: #fafbfa;
+
   --color-border-decorative: #c9d0c9;
-  --color-border-interactive: #6f7a72; /* 4.05:1 on canvas, 4.30:1 on surface (>= 3:1) */
-  --color-border-strong: #515b54; /* 6.26:1 on canvas */
+  --color-border-interactive: #6b766e; /* 4.29:1 on canvas, 4.56:1 on surface (>= 3:1) */
+  --color-border-strong: #4e5851;
 
-  --color-primary: #4a6566; /* Muted slate-teal (6.27:1 w/ white) */
-  --color-primary-hover: #3b5253;
-  --color-primary-soft: #e5ecec;
-  --color-primary-text: #2f4445; /* 7.9:1 on primary-soft */
+  --color-primary: #425d5e; /* Muted slate-teal (6.84:1 w/ on-accent) */
+  --color-primary-hover: #354b4c;
+  --color-primary-soft: #e2ebeb;
+  --color-primary-text: #293e3f; /* 9.33:1 on primary-soft */
 
-  --color-sage: #557365; /* 5.21:1 w/ white */
-  --color-sage-hover: #445e52;
-  --color-sage-soft: #e8eeeb;
-  --color-sage-text: #364f43; /* 7.4:1 on sage-soft */
+  --color-sage: #4e6c5e; /* 5.58:1 w/ on-accent */
+  --color-sage-hover: #3f584c;
+  --color-sage-soft: #e4ece8;
+  --color-sage-text: #30493d; /* 8.14:1 on sage-soft */
 
-  --color-sky: #4d6a7d; /* 5.72:1 w/ white */
-  --color-sky-hover: #3d5666;
-  --color-sky-soft: #e8eef2;
-  --color-sky-text: #344d5e; /* 7.5:1 on sky-soft */
+  --color-sky: #446275; /* 6.23:1 w/ on-accent */
+  --color-sky-hover: #364f5f;
+  --color-sky-soft: #e3ecf1;
+  --color-sky-text: #2c4657; /* 8.27:1 on sky-soft */
 
-  --color-amber: #8e7756; /* Border/icon only */
-  --color-amber-soft: #f2efe9;
-  --color-amber-text: #5e4d34; /* 7.0:1 on amber-soft */
+  --color-amber: #8a7352; /* Border/icon only */
+  --color-amber-soft: #efece4;
+  --color-amber-text: #59482f; /* 7.43:1 on amber-soft */
 
-  --color-terracotta: #876a60; /* Border/icon only */
-  --color-terracotta-soft: #f0ecea;
-  --color-terracotta-text: #5e463f; /* 7.4:1 on terracotta-soft */
+  --color-terracotta: #85675d; /* Border/icon only */
+  --color-terracotta-soft: #efeae8;
+  --color-terracotta-text: #59423b; /* 7.76:1 on terracotta-soft */
 
-  --color-disabled-bg: #e2e6e2;
-  --color-disabled-text: #525e58; /* 5.27:1 on disabled-bg */
+  --color-disabled-bg: #e0e4e0;
+  --color-disabled-text: #4c5752; /* 5.85:1 on disabled-bg */
 
   --shadow-card: none;
   --shadow-tactile: none;

@@ -93,11 +93,11 @@ export function PreferencesPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-child text-[1.75rem] font-semibold leading-[1.3] text-[var(--color-ink)]">
+      <div className="rounded-[var(--radius-card)] bg-[var(--color-rail)] p-6 text-[var(--color-rail-ink)] shadow-[var(--shadow-card)] sm:px-7">
+        <h1 className="font-display text-[1.75rem] font-extrabold leading-[1.2] text-[var(--color-rail-ink)] sm:text-[2rem]">
           Sound &amp; Calm Settings
         </h1>
-        <p className="mt-1.5 max-w-[60ch] font-child text-base text-[var(--color-ink-muted)]">
+        <p className="mt-1.5 max-w-[60ch] font-child text-base text-[var(--color-rail-ink-muted)]">
           Choose softer colours, sound cues, and a comfortable reading speed. Changes apply right
           away.
         </p>

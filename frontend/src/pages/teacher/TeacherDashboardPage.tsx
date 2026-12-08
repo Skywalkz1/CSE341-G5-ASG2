@@ -4,7 +4,17 @@ import type {
   TeacherAnalyticsResponse,
   TeacherStudentSummaryDTO,
 } from "@bijak-ppdk/shared";
-import { ArrowRight, Download, FileSpreadsheet, Leaf, Star } from "lucide-react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  Download,
+  FileSpreadsheet,
+  Leaf,
+  Star,
+  Target,
+  Zap,
+} from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
 import { apiClient } from "../../lib/apiClient";
@@ -178,24 +188,34 @@ export function TeacherDashboardPage() {
         <TableSkeleton rows={5} />
       ) : analytics ? (
         <>
-          {/* 4-Column KPI Row */}
+          {/* 4-Column Color-Coded Editorial KPI Strip */}
           <section
             aria-label="Summary metrics"
             className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
           >
-            <article className="rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-5">
-              <p className="text-xs font-semibold text-[var(--color-ink-muted)]">Avg Accuracy</p>
-              <p className="mt-2 text-3xl font-bold text-[var(--color-primary-text)] tabular-nums">
+            <article className="rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)]">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-bold text-[var(--color-ink-muted)]">Avg Accuracy</p>
+                <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-input)] border border-[var(--color-primary)] bg-[var(--color-primary-soft)] text-[var(--color-primary-text)]">
+                  <Target size={18} strokeWidth={2.25} aria-hidden="true" />
+                </span>
+              </div>
+              <p className="mt-2 text-3xl font-extrabold text-[var(--color-primary-text)] tabular-nums">
                 {analytics.avgAccuracyPct.toFixed(1)}%
               </p>
               <p className="mt-1 text-xs text-[var(--color-ink-muted)]">Across filtered attempts</p>
             </article>
 
-            <article className="rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-5">
-              <p className="text-xs font-semibold text-[var(--color-ink-muted)]">
-                Avg Completion Time
-              </p>
-              <p className="mt-2 text-3xl font-bold text-[var(--color-ink)] tabular-nums">
+            <article className="rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)]">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-bold text-[var(--color-ink-muted)]">
+                  Avg Completion Time
+                </p>
+                <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-input)] border border-[var(--color-amber)] bg-[var(--color-amber-soft)] text-[var(--color-amber-text)]">
+                  <Clock size={18} strokeWidth={2.25} aria-hidden="true" />
+                </span>
+              </div>
+              <p className="mt-2 text-3xl font-extrabold text-[var(--color-ink)] tabular-nums">
                 {formatDurationMs(analytics.avgDurationMs)}
               </p>
               <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
@@ -203,19 +223,27 @@ export function TeacherDashboardPage() {
               </p>
             </article>
 
-            <article className="rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-5">
-              <p className="text-xs font-semibold text-[var(--color-ink-muted)]">Total Completed</p>
-              <p className="mt-2 text-3xl font-bold text-[var(--color-sage-text)] tabular-nums">
+            <article className="rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)]">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-bold text-[var(--color-ink-muted)]">Total Completed</p>
+                <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-input)] border border-[var(--color-sage)] bg-[var(--color-sage-soft)] text-[var(--color-sage-text)]">
+                  <CheckCircle2 size={18} strokeWidth={2.25} aria-hidden="true" />
+                </span>
+              </div>
+              <p className="mt-2 text-3xl font-extrabold text-[var(--color-sage-text)] tabular-nums">
                 {analytics.totalAttempts}
               </p>
               <p className="mt-1 text-xs text-[var(--color-ink-muted)]">Synced progress records</p>
             </article>
 
-            <article className="rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-5">
-              <p className="text-xs font-semibold text-[var(--color-ink-muted)]">
-                Avg Feedback p95
-              </p>
-              <p className="mt-2 text-3xl font-bold text-[var(--color-sky-text)] tabular-nums">
+            <article className="rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)]">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-bold text-[var(--color-ink-muted)]">Avg Feedback p95</p>
+                <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-input)] border border-[var(--color-sky)] bg-[var(--color-sky-soft)] text-[var(--color-sky-text)]">
+                  <Zap size={18} strokeWidth={2.25} aria-hidden="true" />
+                </span>
+              </div>
+              <p className="mt-2 text-3xl font-extrabold text-[var(--color-sky-text)] tabular-nums">
                 {analytics.avgFeedbackLatencyP95Ms !== null
                   ? `${analytics.avgFeedbackLatencyP95Ms} ms`
                   : "--"}

@@ -1,4 +1,4 @@
-import { Home, SlidersHorizontal, Star } from "lucide-react";
+import { BookOpen, Home, SlidersHorizontal, Star } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation, useOutletContext } from "react-router";
 import { apiClient } from "../../lib/apiClient";
@@ -64,12 +64,15 @@ export function ChildLayout() {
         <div className="mx-auto flex min-h-[var(--topbar-height)] max-w-[var(--canvas-child-max)] flex-wrap items-center justify-between gap-4 px-5 py-3 sm:px-6">
           <div className="flex items-center gap-2.5">
             {isHome ? (
-              <div className="flex items-center gap-2">
-                <span className="font-display text-lg font-bold tracking-tight text-[var(--color-primary-text)]">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-input)] bg-[var(--color-rail)] text-[var(--color-rail-ink)]">
+                  <BookOpen size={20} strokeWidth={2.25} aria-hidden="true" />
+                </span>
+                <span className="font-display text-lg font-extrabold tracking-tight text-[var(--color-primary-text)]">
                   Bijak PPDK
                 </span>
                 {user ? (
-                  <span className="rounded-[var(--radius-pill)] border border-[var(--color-border-decorative)] bg-[var(--color-surface)] px-2.5 py-0.5 font-child text-xs font-semibold text-[var(--color-ink)]">
+                  <span className="rounded-[var(--radius-pill)] border border-[var(--color-primary)] bg-[var(--color-primary-soft)] px-3 py-0.5 font-child text-xs font-semibold text-[var(--color-primary-text)]">
                     {user.fullName}
                   </span>
                 ) : null}

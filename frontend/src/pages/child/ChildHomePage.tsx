@@ -102,17 +102,22 @@ export function ChildHomePage() {
     );
   }
 
+  const completedCount = schedule.assignments.filter((a) => a.isCompleted).length;
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-card)] bg-[var(--color-rail)] p-6 text-[var(--color-rail-ink)] shadow-[var(--shadow-card)] sm:px-7">
         <div>
-          <h1 className="font-child text-[1.75rem] font-semibold leading-[1.3] text-[var(--color-ink)]">
+          <h1 className="font-display text-[1.75rem] font-extrabold leading-[1.2] text-[var(--color-rail-ink)] sm:text-[2rem]">
             {schedule.scheduleTitle}
           </h1>
-          <p className="mt-1.5 max-w-[60ch] font-child text-base text-[var(--color-ink-muted)]">
+          <p className="mt-1.5 max-w-[54ch] font-child text-base text-[var(--color-rail-ink-muted)]">
             {user
               ? `Hi ${user.fullName} — start with First, then move to Then at your own pace.`
               : "Follow First, then Then at your own pace."}
+          </p>
+          <p className="mt-3 inline-flex items-center rounded-[var(--radius-pill)] bg-[var(--color-rail-surface)] px-3.5 py-1 font-child text-xs font-semibold text-[var(--color-rail-ink)] tabular-nums">
+            {completedCount} of {schedule.assignments.length} activities done today
           </p>
         </div>
 

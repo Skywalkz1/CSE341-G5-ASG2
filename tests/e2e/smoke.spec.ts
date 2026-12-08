@@ -32,7 +32,7 @@ test("Sprint 0 smoke: Warm Classroom Storybook tokens, Calm Mode toggle, offline
     const cardTransition = card ? getComputedStyle(card).transitionDuration : null;
     return { htmlBg, cardTransition };
   });
-  expect(standardStyles.htmlBg).toBe("rgb(250, 247, 240)");
+  expect(standardStyles.htmlBg).toBe("rgb(243, 234, 216)");
   expect(standardStyles.cardTransition).toBe("0.16s");
 
   const standardAxe = await new AxeBuilder({ page }).analyze();

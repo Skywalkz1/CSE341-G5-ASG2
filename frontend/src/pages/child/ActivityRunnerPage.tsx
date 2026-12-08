@@ -14,6 +14,7 @@ import { createLatencyProbe } from "../../lib/latencyProbe";
 import { usePreferences } from "../../lib/preferencesContext";
 import { audioEngine } from "../../ui_components/AudioEngine";
 import { Button } from "../../ui_components/Button";
+import { getActivityIllustration } from "../../ui_components/FirstThenBoard";
 import { GentleFeedbackBanner } from "../../ui_components/GentleFeedbackBanner";
 import { HearItAgainButton } from "../../ui_components/HearItAgainButton";
 import { LatencyHud } from "../../ui_components/LatencyHud";
@@ -190,27 +191,39 @@ export function ActivityRunnerPage() {
     const displayDescription =
       activityMeta?.description ??
       "This activity slot is wired to the runner host and waiting for its ActivityPlugin module.";
+    const activityArt = activityMeta ? getActivityIllustration(activityMeta.activityType) : null;
 
     return (
       <div className="mx-auto max-w-[900px] space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="font-child text-[1.75rem] font-semibold leading-[1.3] text-[var(--color-ink)]">
-              {displayTitle}
-            </h1>
-            <div className="mt-2 flex flex-wrap items-center gap-3">
-              <span className="inline-flex items-center rounded-[var(--radius-pill)] border border-[var(--color-border-decorative)] bg-[var(--color-surface)] px-3.5 py-1 font-child text-sm font-semibold text-[var(--color-ink-muted)]">
-                Difficulty: {formatDifficulty(difficulty)}
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--color-amber)] bg-[var(--color-amber-soft)] px-3.5 py-1 font-child text-sm font-semibold text-[var(--color-amber-text)] tabular-nums">
-                <Star
-                  size={16}
-                  strokeWidth={2.25}
-                  aria-hidden="true"
-                  className="text-[var(--color-amber)]"
-                />
-                +{activityMeta?.defaultPoints ?? 10} Stars
-              </span>
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-card)] bg-[var(--color-rail)] p-6 text-[var(--color-rail-ink)] shadow-[var(--shadow-card)]">
+          <div className="flex items-center gap-4">
+            {activityArt ? (
+              <img
+                src={activityArt.src}
+                alt={activityArt.alt}
+                width={76}
+                height={76}
+                className="h-[76px] w-[76px] shrink-0 rounded-[var(--radius-button)]"
+              />
+            ) : null}
+            <div>
+              <h1 className="font-display text-[1.75rem] font-extrabold leading-[1.2] text-[var(--color-rail-ink)]">
+                {displayTitle}
+              </h1>
+              <div className="mt-2 flex flex-wrap items-center gap-2.5">
+                <span className="inline-flex items-center rounded-[var(--radius-pill)] bg-[var(--color-rail-surface)] px-3.5 py-1 font-child text-xs font-semibold text-[var(--color-rail-ink)]">
+                  Difficulty: {formatDifficulty(difficulty)}
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--color-amber)] bg-[var(--color-amber-soft)] px-3.5 py-1 font-child text-xs font-semibold text-[var(--color-amber-text)] tabular-nums">
+                  <Star
+                    size={14}
+                    strokeWidth={2.25}
+                    aria-hidden="true"
+                    className="text-[var(--color-amber)]"
+                  />
+                  +{activityMeta?.defaultPoints ?? 10} Stars
+                </span>
+              </div>
             </div>
           </div>
 

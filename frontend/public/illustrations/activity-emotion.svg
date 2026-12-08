@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
+  <rect x="6" y="6" width="148" height="148" rx="28" fill="#D8ECE9" stroke="#1F5E5B" stroke-width="3" />
+  <!-- Warm expressive sun-face card -->
+  <circle cx="80" cy="82" r="44" fill="#F4C469" stroke="#1D292B" stroke-width="3" />
+  <!-- Soft rosy storybook cheeks -->
+  <circle cx="56" cy="88" r="7" fill="#F8DFD6" />
+  <circle cx="104" cy="88" r="7" fill="#F8DFD6" />
+  <!-- Friendly arched eyes -->
+  <path d="M58 74C61 68 69 68 72 74" stroke="#1D292B" stroke-width="3.5" stroke-linecap="round" />
+  <path d="M88 74C91 68 99 68 102 74" stroke="#1D292B" stroke-width="3.5" stroke-linecap="round" />
+  <!-- Warm smile -->
+  <path d="M62 94C68 106 92 106 98 94" stroke="#1D292B" stroke-width="3.5" stroke-linecap="round" />
+  <!-- Subtle warm sun rays -->
+  <line x1="80" y1="22" x2="80" y2="30" stroke="#C57616" stroke-width="3.5" stroke-linecap="round" />
+  <line x1="126" y1="42" x2="120" y2="48" stroke="#C57616" stroke-width="3.5" stroke-linecap="round" />
+  <line x1="34" y1="42" x2="40" y2="48" stroke="#C57616" stroke-width="3.5" stroke-linecap="round" />
+</svg>

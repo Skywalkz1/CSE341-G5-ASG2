@@ -1,5 +1,5 @@
 import type { ChildRewardsResponse } from "@bijak-ppdk/shared";
-import { Award, CheckCircle2, Coins, Headphones, Leaf, Lock, Star } from "lucide-react";
+import { CheckCircle2, Coins, Headphones, Leaf, Lock, Star } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { apiClient } from "../../lib/apiClient";
 import { useAuth } from "../../lib/authContext";
@@ -109,35 +109,33 @@ export function RewardsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-child text-[1.75rem] font-semibold leading-[1.3] text-[var(--color-ink)]">
-          My Stars &amp; Stickers
-        </h1>
-        <p className="mt-1.5 max-w-[60ch] font-child text-base text-[var(--color-ink-muted)]">
-          Every finished activity adds stars and unlocks new classroom stickers.
-        </p>
-      </div>
-
       <section
         aria-label="Total stars earned"
-        className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-card)] border-2 border-[var(--color-amber)] bg-[var(--color-amber-soft)] p-6 transition-colors"
+        className="flex flex-wrap items-center justify-between gap-6 rounded-[var(--radius-card)] bg-[var(--color-rail)] p-6 text-[var(--color-rail-ink)] shadow-[var(--shadow-card)] transition-colors sm:p-7"
       >
-        <div className="flex items-center gap-4">
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 border-[var(--color-amber)] bg-[var(--color-surface)]">
-            <Award
-              size={32}
-              strokeWidth={2.25}
-              aria-hidden="true"
-              className="text-[var(--color-amber)]"
-            />
-          </div>
+        <div className="flex items-center gap-5">
+          <img
+            src="/illustrations/reward-star.svg"
+            alt="Gold star medallion surrounded by botanical leaves"
+            width={88}
+            height={88}
+            className="h-[88px] w-[88px] shrink-0 rounded-[var(--radius-button)]"
+          />
           <div>
-            <p className="font-child text-[1.75rem] font-semibold leading-tight text-[var(--color-amber-text)] tabular-nums">
-              {rewards.totalPoints} Stars
+            <h1 className="font-display text-[1.75rem] font-extrabold leading-[1.2] text-[var(--color-rail-ink)] sm:text-[2rem]">
+              My Stars &amp; Stickers
+            </h1>
+            <p className="mt-1 font-child text-sm text-[var(--color-rail-ink-muted)]">
+              Every finished activity adds stars and unlocks new classroom stickers.
             </p>
-            <p className="mt-1 font-child text-sm font-semibold text-[var(--color-ink)] tabular-nums">
-              {unlockedCount} of {REWARD_CATALOGUE.length} stickers &amp; badges unlocked
-            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <p className="inline-flex items-center rounded-[var(--radius-pill)] border border-[var(--color-amber)] bg-[var(--color-amber-soft)] px-4 py-1 font-child text-base font-bold text-[var(--color-amber-text)] tabular-nums">
+                {rewards.totalPoints} Stars
+              </p>
+              <p className="inline-flex items-center rounded-[var(--radius-pill)] bg-[var(--color-rail-surface)] px-3.5 py-1 font-child text-xs font-semibold text-[var(--color-rail-ink)] tabular-nums">
+                {unlockedCount} of {REWARD_CATALOGUE.length} unlocked
+              </p>
+            </div>
           </div>
         </div>
       </section>

@@ -1,4 +1,15 @@
-import { AlertCircle, BookOpen, Eye, EyeOff, GraduationCap, Shield, Smile } from "lucide-react";
+import {
+  AlertCircle,
+  BookOpen,
+  Eye,
+  EyeOff,
+  GraduationCap,
+  Leaf,
+  ListChecks,
+  Shield,
+  Smile,
+  Volume2,
+} from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Navigate, useNavigate } from "react-router";
 import { ApiError, isMockApiEnabled } from "../../lib/apiClient";
@@ -15,15 +26,20 @@ const DEMO_ACCOUNTS = [
     label: "Adam",
     detail: "Child · Standard",
     icon: Smile,
-    badgeClass: "bg-[var(--color-sky-soft)] text-[var(--color-sky-text)] border-[var(--color-sky)]",
+    tileClass:
+      "bg-[var(--color-sky-soft)] border-[var(--color-sky)] hover:bg-[var(--color-surface)]",
+    badgeClass: "bg-[var(--color-surface)] text-[var(--color-sky-text)] border-[var(--color-sky)]",
   },
   {
     username: "sara_student",
     password: "Child@PPDK2026",
     label: "Sara",
-    detail: "Child · Calm Mode",
+    detail: "Child · Calm",
     icon: Smile,
-    badgeClass: "bg-[var(--color-sky-soft)] text-[var(--color-sky-text)] border-[var(--color-sky)]",
+    tileClass:
+      "bg-[var(--color-sage-soft)] border-[var(--color-sage)] hover:bg-[var(--color-surface)]",
+    badgeClass:
+      "bg-[var(--color-surface)] text-[var(--color-sage-text)] border-[var(--color-sage)]",
   },
   {
     username: "cikgu_amina",
@@ -31,8 +47,10 @@ const DEMO_ACCOUNTS = [
     label: "Cikgu Amina",
     detail: "Teacher",
     icon: GraduationCap,
+    tileClass:
+      "bg-[var(--color-primary-soft)] border-[var(--color-primary)] hover:bg-[var(--color-surface)]",
     badgeClass:
-      "bg-[var(--color-primary-soft)] text-[var(--color-primary-text)] border-[var(--color-primary)]",
+      "bg-[var(--color-surface)] text-[var(--color-primary-text)] border-[var(--color-primary)]",
   },
   {
     username: "admin_ppdk",
@@ -40,8 +58,10 @@ const DEMO_ACCOUNTS = [
     label: "Admin PPDK",
     detail: "Admin",
     icon: Shield,
+    tileClass:
+      "bg-[var(--color-amber-soft)] border-[var(--color-amber)] hover:bg-[var(--color-surface)]",
     badgeClass:
-      "bg-[var(--color-amber-soft)] text-[var(--color-amber-text)] border-[var(--color-amber)]",
+      "bg-[var(--color-surface)] text-[var(--color-amber-text)] border-[var(--color-amber)]",
   },
 ] as const;
 
@@ -93,12 +113,12 @@ export function LoginPage() {
       </a>
 
       <header className="border-b-2 border-[var(--color-border-decorative)] bg-[var(--color-surface-muted)]">
-        <div className="mx-auto flex min-h-[var(--topbar-height)] max-w-[var(--canvas-dashboard-max)] items-center justify-between gap-4 px-5 py-3 sm:px-6">
+        <div className="mx-auto flex min-h-[var(--topbar-height)] max-w-[var(--canvas-child-max)] items-center justify-between gap-4 px-5 py-3 sm:px-6">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-input)] bg-[var(--color-primary)] text-[var(--color-on-accent)]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-input)] bg-[var(--color-rail)] text-[var(--color-rail-ink)]">
               <BookOpen size={20} strokeWidth={2.25} aria-hidden="true" />
             </span>
-            <span className="font-display text-lg font-bold text-[var(--color-primary-text)]">
+            <span className="font-display text-lg font-extrabold text-[var(--color-primary-text)]">
               Bijak PPDK · USM
             </span>
           </div>
@@ -111,146 +131,206 @@ export function LoginPage() {
         </div>
       </header>
 
-      <main id="main-content" className="flex flex-1 items-center justify-center px-5 py-10">
-        <section
-          aria-labelledby="login-heading"
-          className="w-full max-w-[468px] rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-7 shadow-[var(--shadow-card)] transition-colors sm:p-8"
-        >
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-button)] border border-[var(--color-primary)] bg-[var(--color-primary-soft)] text-[var(--color-primary-text)]">
-              <BookOpen size={24} strokeWidth={2.25} aria-hidden="true" />
-            </div>
+      <main
+        id="main-content"
+        className="mx-auto flex w-full max-w-[var(--canvas-child-max)] flex-1 items-center px-5 py-8 sm:px-6 lg:py-10"
+      >
+        <div className="grid w-full grid-cols-1 items-stretch gap-6 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)]">
+          {/* Left Botanical Storybook Showcase Panel */}
+          <aside
+            aria-label="About Bijak PPDK classroom"
+            className="flex flex-col justify-between rounded-[var(--radius-card)] bg-[var(--color-rail)] p-7 text-[var(--color-rail-ink)] shadow-[var(--shadow-card)] sm:p-8"
+          >
             <div>
-              <h1
-                id="login-heading"
-                className="font-display text-[1.75rem] font-bold leading-[1.2] text-[var(--color-ink)]"
-              >
-                Bijak PPDK
-              </h1>
-              <p className="mt-0.5 text-sm text-[var(--color-ink-muted)]">
-                PPDK USM Digital Learning Platform
+              <h2 className="font-display text-[1.75rem] font-extrabold leading-[1.2] text-[var(--color-rail-ink)] sm:text-[2rem]">
+                A warm, calm classroom built for every learner.
+              </h2>
+              <p className="mt-3 max-w-[46ch] text-base leading-relaxed text-[var(--color-rail-ink-muted)]">
+                Sensory-safe interactive activities, First-Then visual boards, and educator progress
+                insights crafted for PPDK USM.
               </p>
-            </div>
-          </div>
 
-          {errorMessage ? (
-            <div
-              role="alert"
-              className="mt-5 flex items-start gap-2.5 rounded-[var(--radius-input)] border-2 border-[var(--color-danger)] bg-[var(--color-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--color-danger-text)]"
-            >
-              <AlertCircle
-                size={18}
-                strokeWidth={2.25}
-                aria-hidden="true"
-                className="mt-0.5 shrink-0"
-              />
-              <span>{errorMessage}</span>
-            </div>
-          ) : null}
-
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
-            <div>
-              <label
-                htmlFor="login-username"
-                className="block text-sm font-semibold text-[var(--color-ink)]"
-              >
-                Username
-              </label>
-              <input
-                id="login-username"
-                name="username"
-                type="text"
-                autoComplete="username"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="e.g. adam_student or cikgu_amina"
-                className="mt-1.5 min-h-[48px] w-full rounded-[var(--radius-input)] border-2 border-[var(--color-border-interactive)] bg-[var(--color-surface)] px-3.5 py-2.5 text-base text-[var(--color-ink)]"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="login-password"
-                className="block text-sm font-semibold text-[var(--color-ink)]"
-              >
-                Password
-              </label>
-              <div className="mt-1.5 flex items-stretch gap-2">
-                <input
-                  id="login-password"
-                  name="password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
-                  className="min-h-[48px] flex-1 rounded-[var(--radius-input)] border-2 border-[var(--color-border-interactive)] bg-[var(--color-surface)] px-3.5 py-2.5 text-base text-[var(--color-ink)]"
+              <div className="mt-6 flex justify-center">
+                <img
+                  src="/illustrations/classroom-hero.svg"
+                  alt="Warm classroom tabletop with open storybook, botanical plant, wooden shape blocks, and a gold star"
+                  width={360}
+                  height={220}
+                  className="h-auto w-full max-w-[360px] rounded-[var(--radius-card)]"
                 />
-                <button
-                  type="button"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  className="child-interactive inline-flex min-h-[48px] min-w-[48px] items-center justify-center rounded-[var(--radius-input)] border-2 border-[var(--color-border-interactive)] bg-[var(--color-canvas)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]"
+              </div>
+            </div>
+
+            <ul className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+              <li className="flex items-center gap-2 rounded-[var(--radius-input)] bg-[var(--color-rail-surface)] px-3 py-2.5 text-xs font-semibold text-[var(--color-rail-ink)]">
+                <ListChecks
+                  size={16}
+                  strokeWidth={2.25}
+                  aria-hidden="true"
+                  className="shrink-0 text-[var(--color-rail-accent)]"
+                />
+                <span>First-Then Boards</span>
+              </li>
+              <li className="flex items-center gap-2 rounded-[var(--radius-input)] bg-[var(--color-rail-surface)] px-3 py-2.5 text-xs font-semibold text-[var(--color-rail-ink)]">
+                <Leaf
+                  size={16}
+                  strokeWidth={2.25}
+                  aria-hidden="true"
+                  className="shrink-0 text-[var(--color-rail-accent)]"
+                />
+                <span>1-Tap Calm Mode</span>
+              </li>
+              <li className="flex items-center gap-2 rounded-[var(--radius-input)] bg-[var(--color-rail-surface)] px-3 py-2.5 text-xs font-semibold text-[var(--color-rail-ink)]">
+                <Volume2
+                  size={16}
+                  strokeWidth={2.25}
+                  aria-hidden="true"
+                  className="shrink-0 text-[var(--color-rail-accent)]"
+                />
+                <span>Gentle Audio</span>
+              </li>
+            </ul>
+          </aside>
+
+          {/* Right Warm Ivory Sign-In Card */}
+          <section
+            aria-labelledby="login-heading"
+            className="flex flex-col justify-center rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-7 shadow-[var(--shadow-card)] transition-colors sm:p-8"
+          >
+            <div className="flex items-center gap-3.5">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-button)] border-2 border-[var(--color-primary)] bg-[var(--color-primary-soft)] text-[var(--color-primary-text)]">
+                <BookOpen size={24} strokeWidth={2.25} aria-hidden="true" />
+              </div>
+              <div>
+                <h1
+                  id="login-heading"
+                  className="font-display text-[1.75rem] font-extrabold leading-[1.2] text-[var(--color-ink)]"
                 >
-                  {showPassword ? (
-                    <EyeOff size={20} strokeWidth={2.25} aria-hidden="true" />
-                  ) : (
-                    <Eye size={20} strokeWidth={2.25} aria-hidden="true" />
-                  )}
-                </button>
+                  Bijak PPDK
+                </h1>
+                <p className="mt-0.5 text-sm text-[var(--color-ink-muted)]">
+                  Sign in to open your classroom board
+                </p>
               </div>
             </div>
 
-            <Button
-              type="submit"
-              variant="primary"
-              className="mt-2 min-h-[56px] w-full text-base"
-              loading={submitting}
-              loadingLabel="Signing in..."
-            >
-              Sign In
-            </Button>
-          </form>
+            {errorMessage ? (
+              <div
+                role="alert"
+                className="mt-5 flex items-start gap-2.5 rounded-[var(--radius-input)] border-2 border-[var(--color-danger)] bg-[var(--color-danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--color-danger-text)]"
+              >
+                <AlertCircle
+                  size={18}
+                  strokeWidth={2.25}
+                  aria-hidden="true"
+                  className="mt-0.5 shrink-0"
+                />
+                <span>{errorMessage}</span>
+              </div>
+            ) : null}
 
-          {isMockApiEnabled() ? (
-            <div className="mt-7 border-t border-[var(--color-border-decorative)] pt-5">
-              <p className="text-sm font-semibold text-[var(--color-ink)]">
-                Quick Demo Role Access
-              </p>
-              <p className="mt-0.5 text-xs text-[var(--color-ink-muted)]">
-                Inspect every role immediately using seeded local mock data.
-              </p>
-              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                {DEMO_ACCOUNTS.map((acct) => {
-                  const Icon = acct.icon;
-                  return (
-                    <button
-                      key={acct.username}
-                      type="button"
-                      disabled={submitting}
-                      onClick={() => void performLogin(acct.username, acct.password)}
-                      className="child-interactive flex min-h-[56px] items-center gap-3 rounded-[var(--radius-input)] border-2 border-[var(--color-border-interactive)] bg-[var(--color-canvas)] px-3.5 py-2.5 text-left transition-colors hover:bg-[var(--color-surface-muted)] disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                      <span
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-input)] border ${acct.badgeClass}`}
+            <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
+              <div>
+                <label
+                  htmlFor="login-username"
+                  className="block text-sm font-semibold text-[var(--color-ink)]"
+                >
+                  Username
+                </label>
+                <input
+                  id="login-username"
+                  name="username"
+                  type="text"
+                  autoComplete="username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="e.g. adam_student or cikgu_amina"
+                  className="mt-1.5 min-h-[48px] w-full rounded-[var(--radius-input)] border-2 border-[var(--color-border-interactive)] bg-[var(--color-canvas)] px-3.5 py-2.5 text-base text-[var(--color-ink)]"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="login-password"
+                  className="block text-sm font-semibold text-[var(--color-ink)]"
+                >
+                  Password
+                </label>
+                <div className="mt-1.5 flex items-stretch gap-2">
+                  <input
+                    id="login-password"
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter your password"
+                    className="min-h-[48px] flex-1 rounded-[var(--radius-input)] border-2 border-[var(--color-border-interactive)] bg-[var(--color-canvas)] px-3.5 py-2.5 text-base text-[var(--color-ink)]"
+                  />
+                  <button
+                    type="button"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="child-interactive inline-flex min-h-[48px] min-w-[48px] items-center justify-center rounded-[var(--radius-input)] border-2 border-[var(--color-border-interactive)] bg-[var(--color-surface-warm)] text-[var(--color-ink)] hover:bg-[var(--color-surface-muted)]"
+                  >
+                    {showPassword ? (
+                      <EyeOff size={20} strokeWidth={2.25} aria-hidden="true" />
+                    ) : (
+                      <Eye size={20} strokeWidth={2.25} aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <Button
+                type="submit"
+                variant="primary"
+                className="mt-2 min-h-[56px] w-full text-base"
+                loading={submitting}
+                loadingLabel="Signing in..."
+              >
+                Sign In
+              </Button>
+            </form>
+
+            {isMockApiEnabled() ? (
+              <div className="mt-7 border-t-2 border-[var(--color-border-decorative)] pt-5">
+                <p className="text-sm font-bold text-[var(--color-ink)]">Quick Demo Role Access</p>
+                <p className="mt-0.5 text-xs text-[var(--color-ink-muted)]">
+                  Jump directly into any role using realistic classroom mock data.
+                </p>
+                <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {DEMO_ACCOUNTS.map((acct) => {
+                    const Icon = acct.icon;
+                    return (
+                      <button
+                        key={acct.username}
+                        type="button"
+                        disabled={submitting}
+                        onClick={() => void performLogin(acct.username, acct.password)}
+                        className={`child-interactive flex min-h-[56px] items-center gap-2.5 rounded-[var(--radius-input)] border-2 px-2.5 py-2.5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${acct.tileClass}`}
                       >
-                        <Icon size={18} strokeWidth={2.25} aria-hidden="true" />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block truncate text-sm font-semibold text-[var(--color-ink)]">
-                          {acct.label}
+                        <span
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-input)] border ${acct.badgeClass}`}
+                        >
+                          <Icon size={18} strokeWidth={2.25} aria-hidden="true" />
                         </span>
-                        <span className="block truncate text-xs text-[var(--color-ink-muted)]">
-                          {acct.detail}
+                        <span className="min-w-0">
+                          <span className="block truncate text-sm font-bold text-[var(--color-ink)]">
+                            {acct.label}
+                          </span>
+                          <span className="block truncate text-xs font-medium text-[var(--color-ink-muted)]">
+                            {acct.detail}
+                          </span>
                         </span>
-                      </span>
-                    </button>
-                  );
-                })}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          ) : null}
-        </section>
+            ) : null}
+          </section>
+        </div>
       </main>
     </div>
   );
