@@ -1,11 +1,16 @@
 import type { ActivityType, ScheduleAssignmentDTO } from "@bijak-ppdk/shared";
 import { ArrowDown, ArrowRight, CheckCircle2, Play, Star } from "lucide-react";
+import { useRef } from "react";
+import { gsap, useGSAP } from "../lib/gsap";
+import { useMotionAllowed } from "../lib/useMotionAllowed";
 import { Button } from "./Button";
 
 export interface FirstThenBoardProps {
   assignments: readonly ScheduleAssignmentDTO[];
   onStartActivity: (assignment: ScheduleAssignmentDTO) => void;
   onViewRewards: () => void;
+  /** Set to false when a parent page (e.g. ChildHomePage) sequences the entrance timeline. */
+  animateEntrance?: boolean;
 }
 
 export function getActivityIllustration(activityType: ActivityType): { src: string; alt: string } {
@@ -45,20 +50,134 @@ export function FirstThenBoard({
   assignments,
   onStartActivity,
   onViewRewards,
+  animateEntrance = true,
 }: FirstThenBoardProps) {
+  const boardRef = useRef<HTMLElement>(null);
+  const motionAllowed = useMotionAllowed();
+
   const sorted = [...assignments].sort((a, b) => a.scheduleOrder - b.scheduleOrder);
   const completedCount = sorted.filter((item) => item.isCompleted).length;
   const remaining = sorted.filter((item) => !item.isCompleted);
   const firstItem = remaining[0];
   const thenItem = remaining[1];
+  const firstAssignmentId = firstItem?.assignmentId ?? "all-done";
+
+  const { contextSafe } = useGSAP(
+    () => {
+      if (!motionAllowed || !animateEntrance) return;
+
+      const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
+      if (!firstItem) {
+        tl.from("[data-gsap='ft-all-done-star']", {
+          scale: 0.85,
+          autoAlpha: 0.01,
+          duration: 0.45,
+          ease: "back.out(1.2)",
+          clearProps: "transform,opacity,visibility",
+        });
+        return;
+      }
+
+      tl.from("[data-gsap='ft-first']", {
+        y: 14,
+        scale: 0.98,
+        autoAlpha: 0.01,
+        duration: 0.4,
+        clearProps: "transform,opacity,visibility",
+      })
+        .from(
+          "[data-gsap='ft-arrow']",
+          {
+            x: -6,
+            scale: 0.92,
+            autoAlpha: 0.01,
+            duration: 0.28,
+            clearProps: "opacity,visibility",
+          },
+          "-=0.2",
+        )
+        .to(
+          "[data-gsap='ft-arrow']",
+          {
+            x: 4,
+            duration: 0.2,
+            ease: "power2.inOut",
+            yoyo: true,
+            repeat: 1,
+            clearProps: "transform",
+          },
+          "-=0.05",
+        )
+        .from(
+          "[data-gsap='ft-then']",
+          {
+            y: 14,
+            scale: 0.98,
+            autoAlpha: 0.01,
+            duration: 0.38,
+            clearProps: "transform,opacity,visibility",
+          },
+          "-=0.22",
+        );
+
+      if (sorted.length > 0) {
+        tl.from(
+          "[data-gsap='ft-trail-pill']",
+          {
+            y: 8,
+            autoAlpha: 0.01,
+            duration: 0.28,
+            stagger: 0.05,
+            clearProps: "transform,opacity,visibility",
+          },
+          "-=0.18",
+        );
+      }
+    },
+    {
+      scope: boardRef,
+      dependencies: [motionAllowed, animateEntrance, firstAssignmentId],
+      revertOnUpdate: true,
+    },
+  );
+
+  const handleCardHover = contextSafe((el: HTMLElement) => {
+    if (!motionAllowed) return;
+    gsap.to(el, { y: -2, scale: 1.008, duration: 0.2, ease: "power2.out", overwrite: "auto" });
+  });
+
+  const handleButtonHover = contextSafe((el: HTMLElement) => {
+    if (!motionAllowed) return;
+    gsap.to(el, { scale: 1.015, duration: 0.18, ease: "power2.out", overwrite: "auto" });
+  });
+
+  const handlePress = contextSafe((el: HTMLElement) => {
+    if (!motionAllowed) return;
+    gsap.to(el, { scale: 0.98, y: 1, duration: 0.1, ease: "power2.out", overwrite: "auto" });
+  });
+
+  const handleRest = contextSafe((el: HTMLElement) => {
+    if (!motionAllowed) return;
+    gsap.to(el, {
+      scale: 1,
+      y: 0,
+      duration: 0.18,
+      ease: "power2.out",
+      overwrite: "auto",
+      clearProps: "transform",
+    });
+  });
 
   if (!firstItem) {
     return (
       <section
+        ref={boardRef}
+        data-gsap="ft-all-done"
         aria-label="First-Then learning board"
         className="rounded-[var(--radius-card)] border-2 border-[var(--color-sage)] bg-[var(--color-sage-soft)] p-8 text-center shadow-[var(--shadow-card)] transition-colors"
       >
         <img
+          data-gsap="ft-all-done-star"
           src="/illustrations/reward-star.svg"
           alt="Gold star medallion surrounded by green leaves"
           width={104}
@@ -72,7 +191,15 @@ export function FirstThenBoard({
           Every activity on your board is complete. Visit your star shelf to see what you collected.
         </p>
         <div className="mt-6 flex justify-center">
-          <Button size="child" variant="sage" onClick={onViewRewards}>
+          <Button
+            size="child"
+            variant="sage"
+            onClick={onViewRewards}
+            onPointerEnter={(e) => handleButtonHover(e.currentTarget)}
+            onPointerLeave={(e) => handleRest(e.currentTarget)}
+            onPointerDown={(e) => handlePress(e.currentTarget)}
+            onPointerUp={(e) => handleRest(e.currentTarget)}
+          >
             <Star size={22} strokeWidth={2.25} aria-hidden="true" />
             See My Stars
           </Button>
@@ -86,13 +213,17 @@ export function FirstThenBoard({
 
   return (
     <section
+      ref={boardRef}
       aria-label="First-Then learning board"
       className="rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface-muted)] p-5 transition-colors sm:p-6"
     >
       <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-[minmax(0,1.28fr)_auto_minmax(0,1fr)] sm:gap-5">
         {/* FIRST slot — primary Montessori activity card */}
         <article
+          data-gsap="ft-first"
           aria-label={`First activity: ${firstItem.activity.title}`}
+          onPointerEnter={(e) => handleCardHover(e.currentTarget)}
+          onPointerLeave={(e) => handleRest(e.currentTarget)}
           className="flex flex-col justify-between overflow-hidden rounded-[var(--radius-card)] border-2 border-[var(--color-primary)] bg-[var(--color-surface)] shadow-[var(--shadow-card)]"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[var(--color-border-decorative)] bg-[var(--color-primary-soft)] px-6 py-3">
@@ -142,6 +273,10 @@ export function FirstThenBoard({
                 variant="primary"
                 className="w-full"
                 onClick={() => onStartActivity(firstItem)}
+                onPointerEnter={(e) => handleButtonHover(e.currentTarget)}
+                onPointerLeave={(e) => handleRest(e.currentTarget)}
+                onPointerDown={(e) => handlePress(e.currentTarget)}
+                onPointerUp={(e) => handleRest(e.currentTarget)}
               >
                 <Play size={22} strokeWidth={2.25} aria-hidden="true" />
                 Start Activity
@@ -152,7 +287,10 @@ export function FirstThenBoard({
 
         {/* Sunlit Amber Directional Medallion */}
         <div className="flex items-center justify-center" aria-hidden="true">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-[var(--color-amber)] bg-[var(--color-amber-soft)] text-[var(--color-amber-text)] shadow-[var(--shadow-card)]">
+          <div
+            data-gsap="ft-arrow"
+            className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-[var(--color-amber)] bg-[var(--color-amber-soft)] text-[var(--color-amber-text)] shadow-[var(--shadow-card)]"
+          >
             <ArrowRight size={24} strokeWidth={2.5} className="hidden sm:block" />
             <ArrowDown size={24} strokeWidth={2.5} className="sm:hidden" />
           </div>
@@ -160,6 +298,7 @@ export function FirstThenBoard({
 
         {/* THEN slot — rich sunlit buttercream preview card */}
         <article
+          data-gsap="ft-then"
           aria-label={
             thenItem
               ? `Then next activity: ${thenItem.activity.title}`
@@ -235,6 +374,7 @@ export function FirstThenBoard({
             {sorted.map((item, idx) => (
               <li
                 key={item.assignmentId}
+                data-gsap="ft-trail-pill"
                 className={[
                   "inline-flex items-center gap-2 rounded-[var(--radius-pill)] border-2 px-3.5 py-1.5 font-child text-sm font-semibold",
                   item.isCompleted
