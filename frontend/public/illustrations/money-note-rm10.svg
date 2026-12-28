@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 110" fill="none">
+  <!-- Storybook muted crimson RM 10 banknote (Red-Object Guard: avoids danger red) -->
+  <rect x="6" y="6" width="188" height="98" rx="14" fill="#E4C3BF" stroke="#182224" stroke-width="3" />
+  <rect x="14" y="14" width="172" height="82" rx="9" stroke="#A84A44" stroke-width="2" />
+  <!-- Subtle 5-petal bunga raya (hibiscus) silhouette -->
+  <g fill="#CFA29D">
+    <circle cx="52" cy="43" r="10" />
+    <circle cx="63" cy="51" r="10" />
+    <circle cx="59" cy="64" r="10" />
+    <circle cx="45" cy="64" r="10" />
+    <circle cx="41" cy="51" r="10" />
+    <circle cx="52" cy="55" r="5" fill="#E4C3BF" />
+  </g>
+  <!-- Corner value markers -->
+  <text x="23" y="34" font-family="Nunito, sans-serif" font-size="13" font-weight="800" fill="#5C1F1B">10</text>
+  <text x="177" y="88" text-anchor="end" font-family="Nunito, sans-serif" font-size="13" font-weight="800" fill="#5C1F1B">10</text>
+  <!-- Main denomination label -->
+  <text x="122" y="64" text-anchor="middle" font-family="Nunito, sans-serif" font-size="28" font-weight="800" fill="#5C1F1B">RM 10</text>
+</svg>

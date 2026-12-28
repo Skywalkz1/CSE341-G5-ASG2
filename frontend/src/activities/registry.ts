@@ -1,6 +1,11 @@
+import { emotionMatchingPlugin } from "./emotion-matching";
+import { moneyShoppingPlugin } from "./money-shopping";
 import type { ActivityPlugin } from "./types";
 
-const registry: Record<string, ActivityPlugin> = {};
+const registry: Record<string, ActivityPlugin> = {
+  [moneyShoppingPlugin.slug]: moneyShoppingPlugin,
+  [emotionMatchingPlugin.slug]: emotionMatchingPlugin,
+};
 
 export const activityRegistry: Readonly<Record<string, ActivityPlugin>> = registry;
 

@@ -1,13 +1,21 @@
 import { describe, expect, it } from "vitest";
+import { emotionMatchingPlugin } from "./emotion-matching";
+import { moneyShoppingPlugin } from "./money-shopping";
 import { activityRegistry, getActivityPlugin, listActivityPlugins } from "./registry";
 import type { ActivityPlugin } from "./types";
 
 const StubActivityView: ActivityPlugin["launch"] = () => null;
 
-describe("ActivityPlugin registry (Sprint 0 contract lock)", () => {
-  it("starts empty before activity plugins are registered in Slices 3–4", () => {
-    expect(activityRegistry).toEqual({});
-    expect(listActivityPlugins()).toEqual([]);
+describe("ActivityPlugin registry", () => {
+  it("registers money-shopping and emotion-matching as active plugins", () => {
+    expect(activityRegistry["money-shopping"]).toBe(moneyShoppingPlugin);
+    expect(activityRegistry["emotion-matching"]).toBe(emotionMatchingPlugin);
+    expect(getActivityPlugin("money-shopping")).toBe(moneyShoppingPlugin);
+    expect(getActivityPlugin("emotion-matching")).toBe(emotionMatchingPlugin);
+    expect(listActivityPlugins().map((plugin) => plugin.slug)).toEqual([
+      "money-shopping",
+      "emotion-matching",
+    ]);
   });
 
   it("returns undefined for unregistered slugs", () => {

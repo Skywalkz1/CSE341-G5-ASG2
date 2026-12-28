@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <!-- Smaller silver-pewter 10 sen coin -->
+  <circle cx="60" cy="60" r="36" fill="#CFD6D7" stroke="#182224" stroke-width="3" />
+  <circle cx="60" cy="60" r="28" stroke="#5B6667" stroke-width="2" />
+  <text x="60" y="61" text-anchor="middle" font-family="Nunito, sans-serif" font-size="26" font-weight="800" fill="#182224">10</text>
+  <text x="60" y="77" text-anchor="middle" font-family="Nunito, sans-serif" font-size="13" font-weight="800" fill="#182224">sen</text>
+</svg>
