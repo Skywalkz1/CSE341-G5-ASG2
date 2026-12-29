@@ -40,6 +40,8 @@ describe("ActivityRunnerPage (100% plugin-agnostic host)", () => {
   });
 
   it("renders a polished unregistered-plugin shell with HearItAgainButton and GentleFeedbackBanner", async () => {
+    vi.spyOn(registryModule, "getActivityPlugin").mockReturnValue(undefined);
+
     render(
       <MemoryRouter initialEntries={["/child/activity/sound-matching?difficulty=EASY"]}>
         <AuthProvider autoLoginMockChild={false}>

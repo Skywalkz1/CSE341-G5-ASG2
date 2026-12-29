@@ -2,24 +2,28 @@ import { describe, expect, it } from "vitest";
 import { emotionMatchingPlugin } from "./emotion-matching";
 import { moneyShoppingPlugin } from "./money-shopping";
 import { activityRegistry, getActivityPlugin, listActivityPlugins } from "./registry";
+import { soundMatchingPlugin } from "./sound-matching";
 import type { ActivityPlugin } from "./types";
 
 const StubActivityView: ActivityPlugin["launch"] = () => null;
 
 describe("ActivityPlugin registry", () => {
-  it("registers money-shopping and emotion-matching as active plugins", () => {
+  it("registers sound-matching, money-shopping, and emotion-matching as active plugins", () => {
+    expect(activityRegistry["sound-matching"]).toBe(soundMatchingPlugin);
     expect(activityRegistry["money-shopping"]).toBe(moneyShoppingPlugin);
     expect(activityRegistry["emotion-matching"]).toBe(emotionMatchingPlugin);
+    expect(getActivityPlugin("sound-matching")).toBe(soundMatchingPlugin);
     expect(getActivityPlugin("money-shopping")).toBe(moneyShoppingPlugin);
     expect(getActivityPlugin("emotion-matching")).toBe(emotionMatchingPlugin);
     expect(listActivityPlugins().map((plugin) => plugin.slug)).toEqual([
+      "sound-matching",
       "money-shopping",
       "emotion-matching",
     ]);
   });
 
   it("returns undefined for unregistered slugs", () => {
-    expect(getActivityPlugin("sound-matching")).toBeUndefined();
+    expect(getActivityPlugin("unregistered-plugin")).toBeUndefined();
   });
 
   it("supports objects implementing the locked ActivityPlugin interface", () => {
