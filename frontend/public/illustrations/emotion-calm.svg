@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <!-- Meadow sage tile -->
+  <rect x="8" y="8" width="184" height="184" rx="34" fill="#BCD4C6" stroke="#24573F" stroke-width="3.5" />
+  <!-- Small botanical sage leaf motif -->
+  <path d="M150 48 C154 32 168 28 176 34 C172 48 160 54 150 48 Z" fill="#24573F" stroke="#182224" stroke-width="2.5" stroke-linejoin="round" />
+  <line x1="152" y1="47" x2="167" y2="38" stroke="#BCD4C6" stroke-width="2" stroke-linecap="round" />
+  <!-- Side ears -->
+  <circle cx="44" cy="108" r="10" fill="#E8C38E" stroke="#182224" stroke-width="3.5" />
+  <circle cx="156" cy="108" r="10" fill="#E8C38E" stroke="#182224" stroke-width="3.5" />
+  <!-- Head -->
+  <circle cx="100" cy="106" r="56" fill="#E8C38E" stroke="#182224" stroke-width="3.5" />
+  <!-- Soft rosy cheeks -->
+  <circle cx="68" cy="116" r="8" fill="#DEC0B4" opacity="0.8" />
+  <circle cx="132" cy="116" r="8" fill="#DEC0B4" opacity="0.8" />
+  <!-- Relaxed eyebrows -->
+  <path d="M68 82 Q79 79 90 82" stroke="#182224" stroke-width="3.5" stroke-linecap="round" />
+  <path d="M110 82 Q121 79 132 82" stroke="#182224" stroke-width="3.5" stroke-linecap="round" />
+  <!-- Gently closed peaceful eyelids -->
+  <path d="M68 98 Q79 109 90 98" stroke="#182224" stroke-width="4" stroke-linecap="round" />
+  <path d="M110 98 Q121 109 132 98" stroke="#182224" stroke-width="4" stroke-linecap="round" />
+  <!-- Serene gentle smile -->
+  <path d="M80 124 Q100 138 120 124" stroke="#182224" stroke-width="4" stroke-linecap="round" />
+</svg>

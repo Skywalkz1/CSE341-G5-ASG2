@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <!-- Warm honey tile -->
+  <rect x="8" y="8" width="184" height="184" rx="34" fill="#E0CB9E" stroke="#9D5D12" stroke-width="3.5" />
+  <!-- Subtle warm sun ticks above head -->
+  <line x1="100" y1="26" x2="100" y2="38" stroke="#9D5D12" stroke-width="4" stroke-linecap="round" />
+  <line x1="62" y1="36" x2="69" y2="45" stroke="#9D5D12" stroke-width="4" stroke-linecap="round" />
+  <line x1="138" y1="36" x2="131" y2="45" stroke="#9D5D12" stroke-width="4" stroke-linecap="round" />
+  <!-- Side ears -->
+  <circle cx="44" cy="108" r="10" fill="#E8C38E" stroke="#182224" stroke-width="3.5" />
+  <circle cx="156" cy="108" r="10" fill="#E8C38E" stroke="#182224" stroke-width="3.5" />
+  <!-- Head -->
+  <circle cx="100" cy="106" r="56" fill="#E8C38E" stroke="#182224" stroke-width="3.5" />
+  <!-- Warm rosy cheeks -->
+  <circle cx="68" cy="116" r="10" fill="#DEC0B4" />
+  <circle cx="132" cy="116" r="10" fill="#DEC0B4" />
+  <!-- Soft arched smiling eyes -->
+  <path d="M68 96 Q79 82 90 96" stroke="#182224" stroke-width="4" stroke-linecap="round" />
+  <path d="M110 96 Q121 82 132 96" stroke="#182224" stroke-width="4" stroke-linecap="round" />
+  <!-- Wide joyful smile -->
+  <path d="M72 122 Q100 150 128 122" stroke="#182224" stroke-width="4" stroke-linecap="round" />
+</svg>

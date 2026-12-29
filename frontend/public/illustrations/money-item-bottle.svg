@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
+  <rect x="6" y="6" width="148" height="148" rx="28" fill="#E0CB9E" stroke="#194C49" stroke-width="3" />
+  <!-- Flip cap and spout -->
+  <rect x="62" y="28" width="36" height="12" rx="5" fill="#194C49" stroke="#182224" stroke-width="3" />
+  <rect x="66" y="40" width="28" height="10" fill="#194C49" stroke="#182224" stroke-width="2.5" />
+  <!-- Bottle carry loop -->
+  <path d="M98 34H106C109 34 111 36 111 39V44C111 47 109 49 106 49H94" stroke="#182224" stroke-width="3" stroke-linecap="round" />
+  <!-- Bottle body -->
+  <rect x="52" y="50" width="56" height="80" rx="16" fill="#BCD1DF" stroke="#182224" stroke-width="3" />
+  <!-- Measurement wave band -->
+  <rect x="52" y="76" width="56" height="28" fill="#E5DBC7" stroke="#182224" stroke-width="2.5" />
+  <path d="M52 90C60 85 68 95 76 90C84 85 92 95 100 90C103 88 106 88 108 89" stroke="#1B4E6D" stroke-width="2.5" stroke-linecap="round" />
+  <!-- Level ticks -->
+  <line x1="62" y1="64" x2="70" y2="64" stroke="#1B4E6D" stroke-width="2.5" stroke-linecap="round" />
+  <line x1="62" y1="114" x2="70" y2="114" stroke="#1B4E6D" stroke-width="2.5" stroke-linecap="round" />
+</svg>

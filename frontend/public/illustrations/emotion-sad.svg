@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <!-- Storybook sky tile -->
+  <rect x="8" y="8" width="184" height="184" rx="34" fill="#BCD1DF" stroke="#1B4E6D" stroke-width="3.5" />
+  <!-- Side ears -->
+  <circle cx="44" cy="108" r="10" fill="#E8C38E" stroke="#182224" stroke-width="3.5" />
+  <circle cx="156" cy="108" r="10" fill="#E8C38E" stroke="#182224" stroke-width="3.5" />
+  <!-- Head -->
+  <circle cx="100" cy="106" r="56" fill="#E8C38E" stroke="#182224" stroke-width="3.5" />
+  <!-- Outer-sloping worried eyebrows -->
+  <path d="M66 86 Q76 76 89 79" stroke="#182224" stroke-width="4" stroke-linecap="round" />
+  <path d="M111 79 Q124 76 134 86" stroke="#182224" stroke-width="4" stroke-linecap="round" />
+  <!-- Soft circular eyes -->
+  <circle cx="79" cy="99" r="6" fill="#182224" />
+  <circle cx="121" cy="99" r="6" fill="#182224" />
+  <!-- Gentle teardrop on right cheek -->
+  <path d="M128 109 C123 118 121 122 121 126 C121 130.5 124.2 133.5 128 133.5 C131.8 133.5 135 130.5 135 126 C135 122 133 118 128 109 Z" fill="#BCD1DF" stroke="#1B4E6D" stroke-width="3" stroke-linejoin="round" />
+  <!-- Downward frown curve -->
+  <path d="M74 134 Q100 112 126 134" stroke="#182224" stroke-width="4" stroke-linecap="round" />
+</svg>

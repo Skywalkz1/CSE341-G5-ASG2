@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <!-- Medium brass-gold 20 sen coin -->
+  <circle cx="60" cy="60" r="42" fill="#E0CB9E" stroke="#182224" stroke-width="3" />
+  <circle cx="60" cy="60" r="33" stroke="#9D5D12" stroke-width="2" />
+  <text x="60" y="61" text-anchor="middle" font-family="Nunito, sans-serif" font-size="28" font-weight="800" fill="#572F04">20</text>
+  <text x="60" y="79" text-anchor="middle" font-family="Nunito, sans-serif" font-size="14" font-weight="800" fill="#572F04">sen</text>
+</svg>

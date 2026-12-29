@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
+  <rect x="6" y="6" width="148" height="148" rx="28" fill="#DDD0B9" stroke="#9D5D12" stroke-width="3" />
+  <!-- Small paper tray -->
+  <path d="M26 106H134L124 124H36L26 106Z" fill="#E5DBC7" stroke="#182224" stroke-width="3" stroke-linejoin="round" />
+  <!-- Warm golden bakery bun -->
+  <path d="M36 106C36 69 54 48 80 48C106 48 124 69 124 106H36Z" fill="#D8A84E" stroke="#182224" stroke-width="3" stroke-linejoin="round" />
+  <!-- Toasted glaze top band -->
+  <path d="M47 84C52 64 64 56 80 56C96 56 108 64 113 84" stroke="#9D5D12" stroke-width="3" stroke-linecap="round" opacity="0.55" />
+  <!-- Baker score lines -->
+  <path d="M62 67L72 80" stroke="#9D5D12" stroke-width="3" stroke-linecap="round" />
+  <path d="M88 67L98 80" stroke="#9D5D12" stroke-width="3" stroke-linecap="round" />
+  <!-- Sesame dots -->
+  <ellipse cx="56" cy="84" rx="2.5" ry="1.8" transform="rotate(-15 56 84)" fill="#EAE1D0" stroke="#572F04" stroke-width="1" />
+  <ellipse cx="80" cy="64" rx="2.5" ry="1.8" fill="#EAE1D0" stroke="#572F04" stroke-width="1" />
+  <ellipse cx="104" cy="84" rx="2.5" ry="1.8" transform="rotate(15 104 84)" fill="#EAE1D0" stroke="#572F04" stroke-width="1" />
+  <ellipse cx="75" cy="91" rx="2.5" ry="1.8" transform="rotate(10 75 91)" fill="#EAE1D0" stroke="#572F04" stroke-width="1" />
+  <ellipse cx="92" cy="92" rx="2.5" ry="1.8" transform="rotate(-10 92 92)" fill="#EAE1D0" stroke="#572F04" stroke-width="1" />
+</svg>
