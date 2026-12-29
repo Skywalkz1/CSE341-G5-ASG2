@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
+  <rect x="6" y="6" width="148" height="148" rx="28" fill="#E0CB9E" stroke="#9D5D12" stroke-width="3" />
+  <!-- Stem and leaf -->
+  <path d="M80 54C80 42 84 35 89 32" stroke="#182224" stroke-width="3.5" stroke-linecap="round" />
+  <path d="M83 45C94 34 109 34 114 44C104 51 91 52 83 45Z" fill="#24573F" stroke="#182224" stroke-width="3" stroke-linejoin="round" />
+  <!-- Muted storybook crimson apple body (Red-Object Guard) -->
+  <path d="M80 57C68 48 42 54 41 83C40 109 56 128 71 128C76 128 78 125 80 125C82 125 84 128 89 128C104 128 120 109 119 83C118 54 92 48 80 57Z" fill="#C44D4D" stroke="#182224" stroke-width="3" stroke-linejoin="round" />
+  <!-- Soft highlight arc -->
+  <path d="M55 74C54 83 56 91 60 97" stroke="#E4C3BF" stroke-width="4" stroke-linecap="round" />
+</svg>

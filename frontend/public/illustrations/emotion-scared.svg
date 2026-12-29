@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <!-- Soft teal tile -->
+  <rect x="8" y="8" width="184" height="184" rx="34" fill="#BDD3D0" stroke="#194C49" stroke-width="3.5" />
+  <!-- Side ears -->
+  <circle cx="44" cy="108" r="10" fill="#E8C38E" stroke="#182224" stroke-width="3.5" />
+  <circle cx="156" cy="108" r="10" fill="#E8C38E" stroke="#182224" stroke-width="3.5" />
+  <!-- Head -->
+  <circle cx="100" cy="106" r="56" fill="#E8C38E" stroke="#182224" stroke-width="3.5" />
+  <!-- High inner-tilted worried eyebrows -->
+  <path d="M65 88 Q75 73 91 74" stroke="#182224" stroke-width="4" stroke-linecap="round" />
+  <path d="M109 74 Q125 73 135 88" stroke="#182224" stroke-width="4" stroke-linecap="round" />
+  <!-- Wide eyes with small pupils -->
+  <circle cx="79" cy="100" r="11" fill="#EAE1D0" stroke="#182224" stroke-width="3.5" />
+  <circle cx="79" cy="100" r="3.8" fill="#182224" />
+  <circle cx="121" cy="100" r="11" fill="#EAE1D0" stroke="#182224" stroke-width="3.5" />
+  <circle cx="121" cy="100" r="3.8" fill="#182224" />
+  <!-- Wavy nervous mouth -->
+  <path d="M74 130 Q87 120 100 130 Q113 140 126 130" stroke="#182224" stroke-width="4" stroke-linecap="round" />
+  <!-- Raised hands beside cheeks posture cue -->
+  <ellipse cx="48" cy="136" rx="14" ry="20" transform="rotate(-18 48 136)" fill="#E8C38E" stroke="#182224" stroke-width="3.5" />
+  <ellipse cx="152" cy="136" rx="14" ry="20" transform="rotate(18 152 136)" fill="#E8C38E" stroke="#182224" stroke-width="3.5" />
+</svg>

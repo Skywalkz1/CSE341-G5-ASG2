@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
+  <rect x="6" y="6" width="148" height="148" rx="28" fill="#BDD3D0" stroke="#194C49" stroke-width="3" />
+  <!-- Left pencil: muted crimson -->
+  <polygon points="56,30 48,48 64,48" fill="#E0CB9E" stroke="#182224" stroke-width="2.5" stroke-linejoin="round" />
+  <polygon points="56,30 52,39 60,39" fill="#C44D4D" />
+  <rect x="48" y="48" width="16" height="36" fill="#C44D4D" stroke="#182224" stroke-width="2.5" />
+  <!-- Middle pencil: honey gold -->
+  <polygon points="80,22 72,42 88,42" fill="#E0CB9E" stroke="#182224" stroke-width="2.5" stroke-linejoin="round" />
+  <polygon points="80,22 76,32 84,32" fill="#D8A84E" />
+  <rect x="72" y="42" width="16" height="42" fill="#D8A84E" stroke="#182224" stroke-width="2.5" />
+  <!-- Right pencil: sky blue -->
+  <polygon points="104,32 96,50 112,50" fill="#E0CB9E" stroke="#182224" stroke-width="2.5" stroke-linejoin="round" />
+  <polygon points="104,32 100,41 108,41" fill="#1B4E6D" />
+  <rect x="96" y="50" width="16" height="34" fill="#1B4E6D" stroke="#182224" stroke-width="2.5" />
+  <!-- Pencil box -->
+  <rect x="38" y="76" width="84" height="54" rx="10" fill="#E5DBC7" stroke="#182224" stroke-width="3" />
+  <rect x="38" y="92" width="84" height="18" fill="#194C49" stroke="#182224" stroke-width="2.5" />
+</svg>
