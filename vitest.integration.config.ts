@@ -6,6 +6,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     globals: false,
+    fileParallelism: false,
     include: ["tests/integration/**/*.test.ts"],
   },
 });
