@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { colourShapeSortingPlugin } from "./colour-shape-sorting";
 import { emotionMatchingPlugin } from "./emotion-matching";
 import { moneyShoppingPlugin } from "./money-shopping";
 import { activityRegistry, getActivityPlugin, listActivityPlugins } from "./registry";
@@ -13,12 +14,18 @@ describe("ActivityPlugin registry", () => {
     expect(activityRegistry["money-shopping"]).toBe(moneyShoppingPlugin);
     expect(activityRegistry["emotion-matching"]).toBe(emotionMatchingPlugin);
     expect(getActivityPlugin("sound-matching")).toBe(soundMatchingPlugin);
+  it("registers money-shopping, emotion-matching, and colour-shape-sorting as active plugins", () => {
+    expect(activityRegistry["money-shopping"]).toBe(moneyShoppingPlugin);
+    expect(activityRegistry["emotion-matching"]).toBe(emotionMatchingPlugin);
+    expect(activityRegistry["colour-shape-sorting"]).toBe(colourShapeSortingPlugin);
     expect(getActivityPlugin("money-shopping")).toBe(moneyShoppingPlugin);
     expect(getActivityPlugin("emotion-matching")).toBe(emotionMatchingPlugin);
+    expect(getActivityPlugin("colour-shape-sorting")).toBe(colourShapeSortingPlugin);
     expect(listActivityPlugins().map((plugin) => plugin.slug)).toEqual([
       "sound-matching",
       "money-shopping",
       "emotion-matching",
+      "colour-shape-sorting",
     ]);
   });
 
