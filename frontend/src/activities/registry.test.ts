@@ -3,11 +3,17 @@ import { colourShapeSortingPlugin } from "./colour-shape-sorting";
 import { emotionMatchingPlugin } from "./emotion-matching";
 import { moneyShoppingPlugin } from "./money-shopping";
 import { activityRegistry, getActivityPlugin, listActivityPlugins } from "./registry";
+import { soundMatchingPlugin } from "./sound-matching";
 import type { ActivityPlugin } from "./types";
 
 const StubActivityView: ActivityPlugin["launch"] = () => null;
 
 describe("ActivityPlugin registry", () => {
+  it("registers sound-matching, money-shopping, and emotion-matching as active plugins", () => {
+    expect(activityRegistry["sound-matching"]).toBe(soundMatchingPlugin);
+    expect(activityRegistry["money-shopping"]).toBe(moneyShoppingPlugin);
+    expect(activityRegistry["emotion-matching"]).toBe(emotionMatchingPlugin);
+    expect(getActivityPlugin("sound-matching")).toBe(soundMatchingPlugin);
   it("registers money-shopping, emotion-matching, and colour-shape-sorting as active plugins", () => {
     expect(activityRegistry["money-shopping"]).toBe(moneyShoppingPlugin);
     expect(activityRegistry["emotion-matching"]).toBe(emotionMatchingPlugin);
@@ -16,6 +22,7 @@ describe("ActivityPlugin registry", () => {
     expect(getActivityPlugin("emotion-matching")).toBe(emotionMatchingPlugin);
     expect(getActivityPlugin("colour-shape-sorting")).toBe(colourShapeSortingPlugin);
     expect(listActivityPlugins().map((plugin) => plugin.slug)).toEqual([
+      "sound-matching",
       "money-shopping",
       "emotion-matching",
       "colour-shape-sorting",
@@ -23,7 +30,7 @@ describe("ActivityPlugin registry", () => {
   });
 
   it("returns undefined for unregistered slugs", () => {
-    expect(getActivityPlugin("sound-matching")).toBeUndefined();
+    expect(getActivityPlugin("unregistered-plugin")).toBeUndefined();
   });
 
   it("supports objects implementing the locked ActivityPlugin interface", () => {
