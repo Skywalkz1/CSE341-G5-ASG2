@@ -224,6 +224,10 @@ Assigns a learning activity with difficulty level and schedule order to a studen
   ```
 - **Response (`201 Created`):** `{ "assignment": { ... } }`
 
+### `GET /api/v1/teacher/schedules/:studentProfileId`
+Lists a student's assignments in First-Then order (called by `AssignmentsPage`).
+- **Response (`200 OK`):** `{ "assignments": [ ... ] }`
+
 ### `PATCH /api/v1/teacher/schedules/:studentProfileId/reorder`
 Reorders a student's First-Then visual schedule assignments.
 - **AuditLog:** `SCHEDULE_REORDERED`
@@ -276,6 +280,7 @@ Creates a new user (`CHILD`, `TEACHER`, or `ADMIN`). If `role === "CHILD"`, auto
 Updates a user's `role` or `isActive` status.
 - **AuditLog:** `ROLE_UPDATED`
 - **Request:** `{ "role": "TEACHER", "isActive": true }`
+- **Error (`409 Conflict`):** an admin cannot change their own role or status, which prevents a lockout.
 - **Response (`200 OK`):** `{ "user": { ... } }`
 
 ### `GET /api/v1/admin/audit-logs?action=&limit=50`

@@ -26,7 +26,14 @@ export default tseslint.config(
     },
   },
   {
-    files: ["*.config.{js,ts}", "shared/**/*.ts", "tests/**/*.ts", "frontend/*.config.ts"],
+    files: [
+      "*.config.{js,ts}",
+      "shared/**/*.ts",
+      "backend/**/*.ts",
+      "database/**/*.ts",
+      "tests/**/*.ts",
+      "frontend/*.config.ts",
+    ],
     languageOptions: {
       globals: globals.node,
     },
@@ -112,6 +119,33 @@ export default tseslint.config(
                 "^\\.\\./\\.\\./(?!types(?:\\.ts|\\.js)?$|ui_components(?:/|$)|lib(?:/|$)|styles(?:/|$)|offline(?:/|$)|\\.\\./)",
               message:
                 "AGENTS.md #2: activity plugins must never import from sibling activity folders.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["backend/**/*.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@prisma/client",
+              message: "AGENTS.md #3: only database/repository/ may query the database.",
+            },
+          ],
+          patterns: [
+            {
+              group: [
+                "**/database/**",
+                "@bijak-ppdk/database/*",
+                "@prisma/adapter-*",
+                "**/frontend/**",
+              ],
+              message: "AGENTS.md #3: import repository functions from @bijak-ppdk/database.",
             },
           ],
         },

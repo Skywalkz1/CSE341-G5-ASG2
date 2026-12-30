@@ -1,0 +1,32 @@
+{
+  "name": "@bijak-ppdk/database",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/repository/index.js",
+  "types": "./dist/repository/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/repository/index.d.ts",
+      "import": "./dist/repository/index.js"
+    }
+  },
+  "scripts": {
+    "generate": "prisma generate",
+    "build": "prisma generate && tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "migrate": "prisma migrate deploy",
+    "seed": "tsx migrations/seed.ts"
+  },
+  "dependencies": {
+    "@bijak-ppdk/shared": "*",
+    "@prisma/adapter-pg": "~6.19.3",
+    "@prisma/client": "~6.19.3",
+    "bcryptjs": "^3.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "prisma": "~6.19.3",
+    "tsx": "^4.19.3"
+  }
+}
