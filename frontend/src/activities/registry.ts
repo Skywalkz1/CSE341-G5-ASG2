@@ -1,4 +1,5 @@
 import { colourShapeSortingPlugin } from "./colour-shape-sorting";
+import { dailyLivingPlugin } from "./daily-living";
 import { emotionMatchingPlugin } from "./emotion-matching";
 import { moneyShoppingPlugin } from "./money-shopping";
 import { soundMatchingPlugin } from "./sound-matching";
@@ -6,6 +7,7 @@ import type { ActivityPlugin } from "./types";
 
 const registry: Record<string, ActivityPlugin> = {
   [soundMatchingPlugin.slug]: soundMatchingPlugin,
+  [dailyLivingPlugin.slug]: dailyLivingPlugin,
   [moneyShoppingPlugin.slug]: moneyShoppingPlugin,
   [emotionMatchingPlugin.slug]: emotionMatchingPlugin,
   [colourShapeSortingPlugin.slug]: colourShapeSortingPlugin,
