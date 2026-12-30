@@ -46,10 +46,10 @@
 
 ## Slice 3 — Activity Plugin Engine, Audio Engine & 2 Core Activities *(Owner: Johan | QA-4: Performance `<100ms`)*
 - [x] Build `ActivityRunnerPage.tsx` (100% plugin-agnostic host), `AudioEngine.ts` (preloaded Web Audio buffers + Web Speech TTS), and `latencyProbe.ts` + `LatencyHud.tsx`
-- [ ] Create flat SVG & lightweight audio assets for Sound Matching & Daily Living Routines
-- [ ] Build **Sound Matching** plugin (`frontend/src/activities/sound-matching/` — Animal & Instrument, 3 difficulties, "Hear It Again", gentle retry)
-- [ ] Build **Daily Living Routines** plugin (`frontend/src/activities/daily-living/` — ordered step tapping, 3 difficulties, gentle retry)
-- [ ] **QA-4 Proof:** Write & pass `tests/e2e/performance.spec.ts` asserting p95 tap-to-feedback latency `< 100ms` (including offline/throttled network)
+- [x] Create flat SVG & lightweight audio assets for Sound Matching & Daily Living Routines
+- [x] Build **Sound Matching** plugin (`frontend/src/activities/sound-matching/` — Animal & Instrument, 3 difficulties, "Hear It Again", gentle retry)
+- [x] Build **Daily Living Routines** plugin (`frontend/src/activities/daily-living/` — ordered step tapping, 3 difficulties, gentle retry)
+- [x] **QA-4 Proof:** Write & pass `tests/e2e/performance.spec.ts` asserting p95 tap-to-feedback latency `< 100ms` (including offline/throttled network)
 
 ---
 
