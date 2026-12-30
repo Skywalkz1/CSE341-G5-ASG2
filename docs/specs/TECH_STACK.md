@@ -22,10 +22,11 @@
 | **Auth & Security** | `jsonwebtoken`, `bcryptjs`, `helmet`, `cors` | Latest stable (`jwt 9.x`, `bcryptjs 3.x`) | JWT auth, password hashing, RBAC enforcement, secure HTTP headers |
 | **Report Export** | `pdfkit` + native CSV writer | `pdfkit 0.16.x` | Server-side PDF progress reports and RFC-4180 CSV exports in `backend/reports/` |
 | **Database Engine** | PostgreSQL | `16` (Alpine via Docker) | Relational DBMS connected over TCP/IP SQL (matches A1 Physical View) |
-| **ORM & Migrations** | Prisma (`prisma`, `@prisma/client`) | `6.4.x` | Models, SQL migrations, seed script, wrapped strictly behind `database/repository/` |
+| **ORM & Migrations** | Prisma (`prisma`, `@prisma/client`) | `6.19.x` (with `@prisma/adapter-pg`, no native query engine) | Models, SQL migrations, seed script, wrapped strictly behind `database/repository/` |
 | **Unit & Integration Tests** | Vitest + Supertest + React Testing Library | Vitest `3.0.x`, Supertest `7.x` | Plugin contract tests, RBAC `401/403` matrix, offline idempotency, `<100ms` logic checks |
 | **E2E & Accessibility Tests** | Playwright + `@axe-core/playwright` | Playwright `1.50.x` | Live offline-sync E2E, WCAG AA contrast, `>=48px` touch targets, latency proof |
 | **Code Quality** | ESLint (flat config) + Prettier | ESLint `9.x`, Prettier `3.x` | Enforced in CI and pre-PR checks |
+| **Dev & Test Helpers** | `tsx`, `concurrently`, `pg` | `tsx 4.x`, `concurrently 9.x`, `pg 8.x` | Run TypeScript directly, start API + web together, prepare the test database |
 | **Local Orchestration** | Docker Compose | Compose v2 | One-command PostgreSQL 16 + optional full-stack local grading |
 
 ---

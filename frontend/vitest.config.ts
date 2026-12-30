@@ -5,5 +5,6 @@ export default defineConfig({
     environment: "jsdom",
     globals: false,
     css: true,
+    env: { VITE_USE_MOCK_API: "true" },
   },
 });

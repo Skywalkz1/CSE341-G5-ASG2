@@ -45,6 +45,10 @@ npm run db:seed
 npm run dev
 ```
 
+> **Mock or live data:** without a `frontend/.env` file the app uses the real backend. To work on screens whose backend routes are not finished yet, run `Copy-Item frontend\.env.example frontend\.env` and restart `npm run dev`; the app then uses in-browser mock data. Delete `frontend/.env` to go back to live data.
+
+> **Tests need PostgreSQL:** `npm run test` rebuilds a separate `bijak_ppdk_test` database, so keep Docker running. Your demo data is not touched.
+
 Open `http://localhost:5173` in a browser (use tablet viewport in DevTools for Child mode, desktop for Teacher/Admin).
 
 > **Testing Offline Resilience (PWA):** Run `npm run build` and `npm run preview --workspace=frontend` so Workbox Service Worker caching is active before toggling DevTools **Network → Offline**.
@@ -70,7 +74,7 @@ Open `http://localhost:5173` in a browser (use tablet viewport in DevTools for C
 | **2. Modularity & Extensibility** | Haikal | `npm run test -- activityPlugins` | Inspect `frontend/src/activities/colour-shape-sorting/` and its isolated PR/commit: the 5th activity plugs into `registry.ts` with **0 lines changed** in `ActivityRunnerPage`, `services/`, or `repository/`. |
 | **3. Offline Resilience** | Haris Sufyan | `npm run test -- offlineSync` & `npm run test:e2e -- offlineSync` | Log in as `adam_student` on PWA preview, open DevTools → **Network → Offline**, complete an activity (no crash, local pending-sync badge shown), go back **Online** → auto-syncs to PostgreSQL and appears on `cikgu_amina`'s Teacher Dashboard with zero duplicates. |
 | **4. Performance (`<100ms`)** | Johan | `npm run test:e2e -- performance` | Append `?debugLatency=1` on a Child activity URL to display `LatencyHud`, tap answers in **Sound Matching** (including offline/Slow 3G), and verify p95 tap-to-feedback latency `< 100ms` (also saved on each `ProgressRecord`). |
-| **5. Security & Accountability** | Hamimi Syakir | `npm run test -- rbac` | While logged in as `adam_student`, attempt to open `/admin/audit-logs` or call `GET /api/v1/teacher/analytics` → blocked with `403 Forbidden`; then sign in as `admin_ppdk` and view the immutable `ACCESS_DENIED` & `REPORT_EXPORTED` rows in `AuditLog`. |
+| **5. Security & Accountability** | Hamimi Syakir | `npm run test -- rbac` | Sign in as `adam_student`, open DevTools → Console and run `fetch("/api/v1/teacher/analytics", { headers: { Authorization: "Bearer " + sessionStorage.getItem("bijak_ppdk_session_token") } }).then((r) => console.log(r.status))` → `403`. (Opening `/admin/audit-logs` in the address bar only redirects, because the frontend guard stops it before the API is called.) Then sign in as `admin_ppdk` and view the immutable `ACCESS_DENIED` & `REPORT_EXPORTED` rows in `AuditLog`. |
 
 ---
 

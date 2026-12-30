@@ -1,0 +1,23 @@
+# PostgreSQL 16 for local development and grading. Start with: docker compose up -d
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: bijak-ppdk-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bijak
+      POSTGRES_PASSWORD: bijak_dev_password
+      POSTGRES_DB: bijak_ppdk
+    ports:
+      # Only reachable from this computer.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - bijak_ppdk_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bijak -d bijak_ppdk"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  bijak_ppdk_data:
