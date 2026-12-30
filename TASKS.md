@@ -54,11 +54,11 @@
 ---
 
 ## Slice 4 — 2 Core Activities, 5th Proof Plugin & Rewards *(Owner: Haikal | QA-2: Modularity)*
-- [ ] Create flat SVG assets for Money & Shopping (MYR coins/notes), Face-to-Emotion, Colour & Shape Sorting, and Rewards
-- [ ] Build **Money & Shopping** plugin (`frontend/src/activities/money-shopping/` — virtual basket + MYR payment matching)
-- [ ] Build **Face-to-Emotion Matching** plugin (`frontend/src/activities/emotion-matching/` — expressions to emotion labels + TTS)
+- [x] Create flat SVG assets for Money & Shopping (MYR coins/notes), Face-to-Emotion, Colour & Shape Sorting, and Rewards
+- [x] Build **Money & Shopping** plugin (`frontend/src/activities/money-shopping/` — virtual basket + MYR payment matching)
+- [x] Build **Face-to-Emotion Matching** plugin (`frontend/src/activities/emotion-matching/` — expressions to emotion labels + TTS)
 - [/] Build `rewardService.ts`, `RewardCelebration.tsx` (static & silent in Calm Mode), `RewardsPage.tsx`, and Teacher `ManageRewardsPage.tsx` *(Frontend UI complete; backend `rewardService.ts` pending)*
-- [ ] **QA-2 Proof:** Add 5th plugin **Colour & Shape Sorting** (`frontend/src/activities/colour-shape-sorting/`) in a clean standalone PR touching **0 core files** + write & pass `tests/integration/activityPlugins.test.ts`
+- [x] **QA-2 Proof:** Add 5th plugin **Colour & Shape Sorting** (`frontend/src/activities/colour-shape-sorting/`) in a clean standalone PR touching **0 core files** + write & pass `tests/integration/activityPlugins.test.ts`
 
 ---
 

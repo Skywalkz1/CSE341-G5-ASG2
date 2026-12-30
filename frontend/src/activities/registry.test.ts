@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { colourShapeSortingPlugin } from "./colour-shape-sorting";
 import { emotionMatchingPlugin } from "./emotion-matching";
 import { moneyShoppingPlugin } from "./money-shopping";
 import { activityRegistry, getActivityPlugin, listActivityPlugins } from "./registry";
@@ -7,14 +8,17 @@ import type { ActivityPlugin } from "./types";
 const StubActivityView: ActivityPlugin["launch"] = () => null;
 
 describe("ActivityPlugin registry", () => {
-  it("registers money-shopping and emotion-matching as active plugins", () => {
+  it("registers money-shopping, emotion-matching, and colour-shape-sorting as active plugins", () => {
     expect(activityRegistry["money-shopping"]).toBe(moneyShoppingPlugin);
     expect(activityRegistry["emotion-matching"]).toBe(emotionMatchingPlugin);
+    expect(activityRegistry["colour-shape-sorting"]).toBe(colourShapeSortingPlugin);
     expect(getActivityPlugin("money-shopping")).toBe(moneyShoppingPlugin);
     expect(getActivityPlugin("emotion-matching")).toBe(emotionMatchingPlugin);
+    expect(getActivityPlugin("colour-shape-sorting")).toBe(colourShapeSortingPlugin);
     expect(listActivityPlugins().map((plugin) => plugin.slug)).toEqual([
       "money-shopping",
       "emotion-matching",
+      "colour-shape-sorting",
     ]);
   });
 
