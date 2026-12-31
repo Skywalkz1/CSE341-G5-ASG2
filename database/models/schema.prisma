@@ -1,0 +1,254 @@
+// Canonical schema for docs/specs/DATABASE.md.
+// PostgreSQL uses snake_case; TypeScript uses camelCase through @map / @@map.
+
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CHILD
+  TEACHER
+  ADMIN
+}
+
+enum ActivityType {
+  SOUND_MATCHING
+  DAILY_LIVING
+  MONEY_SHOPPING
+  EMOTION_MATCHING
+  COLOUR_SHAPE_SORTING
+}
+
+enum DifficultyLevel {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum CompletionStatus {
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum RewardType {
+  STAR
+  STICKER
+  BADGE
+}
+
+enum AuditAction {
+  LOGIN_SUCCESS
+  LOGIN_FAILED
+  LOGOUT
+  ACCESS_DENIED
+  USER_CREATED
+  ROLE_UPDATED
+  ACTIVITY_ASSIGNED
+  SCHEDULE_REORDERED
+  NOTE_CREATED
+  REWARD_MANAGED
+  REPORT_EXPORTED
+  OFFLINE_SYNC_COMPLETED
+}
+
+model User {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  username     String   @unique @db.VarChar(64)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  fullName     String   @map("full_name") @db.VarChar(120)
+  role         Role
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  studentProfile      StudentProfile?
+  assignmentsCreated  ActivityAssignment[]
+  rewardsAwarded      RewardAward[]
+  teacherNotes        TeacherNote[]
+  auditLogs           AuditLog[]
+
+  @@map("users")
+}
+
+model StudentProfile {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String    @unique @map("user_id") @db.Uuid
+  dateOfBirth    DateTime? @map("date_of_birth") @db.Date
+  supportSummary String    @default("") @map("support_summary")
+  totalPoints    Int       @default(0) @map("total_points")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  user            User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  preferences     LearningPreferences?
+  visualSchedule  VisualSchedule?
+  assignments     ActivityAssignment[]
+  progressRecords ProgressRecord[]
+  rewardAwards    RewardAward[]
+  teacherNotes    TeacherNote[]
+
+  @@map("student_profiles")
+}
+
+model LearningPreferences {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  studentProfileId  String   @unique @map("student_profile_id") @db.Uuid
+  audioInstructions Boolean  @default(true) @map("audio_instructions")
+  textToSpeech      Boolean  @default(true) @map("text_to_speech")
+  calmMode          Boolean  @default(false) @map("calm_mode")
+  speechRate        Float    @default(0.9) @map("speech_rate")
+  updatedAt         DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+
+  @@map("learning_preferences")
+}
+
+model LearningActivity {
+  id            String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug          String       @unique @db.VarChar(64)
+  title         String       @db.VarChar(120)
+  description   String
+  activityType  ActivityType @map("activity_type")
+  defaultPoints Int          @default(10) @map("default_points")
+  isActive      Boolean      @default(true) @map("is_active")
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz
+
+  assignments     ActivityAssignment[]
+  progressRecords ProgressRecord[]
+
+  @@map("learning_activities")
+}
+
+model VisualSchedule {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  studentProfileId String   @unique @map("student_profile_id") @db.Uuid
+  title            String   @default("Today's Learning Board") @db.VarChar(120)
+  updatedAt        DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  studentProfile StudentProfile       @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  assignments    ActivityAssignment[]
+
+  @@map("visual_schedules")
+}
+
+model ActivityAssignment {
+  id                  String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  visualScheduleId    String          @map("visual_schedule_id") @db.Uuid
+  studentProfileId    String          @map("student_profile_id") @db.Uuid
+  activityId          String          @map("activity_id") @db.Uuid
+  assignedByTeacherId String          @map("assigned_by_teacher_id") @db.Uuid
+  difficultyLevel     DifficultyLevel @default(EASY) @map("difficulty_level")
+  scheduleOrder       Int             @map("schedule_order")
+  isCompleted         Boolean         @default(false) @map("is_completed")
+  createdAt           DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt           DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  visualSchedule  VisualSchedule   @relation(fields: [visualScheduleId], references: [id], onDelete: Cascade)
+  studentProfile  StudentProfile   @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  activity        LearningActivity @relation(fields: [activityId], references: [id])
+  assignedBy      User             @relation(fields: [assignedByTeacherId], references: [id])
+  progressRecords ProgressRecord[]
+
+  @@index([studentProfileId, scheduleOrder(sort: Asc)])
+  @@map("activity_assignments")
+}
+
+model ProgressRecord {
+  id                   String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientRecordId       String           @unique @map("client_record_id") @db.Uuid
+  studentProfileId     String           @map("student_profile_id") @db.Uuid
+  activityId           String           @map("activity_id") @db.Uuid
+  assignmentId         String?          @map("assignment_id") @db.Uuid
+  difficultyLevel      DifficultyLevel  @map("difficulty_level")
+  completionStatus     CompletionStatus @map("completion_status")
+  score                Int
+  accuracyPct          Float            @map("accuracy_pct")
+  attemptsCount        Int              @default(1) @map("attempts_count")
+  durationMs           Int              @map("duration_ms")
+  feedbackLatencyP95Ms Float?           @map("feedback_latency_p95_ms")
+  attemptedAt          DateTime         @map("attempted_at") @db.Timestamptz
+  syncedAt             DateTime         @default(now()) @map("synced_at") @db.Timestamptz
+  createdAt            DateTime         @default(now()) @map("created_at") @db.Timestamptz
+
+  studentProfile StudentProfile      @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  activity       LearningActivity    @relation(fields: [activityId], references: [id])
+  assignment     ActivityAssignment? @relation(fields: [assignmentId], references: [id], onDelete: SetNull)
+  rewardAwards   RewardAward[]
+
+  @@index([studentProfileId, attemptedAt(sort: Desc)])
+  @@index([activityId, attemptedAt(sort: Desc)])
+  @@map("progress_records")
+}
+
+model Reward {
+  id         String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code       String     @unique @db.VarChar(64)
+  title      String     @db.VarChar(120)
+  rewardType RewardType @map("reward_type")
+  pointValue Int        @map("point_value")
+  iconKey    String     @map("icon_key") @db.VarChar(64)
+  isActive   Boolean    @default(true) @map("is_active")
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz
+
+  awards RewardAward[]
+
+  @@map("rewards")
+}
+
+model RewardAward {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  studentProfileId   String   @map("student_profile_id") @db.Uuid
+  rewardId           String   @map("reward_id") @db.Uuid
+  progressRecordId   String?  @map("progress_record_id") @db.Uuid
+  awardedByTeacherId String?  @map("awarded_by_teacher_id") @db.Uuid
+  pointsEarned       Int      @map("points_earned")
+  awardedAt          DateTime @default(now()) @map("awarded_at") @db.Timestamptz
+
+  studentProfile StudentProfile  @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  reward         Reward          @relation(fields: [rewardId], references: [id])
+  progressRecord ProgressRecord? @relation(fields: [progressRecordId], references: [id], onDelete: SetNull)
+  awardedBy      User?           @relation(fields: [awardedByTeacherId], references: [id])
+
+  @@index([studentProfileId, awardedAt(sort: Desc)])
+  @@map("reward_awards")
+}
+
+model TeacherNote {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  studentProfileId String   @map("student_profile_id") @db.Uuid
+  teacherId        String   @map("teacher_id") @db.Uuid
+  content          String
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  teacher        User           @relation(fields: [teacherId], references: [id])
+
+  @@index([studentProfileId, createdAt(sort: Desc)])
+  @@map("teacher_notes")
+}
+
+/// Append-only. Repository code may create and read rows, never update or delete them.
+model AuditLog {
+  id           String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  actorUserId  String?     @map("actor_user_id") @db.Uuid
+  actorRole    Role?       @map("actor_role")
+  action       AuditAction
+  targetType   String      @map("target_type") @db.VarChar(64)
+  targetId     String?     @map("target_id") @db.VarChar(64)
+  metadataJson Json        @default("{}") @map("metadata_json")
+  ipAddress    String?     @map("ip_address") @db.VarChar(64)
+  timestamp    DateTime    @default(now()) @db.Timestamptz
+
+  actor User? @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([timestamp(sort: Desc)])
+  @@index([action, timestamp(sort: Desc)])
+  @@map("audit_logs")
+}

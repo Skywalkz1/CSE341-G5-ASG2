@@ -87,8 +87,10 @@ CSE341-G5-ASG2/
 │       │   ├── offlineSyncRoutes.ts  # batch sync endpoint
 │       │   ├── teacherRoutes.ts      # analytics, assignments, notes, rewards
 │       │   ├── reportRoutes.ts       # PDF & CSV downloads
-│       │   └── adminRoutes.ts        # users, roles, audit logs
+│       │   ├── adminRoutes.ts        # users, roles, audit logs
+│       │   └── healthRoutes.ts       # API and database status
 │       ├── services/                 # [A1 Package: services] — domain business logic
+│       │   ├── adminService.ts       # Create accounts, change roles, read audit logs
 │       │   ├── assignmentService.ts  # ActivityAssignment & VisualSchedule ordering
 │       │   ├── progressService.ts    # Records attempts, computes accuracy, triggers rewards
 │       │   ├── rewardService.ts      # Stars/stickers/badges calculation & teacher management

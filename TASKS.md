@@ -16,10 +16,10 @@
 ---
 
 ## Sprint 0 — Contract Lock & Monorepo Scaffold (Week 10, Days 1–3)
-- [/] Initialize npm workspaces (`shared/`, `database/`, `backend/`, `frontend/`) + root `package.json`, TypeScript strict config, ESLint, Prettier *(Hamimi Syakir — `shared/` + `frontend/` complete; `backend/` + `database/` deferred to backend sprint)*
-- [ ] Create `docker-compose.yml` (PostgreSQL 16) + `.env.example` *(Hamimi Syakir)*
+- [x] Initialize npm workspaces (`shared/`, `database/`, `backend/`, `frontend/`) + root `package.json`, TypeScript strict config, ESLint, Prettier *(Hamimi Syakir — all four workspaces complete)*
+- [x] Create `docker-compose.yml` (PostgreSQL 16) + `.env.example` *(Hamimi Syakir)*
 - [x] Populate `shared/src/{enums.ts,types.ts,schemas.ts}` matching `DATABASE.md` & `API_CONTRACTS.md` *(Hamimi Syakir + Johan)*
-- [ ] Scaffold `database/models/schema.prisma`, initial migration, and deterministic `seed.ts` *(Hamimi Syakir)*
+- [x] Scaffold `database/models/schema.prisma`, initial migration, and deterministic `seed.ts` *(Hamimi Syakir)*
 - [x] Lock `ActivityPlugin` interface (`frontend/src/activities/types.ts`) and empty `registry.ts` *(Johan)*
 - [x] Lock Warm Classroom Storybook tokens + Calm Mode CSS in `frontend/src/styles/theme.css` *(Haris Zakuwan)*
 - [ ] Merge Sprint 0 contract baseline into `develop` *(All)*
@@ -27,11 +27,11 @@
 ---
 
 ## Slice 1 — DB Foundation, Auth, RBAC & Admin *(Owner: Hamimi Syakir | QA-5: Security)*
-- [ ] Implement all repositories in `database/repository/` (strictly append-only `auditLogRepository.ts`)
-- [ ] Implement `backend/src/authentication/` (`authService.ts`, `rbacMiddleware.ts`, `auditLogger.ts`)
-- [ ] Implement `/api/v1/auth/*`, `/api/v1/admin/*`, and `/api/v1/health` routes
+- [x] Implement all repositories in `database/repository/` (strictly append-only `auditLogRepository.ts`)
+- [x] Implement `backend/src/authentication/` (`authService.ts`, `rbacMiddleware.ts`, `auditLogger.ts`)
+- [x] Implement `/api/v1/auth/*`, `/api/v1/admin/*`, and `/api/v1/health` routes
 - [x] Build `LoginPage.tsx`, `AdminUsersPage.tsx`, and `AdminAuditLogsPage.tsx` (with loading/empty/error states)
-- [ ] **QA-5 Proof:** Write & pass `tests/integration/rbac.test.ts` (401/403 matrix + `ACCESS_DENIED` & admin `AuditLog` assertions)
+- [x] **QA-5 Proof:** Write & pass `tests/integration/rbac.test.ts` (401/403 matrix + `ACCESS_DENIED` & admin `AuditLog` assertions)
 
 ---
 
@@ -46,19 +46,19 @@
 
 ## Slice 3 — Activity Plugin Engine, Audio Engine & 2 Core Activities *(Owner: Johan | QA-4: Performance `<100ms`)*
 - [x] Build `ActivityRunnerPage.tsx` (100% plugin-agnostic host), `AudioEngine.ts` (preloaded Web Audio buffers + Web Speech TTS), and `latencyProbe.ts` + `LatencyHud.tsx`
-- [ ] Create flat SVG & lightweight audio assets for Sound Matching & Daily Living Routines
-- [ ] Build **Sound Matching** plugin (`frontend/src/activities/sound-matching/` — Animal & Instrument, 3 difficulties, "Hear It Again", gentle retry)
-- [ ] Build **Daily Living Routines** plugin (`frontend/src/activities/daily-living/` — ordered step tapping, 3 difficulties, gentle retry)
-- [ ] **QA-4 Proof:** Write & pass `tests/e2e/performance.spec.ts` asserting p95 tap-to-feedback latency `< 100ms` (including offline/throttled network)
+- [x] Create flat SVG & lightweight audio assets for Sound Matching & Daily Living Routines
+- [x] Build **Sound Matching** plugin (`frontend/src/activities/sound-matching/` — Animal & Instrument, 3 difficulties, "Hear It Again", gentle retry)
+- [x] Build **Daily Living Routines** plugin (`frontend/src/activities/daily-living/` — ordered step tapping, 3 difficulties, gentle retry)
+- [x] **QA-4 Proof:** Write & pass `tests/e2e/performance.spec.ts` asserting p95 tap-to-feedback latency `< 100ms` (including offline/throttled network)
 
 ---
 
 ## Slice 4 — 2 Core Activities, 5th Proof Plugin & Rewards *(Owner: Haikal | QA-2: Modularity)*
-- [ ] Create flat SVG assets for Money & Shopping (MYR coins/notes), Face-to-Emotion, Colour & Shape Sorting, and Rewards
-- [ ] Build **Money & Shopping** plugin (`frontend/src/activities/money-shopping/` — virtual basket + MYR payment matching)
-- [ ] Build **Face-to-Emotion Matching** plugin (`frontend/src/activities/emotion-matching/` — expressions to emotion labels + TTS)
-- [/] Build `rewardService.ts`, `RewardCelebration.tsx` (static & silent in Calm Mode), `RewardsPage.tsx`, and Teacher `ManageRewardsPage.tsx` *(Frontend UI complete; backend `rewardService.ts` pending)*
-- [ ] **QA-2 Proof:** Add 5th plugin **Colour & Shape Sorting** (`frontend/src/activities/colour-shape-sorting/`) in a clean standalone PR touching **0 core files** + write & pass `tests/integration/activityPlugins.test.ts`
+- [x] Create flat SVG assets for Money & Shopping (MYR coins/notes), Face-to-Emotion, Colour & Shape Sorting, and Rewards
+- [x] Build **Money & Shopping** plugin (`frontend/src/activities/money-shopping/` — virtual basket + MYR payment matching)
+- [x] Build **Face-to-Emotion Matching** plugin (`frontend/src/activities/emotion-matching/` — expressions to emotion labels + TTS)
+- [x] Build `rewardService.ts`, `RewardCelebration.tsx` (static & silent in Calm Mode), `RewardsPage.tsx`, and Teacher `ManageRewardsPage.tsx`
+- [x] **QA-2 Proof:** Add 5th plugin **Colour & Shape Sorting** (`frontend/src/activities/colour-shape-sorting/`) in a clean standalone PR touching **0 core files** + write & pass `tests/integration/activityPlugins.test.ts`
 
 ---
 
