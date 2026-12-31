@@ -2,7 +2,9 @@ import { Router } from "express";
 import { requireAuth, requireRole } from "../authentication/rbacMiddleware.js";
 import { adminRoutes } from "./adminRoutes.js";
 import { authRoutes } from "./authRoutes.js";
+import { childRoutes } from "./childRoutes.js";
 import { healthRoutes } from "./healthRoutes.js";
+import { teacherRoutes } from "./teacherRoutes.js";
 
 export const apiRouter = Router();
 
@@ -18,4 +20,6 @@ apiRouter.use(["/teacher", "/reports"], requireRole("TEACHER", "ADMIN"));
 apiRouter.use("/admin", requireRole("ADMIN"));
 
 apiRouter.use("/admin", adminRoutes);
-// Slice 4 and 5: apiRouter.use("/teacher", teacherRoutes); and so on.
+apiRouter.use("/child", childRoutes);
+apiRouter.use("/teacher", teacherRoutes);
+// Slice 5 mounts additional routers here.
