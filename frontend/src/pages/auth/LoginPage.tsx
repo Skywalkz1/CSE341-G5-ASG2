@@ -8,6 +8,7 @@ import {
   ListChecks,
   Shield,
   Smile,
+  UserPlus,
   Volume2,
 } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
@@ -69,11 +70,14 @@ const DEMO_ACCOUNTS = [
 
 export function LoginPage() {
   const navigate = useNavigate();
-  const { user, login } = useAuth();
+  const { user, login, register } = useAuth();
   const { preferences, toggleCalmMode } = usePreferences();
 
+  const [mode, setMode] = useState<"login" | "register">("login");
+  const [fullName, setFullName] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -165,6 +169,12 @@ export function LoginPage() {
     return <Navigate to={getRoleHomePath(user.role)} replace />;
   }
 
+  const switchMode = (next: "login" | "register") => {
+    setMode(next);
+    setErrorMessage(null);
+    setConfirmPassword("");
+  };
+
   const performLogin = async (u: string, p: string) => {
     setSubmitting(true);
     setErrorMessage(null);
@@ -182,8 +192,44 @@ export function LoginPage() {
     }
   };
 
+  const performRegister = async () => {
+    setSubmitting(true);
+    setErrorMessage(null);
+    try {
+      const created = await register({
+        fullName: fullName.trim(),
+        username: username.trim(),
+        password,
+      });
+      navigate(getRoleHomePath(created.role), { replace: true });
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setErrorMessage(err.message);
+      } else {
+        setErrorMessage("Could not create your account right now. Please try again.");
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (mode === "register") {
+      if (!fullName.trim() || username.trim().length < 3 || password.length < 8) {
+        setErrorMessage(
+          "Enter your full name, a username (at least 3 characters), and a password (at least 8 characters).",
+        );
+        return;
+      }
+      if (password !== confirmPassword) {
+        setErrorMessage("Passwords do not match. Please enter the same password twice.");
+        return;
+      }
+      void performRegister();
+      return;
+    }
+
     if (!username.trim() || !password) {
       setErrorMessage("Please enter both your username and password.");
       return;
@@ -309,9 +355,47 @@ export function LoginPage() {
                   Bijak PPDK
                 </h1>
                 <p className="mt-0.5 text-sm text-[var(--color-ink-muted)]">
-                  Sign in to open your classroom board
+                  {mode === "register"
+                    ? "Create a learner account to open your classroom board"
+                    : "Sign in to open your classroom board"}
                 </p>
               </div>
+            </div>
+
+            <div
+              role="tablist"
+              aria-label="Account access mode"
+              className="mt-5 grid grid-cols-2 gap-4 rounded-[var(--radius-input)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-canvas)] p-1.5"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "login"}
+                onClick={() => switchMode("login")}
+                className={[
+                  "min-h-[48px] rounded-[var(--radius-input)] px-3 text-sm font-bold transition-colors",
+                  mode === "login"
+                    ? "bg-[var(--color-primary)] text-[var(--color-on-accent)]"
+                    : "text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-warm)] hover:text-[var(--color-ink)]",
+                ].join(" ")}
+              >
+                Log In
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "register"}
+                onClick={() => switchMode("register")}
+                className={[
+                  "inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-[var(--radius-input)] px-3 text-sm font-bold transition-colors",
+                  mode === "register"
+                    ? "bg-[var(--color-primary)] text-[var(--color-on-accent)]"
+                    : "text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-warm)] hover:text-[var(--color-ink)]",
+                ].join(" ")}
+              >
+                <UserPlus size={16} strokeWidth={2.25} aria-hidden="true" />
+                Sign Up
+              </button>
             </div>
 
             {errorMessage ? (
@@ -330,6 +414,27 @@ export function LoginPage() {
             ) : null}
 
             <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
+              {mode === "register" ? (
+                <div>
+                  <label
+                    htmlFor="register-fullname"
+                    className="block text-sm font-semibold text-[var(--color-ink)]"
+                  >
+                    Full Name
+                  </label>
+                  <input
+                    id="register-fullname"
+                    name="fullName"
+                    type="text"
+                    autoComplete="name"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="e.g. Aisyah"
+                    className="mt-1.5 min-h-[48px] w-full rounded-[var(--radius-input)] border-2 border-[var(--color-border-interactive)] bg-[var(--color-canvas)] px-3.5 py-2.5 text-base text-[var(--color-ink)]"
+                  />
+                </div>
+              ) : null}
+
               <div>
                 <label
                   htmlFor="login-username"
@@ -344,7 +449,11 @@ export function LoginPage() {
                   autoComplete="username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="e.g. adam_student or cikgu_amina"
+                  placeholder={
+                    mode === "register"
+                      ? "e.g. aisyah_student (min. 3 characters)"
+                      : "e.g. adam_student or cikgu_amina"
+                  }
                   className="mt-1.5 min-h-[48px] w-full rounded-[var(--radius-input)] border-2 border-[var(--color-border-interactive)] bg-[var(--color-canvas)] px-3.5 py-2.5 text-base text-[var(--color-ink)]"
                 />
               </div>
@@ -361,10 +470,12 @@ export function LoginPage() {
                     id="login-password"
                     name="password"
                     type={showPassword ? "text" : "password"}
-                    autoComplete="current-password"
+                    autoComplete={mode === "register" ? "new-password" : "current-password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter your password"
+                    placeholder={
+                      mode === "register" ? "At least 8 characters" : "Enter your password"
+                    }
                     className="min-h-[48px] flex-1 rounded-[var(--radius-input)] border-2 border-[var(--color-border-interactive)] bg-[var(--color-canvas)] px-3.5 py-2.5 text-base text-[var(--color-ink)]"
                   />
                   <button
@@ -382,14 +493,41 @@ export function LoginPage() {
                 </div>
               </div>
 
+              {mode === "register" ? (
+                <>
+                  <div>
+                    <label
+                      htmlFor="register-confirm-password"
+                      className="block text-sm font-semibold text-[var(--color-ink)]"
+                    >
+                      Confirm Password
+                    </label>
+                    <input
+                      id="register-confirm-password"
+                      name="confirmPassword"
+                      type={showPassword ? "text" : "password"}
+                      autoComplete="new-password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="Re-enter your password"
+                      className="mt-1.5 min-h-[48px] w-full rounded-[var(--radius-input)] border-2 border-[var(--color-border-interactive)] bg-[var(--color-canvas)] px-3.5 py-2.5 text-base text-[var(--color-ink)]"
+                    />
+                  </div>
+                  <p className="text-xs text-[var(--color-ink-muted)]">
+                    Self-registration creates a Child learner profile. Teacher and Admin accounts
+                    are managed by PPDK Admin.
+                  </p>
+                </>
+              ) : null}
+
               <Button
                 type="submit"
                 variant="primary"
                 className="mt-2 min-h-[56px] w-full text-base"
                 loading={submitting}
-                loadingLabel="Signing in..."
+                loadingLabel={mode === "register" ? "Creating account..." : "Signing in..."}
               >
-                Sign In
+                {mode === "register" ? "Create Account" : "Sign In"}
               </Button>
             </form>
 

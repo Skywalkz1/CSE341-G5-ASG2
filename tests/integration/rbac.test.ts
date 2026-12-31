@@ -311,3 +311,36 @@ describe("QA-5: append-only audit log", () => {
     }
   });
 });
+
+describe("QA-5: public child self-registration", () => {
+  const aisyah = { fullName: "Aisyah", username: "aisyah_selfreg", password: "Aisyah@2026" };
+
+  it("creates a CHILD account only (ignoring any supplied role), hashes password, and enables login", async () => {
+    const res = await request(app)
+      .post(`${API}/auth/register`)
+      .send({ ...aisyah, role: "ADMIN" });
+
+    expect(res.status).toBe(201);
+    expect(res.body.user).toMatchObject({ username: aisyah.username, role: "CHILD" });
+    expect(res.body.user.studentProfileId).toBeTruthy();
+    expect(res.text).not.toContain("password");
+
+    const { rows } = await db.query("SELECT role, password_hash FROM users WHERE username = $1", [
+      aisyah.username,
+    ]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].role).toBe("CHILD");
+    expect(rows[0].password_hash).toMatch(/^\$2[aby]\$12\$/);
+
+    // Self-registered child still cannot access Admin routes.
+    expect((await get("/admin/users", res.body.token)).status).toBe(403);
+
+    // Duplicate registration is rejected with 409, and login works with the new credentials.
+    const dup = await request(app).post(`${API}/auth/register`).send(aisyah);
+    expect(dup.status).toBe(409);
+
+    const signedIn = await login(aisyah.username, aisyah.password);
+    expect(signedIn.status).toBe(200);
+    expect(signedIn.body.user.username).toBe(aisyah.username);
+  });
+});
