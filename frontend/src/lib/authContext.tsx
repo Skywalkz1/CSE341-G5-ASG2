@@ -5,9 +5,39 @@ import type {
   UserDTO,
 } from "@bijak-ppdk/shared";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { apiClient, isMockApiEnabled, setAuthToken } from "./apiClient";
+import { ApiError, apiClient, isMockApiEnabled, setAuthToken } from "./apiClient";
 
 const TOKEN_STORAGE_KEY = "bijak_ppdk_session_token";
+const SNAPSHOT_STORAGE_KEY = "bijak_ppdk_session_snapshot";
+
+interface CachedSessionSnapshot {
+  user: UserDTO;
+  preferences: LearningPreferencesDTO | null;
+}
+
+function readSessionSnapshot(): CachedSessionSnapshot | null {
+  if (typeof sessionStorage === "undefined") return null;
+  try {
+    const raw = sessionStorage.getItem(SNAPSHOT_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as CachedSessionSnapshot) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeSessionSnapshot(snapshot: CachedSessionSnapshot): void {
+  if (typeof sessionStorage === "undefined") return;
+  try {
+    sessionStorage.setItem(SNAPSHOT_STORAGE_KEY, JSON.stringify(snapshot));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+function clearSessionSnapshot(): void {
+  if (typeof sessionStorage === "undefined") return;
+  sessionStorage.removeItem(SNAPSHOT_STORAGE_KEY);
+}
 
 interface AuthContextValue {
   user: UserDTO | null;
@@ -41,11 +71,21 @@ export function AuthProvider({ children, autoLoginMockChild = false }: AuthProvi
           typeof sessionStorage !== "undefined" ? sessionStorage.getItem(TOKEN_STORAGE_KEY) : null;
         if (stored) {
           setAuthToken(stored);
+          if (typeof navigator !== "undefined" && !navigator.onLine) {
+            const snapshot = readSessionSnapshot();
+            if (snapshot && active) {
+              setToken(stored);
+              setUser(snapshot.user);
+              setInitialPreferences(snapshot.preferences);
+              return;
+            }
+          }
           const me = await apiClient.getMe();
           if (!active) return;
           setToken(stored);
           setUser(me.user);
           setInitialPreferences(me.preferences ?? null);
+          writeSessionSnapshot({ user: me.user, preferences: me.preferences ?? null });
           return;
         }
 
@@ -62,10 +102,24 @@ export function AuthProvider({ children, autoLoginMockChild = false }: AuthProvi
           setToken(res.token);
           setUser(me.user);
           setInitialPreferences(me.preferences ?? null);
+          writeSessionSnapshot({ user: me.user, preferences: me.preferences ?? null });
         }
-      } catch {
+      } catch (err) {
+        const isAuthRejection = err instanceof ApiError && (err.status === 401 || err.status === 403);
+        const stored =
+          typeof sessionStorage !== "undefined" ? sessionStorage.getItem(TOKEN_STORAGE_KEY) : null;
+        const snapshot = !isAuthRejection && stored ? readSessionSnapshot() : null;
+        if (snapshot && stored && active) {
+          // Preserve cached session during temporary offline/network outages (QA-3)
+          setAuthToken(stored);
+          setToken(stored);
+          setUser(snapshot.user);
+          setInitialPreferences(snapshot.preferences);
+          return;
+        }
         setAuthToken(null);
         if (typeof sessionStorage !== "undefined") sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+        clearSessionSnapshot();
       } finally {
         if (active) setIsLoading(false);
       }
@@ -85,16 +139,19 @@ export function AuthProvider({ children, autoLoginMockChild = false }: AuthProvi
     setToken(res.token);
     setUser(res.user);
 
+    let prefs: LearningPreferencesDTO | null = null;
     if (res.user.role === "CHILD") {
       try {
         const me = await apiClient.getMe();
-        setInitialPreferences(me.preferences ?? null);
+        prefs = me.preferences ?? null;
+        setInitialPreferences(prefs);
       } catch {
         setInitialPreferences(null);
       }
     } else {
       setInitialPreferences(null);
     }
+    writeSessionSnapshot({ user: res.user, preferences: prefs });
     return res.user;
   }, []);
 
@@ -124,6 +181,7 @@ export function AuthProvider({ children, autoLoginMockChild = false }: AuthProvi
       if (typeof sessionStorage !== "undefined") {
         sessionStorage.removeItem(TOKEN_STORAGE_KEY);
       }
+      clearSessionSnapshot();
       setToken(null);
       setUser(null);
       setInitialPreferences(null);

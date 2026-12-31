@@ -63,12 +63,12 @@
 ---
 
 ## Slice 5 — Offline Sync, Progress Tracking & Teacher Dashboard/Reports *(Owner: Haris Sufyan | QA-3: Offline Resilience)*
-- [ ] Configure `vite-plugin-pwa` (Workbox precaching app shell, SVGs, audio) and implement `frontend/src/offline/{db.ts,OfflineSyncService.ts}`
-- [ ] Implement `backend/src/offline_sync/offlineSyncService.ts` (idempotent batch upsert by `clientRecordId`) and `POST /api/v1/offline-sync`
-- [ ] Implement `backend/src/services/{progressService,assignmentService,analyticsService,studentService}.ts` and corresponding `/api/v1/child/*`, `/api/v1/progress`, `/api/v1/teacher/*` routes
-- [ ] Implement `backend/src/reports/{pdfReportBuilder.ts,csvReportBuilder.ts}` (`pdfkit` PDF + RFC-4180 CSV) and `GET /api/v1/reports/export`
+- [x] Configure `vite-plugin-pwa` (Workbox precaching app shell, SVGs, audio) and implement `frontend/src/offline/{db.ts,OfflineSyncService.ts}`
+- [x] Implement `backend/src/offline_sync/offlineSyncService.ts` (idempotent batch upsert by `clientRecordId`) and `POST /api/v1/offline-sync`
+- [x] Implement `backend/src/services/{progressService,assignmentService,analyticsService,studentService}.ts` and corresponding `/api/v1/child/*`, `/api/v1/progress`, `/api/v1/teacher/*` routes
+- [x] Implement `backend/src/reports/{pdfReportBuilder.ts,csvReportBuilder.ts}` (`pdfkit` PDF + RFC-4180 CSV) and `GET /api/v1/reports/export`
 - [x] Build Teacher pages: `TeacherDashboardPage.tsx`, `AssignmentsPage.tsx`, `StudentDetailPage.tsx` (timestamped notes), `ReportsPage.tsx`
-- [ ] **QA-3 Proof:** Write & pass `tests/integration/offlineSync.test.ts` (idempotency / zero duplicates) and `tests/e2e/offlineSync.spec.ts` (offline completion → reconnect → Teacher Dashboard update)
+- [/] **QA-3 Proof:** Write & pass `tests/integration/offlineSync.test.ts` (idempotency / zero duplicates) and `tests/e2e/offlineSync.spec.ts` (offline completion → reconnect → Teacher Dashboard update) *(`offlineSync.spec.ts` passing via Playwright; `offlineSync.test.ts` ready for PostgreSQL via `docker compose up -d`)*
 
 ---
 

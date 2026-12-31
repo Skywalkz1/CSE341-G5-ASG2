@@ -2,6 +2,7 @@ import type {
   DifficultyLevel,
   LearningActivityDTO,
   ScheduleAssignmentDTO,
+  SubmitProgressRequest,
 } from "@bijak-ppdk/shared";
 import { DIFFICULTY_LEVELS } from "@bijak-ppdk/shared";
 import { Home, Puzzle, Star } from "lucide-react";
@@ -9,11 +10,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { getActivityPlugin } from "../../activities/registry";
 import type { ActivityAttemptResult } from "../../activities/types";
-import { apiClient } from "../../lib/apiClient";
+import { ApiError, apiClient } from "../../lib/apiClient";
+import { useAuth } from "../../lib/authContext";
 import { gsap, useGSAP } from "../../lib/gsap";
 import { createLatencyProbe } from "../../lib/latencyProbe";
 import { usePreferences } from "../../lib/preferencesContext";
 import { useMotionAllowed } from "../../lib/useMotionAllowed";
+import { offlineSyncService } from "../../offline/OfflineSyncService";
 import { audioEngine } from "../../ui_components/AudioEngine";
 import { Button } from "../../ui_components/Button";
 import { getActivityIllustration } from "../../ui_components/FirstThenBoard";
@@ -51,6 +54,7 @@ export function ActivityRunnerPage() {
   const { slug } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { preferences } = usePreferences();
   const { setTotalPoints } = useChildOutletContext();
 
@@ -150,20 +154,45 @@ export function ActivityRunnerPage() {
           ? result.feedbackLatencyP95Ms
           : latencyProbeRef.current.getP95Ms();
 
+      const payload: SubmitProgressRequest = {
+        clientRecordId: generateClientRecordId(),
+        activitySlug: plugin.slug,
+        assignmentId: assignmentId || null,
+        difficultyLevel: difficulty,
+        completionStatus: "COMPLETED",
+        score: Math.max(0, Math.min(100, Math.round(result.score))),
+        accuracyPct: Math.max(0, Math.min(100, Number(result.accuracyPct.toFixed(1)))),
+        attemptsCount: Math.max(1, Math.round(result.attemptsCount)),
+        durationMs: Math.max(0, Math.round(result.durationMs)),
+        feedbackLatencyP95Ms: measuredP95,
+        attemptedAt: new Date().toISOString(),
+      };
+
+      const queueOffline = async () => {
+        await offlineSyncService.saveLocally(payload);
+        if (user?.studentProfileId) {
+          const updatedSchedule = await offlineSyncService.markCachedAssignmentCompleted(
+            user.studentProfileId,
+            payload.assignmentId,
+            plugin.defaultPoints,
+          );
+          if (updatedSchedule) {
+            setTotalPoints(updatedSchedule.totalPoints);
+            const remaining = updatedSchedule.assignments
+              .filter((a) => !a.isCompleted)
+              .sort((a, b) => a.scheduleOrder - b.scheduleOrder);
+            setNextAssignment(remaining[0] ?? null);
+          }
+        }
+      };
+
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        void queueOffline();
+        return;
+      }
+
       void apiClient
-        .submitProgress({
-          clientRecordId: generateClientRecordId(),
-          activitySlug: plugin.slug,
-          assignmentId: assignmentId || null,
-          difficultyLevel: difficulty,
-          completionStatus: "COMPLETED",
-          score: Math.max(0, Math.min(100, Math.round(result.score))),
-          accuracyPct: Math.max(0, Math.min(100, Number(result.accuracyPct.toFixed(1)))),
-          attemptsCount: Math.max(1, Math.round(result.attemptsCount)),
-          durationMs: Math.max(0, Math.round(result.durationMs)),
-          feedbackLatencyP95Ms: measuredP95,
-          attemptedAt: new Date().toISOString(),
-        })
+        .submitProgress(payload)
         .then(async (res) => {
           if (res.award) {
             setCompletedAward({
@@ -173,16 +202,20 @@ export function ActivityRunnerPage() {
             setTotalPoints(res.award.newTotalPoints);
           }
           const schedule = await apiClient.getChildSchedule();
+          void offlineSyncService.cacheSchedule(schedule);
           const remaining = schedule.assignments
             .filter((a) => !a.isCompleted)
             .sort((a, b) => a.scheduleOrder - b.scheduleOrder);
           setNextAssignment(remaining[0] ?? null);
         })
-        .catch(() => {
-          // Offline queue hook attaches here in Slice 5 without blocking celebration
+        .catch((err) => {
+          // Queue locally on network failure or 5xx without blocking celebration
+          if (!(err instanceof ApiError) || err.status >= 500) {
+            void queueOffline();
+          }
         });
     },
-    [assignmentId, difficulty, plugin, preferences, setTotalPoints],
+    [assignmentId, difficulty, plugin, preferences, setTotalPoints, user?.studentProfileId],
   );
 
   const handleNextActivity = () => {

@@ -6,6 +6,7 @@ import { useAuth } from "../../lib/authContext";
 import { gsap, useGSAP } from "../../lib/gsap";
 import { usePreferences } from "../../lib/preferencesContext";
 import { useMotionAllowed } from "../../lib/useMotionAllowed";
+import { offlineSyncService } from "../../offline/OfflineSyncService";
 import { audioEngine } from "../../ui_components/AudioEngine";
 import { Button } from "../../ui_components/Button";
 import { FirstThenBoard } from "../../ui_components/FirstThenBoard";
@@ -25,9 +26,7 @@ export function ChildHomePage() {
   const containerRef = useRef<HTMLDivElement>(null);
   const motionAllowed = useMotionAllowed();
   const hasSchedule = Boolean(!loading && !authLoading && !error && schedule);
-  const remainingCount = schedule
-    ? schedule.assignments.filter((a) => !a.isCompleted).length
-    : 0;
+  const remainingCount = schedule ? schedule.assignments.filter((a) => !a.isCompleted).length : 0;
 
   useGSAP(
     () => {
@@ -132,17 +131,38 @@ export function ChildHomePage() {
   const loadSchedule = useCallback(async () => {
     setLoading(true);
     setError(null);
+    if (typeof navigator !== "undefined" && !navigator.onLine && user?.studentProfileId) {
+      const cached = await offlineSyncService.getCachedSchedule(user.studentProfileId);
+      if (cached) {
+        setSchedule(cached);
+        setTotalPoints(cached.totalPoints);
+        syncPreferences(cached.preferences);
+        setLoading(false);
+        return;
+      }
+    }
     try {
       const data = await apiClient.getChildSchedule();
       setSchedule(data);
       setTotalPoints(data.totalPoints);
       syncPreferences(data.preferences);
+      void offlineSyncService.cacheSchedule(data);
     } catch {
+      if (user?.studentProfileId) {
+        const cached = await offlineSyncService.getCachedSchedule(user.studentProfileId);
+        if (cached) {
+          setSchedule(cached);
+          setTotalPoints(cached.totalPoints);
+          syncPreferences(cached.preferences);
+          setLoading(false);
+          return;
+        }
+      }
       setError("We could not open your learning board right now. Let's try again.");
     } finally {
       setLoading(false);
     }
-  }, [setTotalPoints, syncPreferences]);
+  }, [setTotalPoints, syncPreferences, user?.studentProfileId]);
 
   useEffect(() => {
     if (authLoading) return;
