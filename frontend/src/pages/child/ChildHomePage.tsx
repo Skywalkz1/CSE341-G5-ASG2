@@ -4,6 +4,7 @@ import { useNavigate } from "react-router";
 import { apiClient } from "../../lib/apiClient";
 import { useAuth } from "../../lib/authContext";
 import { usePreferences } from "../../lib/preferencesContext";
+import { offlineSyncService } from "../../offline/OfflineSyncService";
 import { audioEngine } from "../../ui_components/AudioEngine";
 import { Button } from "../../ui_components/Button";
 import { FirstThenBoard } from "../../ui_components/FirstThenBoard";
@@ -29,12 +30,23 @@ export function ChildHomePage() {
       setSchedule(data);
       setTotalPoints(data.totalPoints);
       syncPreferences(data.preferences);
+      void offlineSyncService.cacheSchedule(data);
     } catch {
+      if (user?.studentProfileId) {
+        const cached = await offlineSyncService.getCachedSchedule(user.studentProfileId);
+        if (cached) {
+          setSchedule(cached);
+          setTotalPoints(cached.totalPoints);
+          syncPreferences(cached.preferences);
+          setLoading(false);
+          return;
+        }
+      }
       setError("We could not open your learning board right now. Let's try again.");
     } finally {
       setLoading(false);
     }
-  }, [setTotalPoints, syncPreferences]);
+  }, [setTotalPoints, syncPreferences, user?.studentProfileId]);
 
   useEffect(() => {
     if (authLoading) return;

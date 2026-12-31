@@ -1,11 +1,12 @@
 import { BookOpen, Home, SlidersHorizontal, Star } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, Outlet, useLocation, useOutletContext } from "react-router";
 import { apiClient } from "../../lib/apiClient";
 import { useAuth } from "../../lib/authContext";
 import { usePreferences } from "../../lib/preferencesContext";
+import { offlineSyncService, type OfflineSyncState } from "../../offline/OfflineSyncService";
 import { CalmModeToggle } from "../../ui_components/CalmModeToggle";
-import { SyncStatusBadge } from "../../ui_components/SyncStatusBadge";
+import { SyncStatusBadge, type SyncBadgeStatus } from "../../ui_components/SyncStatusBadge";
 
 export interface ChildOutletContext {
   totalPoints: number;
@@ -24,11 +25,32 @@ export function ChildLayout() {
     typeof navigator !== "undefined" ? navigator.onLine : true,
   );
   const [totalPoints, setTotalPoints] = useState<number>(0);
+  const [syncState, setSyncState] = useState<OfflineSyncState>(() => offlineSyncService.getState());
 
   const isHome = pathname === "/child" || pathname === "/child/";
 
+  const handleSyncNow = useCallback(async () => {
+    const result = await offlineSyncService.synchronise();
+    if (result) {
+      setTotalPoints(result.summary.newTotalPoints);
+    }
+  }, []);
+
   useEffect(() => {
-    const handleOnline = () => setIsOnline(true);
+    const unsubscribe = offlineSyncService.subscribe(setSyncState);
+    void offlineSyncService.refreshState().then((state) => {
+      if (state.pendingCount > 0 && (typeof navigator === "undefined" || navigator.onLine)) {
+        void handleSyncNow();
+      }
+    });
+    return unsubscribe;
+  }, [handleSyncNow]);
+
+  useEffect(() => {
+    const handleOnline = () => {
+      setIsOnline(true);
+      void handleSyncNow();
+    };
     const handleOffline = () => setIsOnline(false);
     window.addEventListener("online", handleOnline);
     window.addEventListener("offline", handleOffline);
@@ -36,7 +58,7 @@ export function ChildLayout() {
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("offline", handleOffline);
     };
-  }, []);
+  }, [handleSyncNow]);
 
   useEffect(() => {
     let active = true;
@@ -45,14 +67,25 @@ export function ChildLayout() {
       .getChildSchedule()
       .then((res) => {
         if (active) setTotalPoints(res.totalPoints);
+        void offlineSyncService.cacheSchedule(res);
       })
-      .catch(() => {
-        // child pages surface their own calm error state if schedule fails
+      .catch(async () => {
+        if (!user.studentProfileId) return;
+        const cached = await offlineSyncService.getCachedSchedule(user.studentProfileId);
+        if (active && cached) setTotalPoints(cached.totalPoints);
       });
     return () => {
       active = false;
     };
   }, [user]);
+
+  const badgeStatus: SyncBadgeStatus = !isOnline
+    ? "offline"
+    : syncState.lastError
+      ? "error"
+      : syncState.pendingCount > 0
+        ? "pending"
+        : "online";
 
   return (
     <div className="min-h-screen bg-[var(--color-canvas)] text-[var(--color-ink)]">
@@ -90,7 +123,12 @@ export function ChildLayout() {
           </div>
 
           <nav aria-label="Child workspace" className="flex flex-wrap items-center gap-4">
-            <SyncStatusBadge status={isOnline ? "online" : "offline"} />
+            <SyncStatusBadge
+              status={badgeStatus}
+              pendingCount={syncState.pendingCount}
+              detailedError={syncState.lastError ?? undefined}
+              onRetrySync={() => void handleSyncNow()}
+            />
             <CalmModeToggle
               calmMode={preferences.calmMode}
               onToggle={() => void toggleCalmMode()}
