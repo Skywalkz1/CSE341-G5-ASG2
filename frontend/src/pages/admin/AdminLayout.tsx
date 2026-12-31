@@ -68,7 +68,7 @@ export function AdminLayout() {
         Skip to main content
       </a>
 
-      <aside className="hidden bg-[var(--color-rail)] text-[var(--color-rail-ink)] lg:flex lg:flex-col lg:justify-between">
+      <aside className="hidden bg-[var(--color-rail)] text-[var(--color-rail-ink)] lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-between lg:overflow-y-auto">
         <div className="p-5">
           <div className="flex items-center gap-3">
             <span className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-input)] border border-[var(--color-amber)] bg-[var(--color-amber-soft)] text-[var(--color-amber-text)]">
