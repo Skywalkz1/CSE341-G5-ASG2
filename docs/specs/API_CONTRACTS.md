@@ -23,6 +23,15 @@
 
 ## 2. Authentication (`backend/api/authRoutes.ts`)
 
+### `POST /api/v1/auth/register`
+- **Access:** Public (always creates a `CHILD` account with `StudentProfile`, `LearningPreferences`, and `VisualSchedule`; `TEACHER` and `ADMIN` accounts remain restricted to `POST /api/v1/admin/users`)
+- **AuditLog:** `USER_CREATED` (`metadata.selfRegistered = true`)
+- **Request:**
+  ```json
+  { "fullName": "Aisyah", "username": "aisyah_student", "password": "Child@PPDK2026" }
+  ```
+- **Response (`201 Created`):** Same `{ "token": "<jwt>", "user": { ... } }` shape as `POST /api/v1/auth/login` (`409 Conflict` if username already exists).
+
 ### `POST /api/v1/auth/login`
 - **Access:** Public
 - **AuditLog:** `LOGIN_SUCCESS` or `LOGIN_FAILED`

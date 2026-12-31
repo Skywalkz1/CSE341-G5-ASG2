@@ -1,11 +1,19 @@
-import { loginRequestSchema } from "@bijak-ppdk/shared";
+import { loginRequestSchema, registerRequestSchema } from "@bijak-ppdk/shared";
 import { Router } from "express";
 import { recordAudit } from "../authentication/auditLogger.js";
-import { getCurrentSession, login } from "../authentication/authService.js";
+import { getCurrentSession, login, register } from "../authentication/authService.js";
 import { currentUser, requireAuth } from "../authentication/rbacMiddleware.js";
 import { asyncHandler } from "./asyncHandler.js";
 
 export const authRoutes = Router();
+
+authRoutes.post(
+  "/register",
+  asyncHandler(async (req, res) => {
+    const payload = registerRequestSchema.parse(req.body);
+    res.status(201).json(await register(payload, req.ip ?? null));
+  }),
+);
 
 authRoutes.post(
   "/login",
