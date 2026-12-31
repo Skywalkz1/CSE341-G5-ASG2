@@ -22,6 +22,7 @@ frontend/dev-dist/
 backend/dist/
 shared/dist/
 database/dist/
+.vite/
 *.tsbuildinfo
 
 # Testing, Coverage & Playwright Artifacts
@@ -38,6 +39,7 @@ graphify-out/
 Skills/
 .obsidian/
 .impeccable/
+GEMINI.md
 
 # Logs
 logs/
@@ -54,3 +56,4 @@ Desktop.ini
 !.vscode/settings.json
 *.swp
 *.swo
+
