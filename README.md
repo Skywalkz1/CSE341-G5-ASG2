@@ -113,12 +113,6 @@ npm run test:e2e    # Playwright E2E (axe-core WCAG AA, touch targets, offline s
 | Harith Haikal bin Shamsul Noor Azani | 23303696 | Slice 4: Money, Emotion, 5th Proof Plugin, Rewards (`QA-2: Modularity`) |
 | Muhammad Haris Sufyan bin Mohd Shukri | 23303115 | Slice 5: Offline Sync, Progress, Teacher Dashboard & PDF/CSV (`QA-3: Offline`) |
 
-**Canonical Specifications:**
-- [`PRD.md`](./PRD.md) — Product requirements, A1 traceability, QA proof matrix, timeline
-- [`AGENTS.md`](./AGENTS.md) — Mandatory coding & architecture guardrails
-- [`TASKS.md`](./TASKS.md) — Shared sprint progress tracker
-- [`docs/specs/TECH_STACK.md`](./docs/specs/TECH_STACK.md) — Locked versions & dependency policy
-- [`docs/specs/ARCHITECTURE.md`](./docs/specs/ARCHITECTURE.md) — Directory map, 3-layer rules, plugin & offline design
-- [`docs/specs/DATABASE.md`](./docs/specs/DATABASE.md) — PostgreSQL/Prisma schema cheatsheet & seed data
+
 - [`docs/specs/API_CONTRACTS.md`](./docs/specs/API_CONTRACTS.md) — `/api/v1/*` routes, payloads, RBAC & AuditLog triggers
 - [`docs/specs/DESIGN.md`](./docs/specs/DESIGN.md) — Warm Classroom Storybook palette, Calm Mode CSS, accessibility rules
