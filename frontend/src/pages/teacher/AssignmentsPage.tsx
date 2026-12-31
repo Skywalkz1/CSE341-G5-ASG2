@@ -138,6 +138,15 @@ export function AssignmentsPage() {
   };
 
   const activeStudent = students.find((s) => s.studentProfileId === selectedStudentId);
+  const queuedCount = assignments.filter((a) => !a.isCompleted).length;
+  const completedCount = assignments.length - queuedCount;
+  const isDuplicateQueued = assignments.some(
+    (a) =>
+      !a.isCompleted &&
+      a.activity.id === newActivityId &&
+      a.difficultyLevel === newDifficulty,
+  );
+  const selectedActivityTitle = activities.find((a) => a.id === newActivityId)?.title;
 
   return (
     <div className="space-y-6">
@@ -239,24 +248,43 @@ export function AssignmentsPage() {
               type="submit"
               variant="primary"
               size="floor"
+              disabled={isDuplicateQueued}
               loading={saving}
               loadingLabel="Saving..."
             >
               <Plus size={18} strokeWidth={2.25} aria-hidden="true" />
               Add to Board
             </Button>
+
+            {isDuplicateQueued ? (
+              <p
+                role="alert"
+                className="md:col-span-4 rounded-[var(--radius-input)] border border-[var(--color-amber)] bg-[var(--color-amber-soft)] px-3.5 py-2 text-xs font-semibold text-[var(--color-amber-text)]"
+              >
+                {selectedActivityTitle ?? "This activity"} ({newDifficulty}) is already queued on{" "}
+                {activeStudent ? `${activeStudent.fullName}'s` : "this"} board. Choose a different
+                activity or difficulty level.
+              </p>
+            ) : null}
           </form>
 
           {/* Ordered First-Then Schedule */}
           <section aria-labelledby="schedule-order-heading" className="space-y-3">
-            <h2
-              id="schedule-order-heading"
-              className="font-display text-lg font-bold text-[var(--color-ink)]"
-            >
-              {activeStudent
-                ? `${activeStudent.fullName}'s First-Then Schedule`
-                : "First-Then Schedule"}
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2
+                id="schedule-order-heading"
+                className="font-display text-lg font-bold text-[var(--color-ink)]"
+              >
+                {activeStudent
+                  ? `${activeStudent.fullName}'s First-Then Schedule`
+                  : "First-Then Schedule"}
+              </h2>
+              {assignments.length > 0 ? (
+                <span className="inline-flex items-center rounded-[var(--radius-pill)] border border-[var(--color-border-decorative)] bg-[var(--color-surface-muted)] px-3 py-1 text-xs font-semibold text-[var(--color-ink)] tabular-nums">
+                  {queuedCount} queued · {completedCount} completed
+                </span>
+              ) : null}
+            </div>
 
             {assignments.length === 0 ? (
               <EmptyState

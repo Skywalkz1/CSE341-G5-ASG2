@@ -166,9 +166,71 @@ describe("mockApi contract compliance", () => {
       5,
     );
 
+    const readBlobText = (blob: Blob) =>
+      new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(reader.error);
+        reader.readAsText(blob);
+      });
+
     const pdf = await mockApi.exportReport(teacher.token, { format: "PDF" });
-    expect(pdf.filename).toBe("bijak-ppdk-report.pdf");
-    expect(pdf.blob.size).toBeGreaterThan(0);
+    expect(pdf.filename).toMatch(/^bijak-ppdk-class-overview-\d{4}-\d{2}-\d{2}\.pdf$/);
+    expect(pdf.blob.size).toBeGreaterThan(2000);
+    const pdfText = await readBlobText(pdf.blob);
+    expect(pdfText).toContain("%PDF-1.4");
+    expect(pdfText).toContain("/BaseFont /Helvetica-Bold");
+    expect(pdfText).toContain("/Type /Page");
+    expect(pdfText).toContain("Bijak PPDK - USM");
+    expect(pdfText).toContain("Class Overview");
+    expect(pdfText).toContain("Activity Performance Breakdown");
+    expect(pdfText).toContain("Educator Observation Notes");
+    expect(pdfText).toContain("Recent Rewards & Recognition");
+    expect(pdfText).toContain("Page 1 of");
+    expect(pdfText).toContain("xref");
+    expect(pdfText).toContain("%%EOF");
+
+    const studentPdf = await mockApi.exportReport(teacher.token, {
+      format: "PDF",
+      studentProfileId: studentsRes.students[0]!.studentProfileId,
+      from: "2026-12-01",
+      to: "2026-12-31",
+    });
+    expect(studentPdf.filename).toBe(
+      `bijak-ppdk-${studentsRes.students[0]!.fullName.toLowerCase()}-2026-12-01-to-2026-12-31.pdf`,
+    );
+    const studentPdfText = await readBlobText(studentPdf.blob);
+    expect(studentPdfText).toContain("Individual Student");
+    expect(studentPdfText).toContain("Student Profile");
+    expect(studentPdfText).toContain("2026-12-01 to 2026-12-31");
+    expect(studentPdfText).toContain("%%EOF");
+
+    const csv = await mockApi.exportReport(teacher.token, { format: "CSV" });
+    expect(csv.filename).toMatch(/^bijak-ppdk-class-overview-\d{4}-\d{2}-\d{2}\.csv$/);
+    const csvText = await readBlobText(csv.blob);
+    const csvLines = csvText.replace(/^\uFEFF/, "").trim().split("\r\n");
+    expect(csvLines[0]).toBe(
+      "Student,Activity,Difficulty,Status,Score,Accuracy (%),Attempts,Duration (s),Feedback Latency P95 (ms),Attempted At (MYT)",
+    );
+    expect(csvLines.length).toBeGreaterThan(1);
+
+    const xlsx = await mockApi.exportReport(teacher.token, { format: "XLSX" });
+    expect(xlsx.filename).toMatch(/^bijak-ppdk-class-overview-\d{4}-\d{2}-\d{2}\.xlsx$/);
+    expect(xlsx.blob.size).toBeGreaterThan(2000);
+    const xlsxText = await readBlobText(xlsx.blob);
+    expect(xlsxText.startsWith("PK")).toBe(true);
+    expect(xlsxText).toContain("xl/workbook.xml");
+    expect(xlsxText).toContain("Overview");
+    expect(xlsxText).toContain("Activity Breakdown");
+    expect(xlsxText).toContain("Progress Records");
+    expect(xlsxText).toContain("Observation Notes");
+    expect(xlsxText).toContain("Rewards");
+
+    const emptyRange = await mockApi.getTeacherAnalytics(teacher.token, {
+      from: "2020-01-01",
+      to: "2020-01-31",
+    });
+    expect(emptyRange.totalAttempts).toBe(0);
 
     const admin = await mockApi.login({ username: "admin_ppdk", password: "Admin@PPDK2026" });
     const usersRes = await mockApi.getAdminUsers(admin.token);

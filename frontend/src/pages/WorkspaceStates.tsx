@@ -37,6 +37,38 @@ export function formatDateTime(iso: string): string {
   }
 }
 
+export type DateRangePreset = "ALL" | "7D" | "30D" | "CUSTOM";
+
+function formatYmdMyt(date: Date): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    timeZone: "Asia/Kuala_Lumpur",
+  }).format(date);
+}
+
+export function resolveDateRange(
+  preset: DateRangePreset,
+  customFrom: string,
+  customTo: string,
+): { from?: string; to?: string } {
+  if (preset === "ALL") return {};
+  if (preset === "CUSTOM") {
+    return {
+      from: customFrom || undefined,
+      to: customTo || undefined,
+    };
+  }
+  const now = new Date();
+  const days = preset === "7D" ? 6 : 29;
+  const start = new Date(now.getTime() - days * 86_400_000);
+  return {
+    from: formatYmdMyt(start),
+    to: formatYmdMyt(now),
+  };
+}
+
 export function triggerBlobDownload(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");

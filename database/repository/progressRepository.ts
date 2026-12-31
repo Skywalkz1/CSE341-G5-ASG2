@@ -20,6 +20,8 @@ export interface CreateProgressInput {
 export interface ProgressFilter {
   studentProfileId?: string;
   activityId?: string;
+  from?: Date;
+  to?: Date;
 }
 
 export function findProgressByClientRecordId(clientRecordId: string, db: DbClient = prismaClient) {
@@ -78,5 +80,17 @@ export function countCompletedProgress(
 }
 
 function toWhere(filter: ProgressFilter): Prisma.ProgressRecordWhereInput {
-  return { studentProfileId: filter.studentProfileId, activityId: filter.activityId };
+  const attemptedAt: Prisma.DateTimeFilter | undefined =
+    filter.from || filter.to
+      ? {
+          ...(filter.from ? { gte: filter.from } : {}),
+          ...(filter.to ? { lte: filter.to } : {}),
+        }
+      : undefined;
+
+  return {
+    studentProfileId: filter.studentProfileId,
+    activityId: filter.activityId,
+    ...(attemptedAt ? { attemptedAt } : {}),
+  };
 }

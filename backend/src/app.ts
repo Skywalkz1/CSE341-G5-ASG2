@@ -11,7 +11,12 @@ import { HttpError } from "./httpError.js";
 export function createApp(): Express {
   const app = express();
   app.use(helmet());
-  app.use(cors({ origin: config.corsOrigins }));
+  app.use(
+    cors({
+      origin: config.corsOrigins,
+      exposedHeaders: ["Content-Disposition"],
+    }),
+  );
   app.use(express.json({ limit: "1mb" }));
   app.use("/api/v1", apiRouter);
   app.use((_req, res) => sendError(res, 404, "NOT_FOUND", "Route not found."));

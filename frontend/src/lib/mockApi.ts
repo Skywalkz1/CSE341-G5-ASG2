@@ -46,6 +46,8 @@ import {
   userDtoSchema,
 } from "@bijak-ppdk/shared";
 import { ApiError } from "./apiClient";
+import { buildProfessionalMockPdf } from "./mockPdfBuilder";
+import { buildProfessionalMockXlsx } from "./mockXlsxBuilder";
 
 // shortcut: frontend-first local mock database persisted to localStorage, replaced by Express /api/v1 once backend lands
 const STORAGE_KEY = "bijak_ppdk_mock_db_v1";
@@ -834,13 +836,18 @@ export const mockApi = {
 
   async getTeacherAnalytics(
     token: string | null,
-    params?: { studentProfileId?: string; activityId?: string },
+    params?: { studentProfileId?: string; activityId?: string; from?: string; to?: string },
   ): Promise<TeacherAnalyticsResponse> {
     const db = loadDb();
     requireUser(db, token, ["TEACHER", "ADMIN"], "/api/v1/teacher/analytics");
+    const fromMs = params?.from ? new Date(`${params.from}T00:00:00.000+08:00`).getTime() : null;
+    const toMs = params?.to ? new Date(`${params.to}T23:59:59.999+08:00`).getTime() : null;
     const filtered = db.progressRecords.filter((r) => {
       if (params?.studentProfileId && r.studentProfileId !== params.studentProfileId) return false;
       if (params?.activityId && r.activityId !== params.activityId) return false;
+      const t = new Date(r.attemptedAt).getTime();
+      if (fromMs !== null && t < fromMs) return false;
+      if (toMs !== null && t > toMs) return false;
       return true;
     });
     const count = filtered.length;
@@ -1042,33 +1049,191 @@ export const mockApi = {
 
   async exportReport(
     token: string | null,
-    params: { format: ReportExportFormat; studentProfileId?: string; activityId?: string },
+    params: {
+      format: ReportExportFormat;
+      studentProfileId?: string;
+      activityId?: string;
+      from?: string;
+      to?: string;
+    },
   ): Promise<{ blob: Blob; filename: string }> {
     const db = loadDb();
     const actor = requireUser(db, token, ["TEACHER", "ADMIN"], "/api/v1/reports/export");
     const analytics = await this.getTeacherAnalytics(token, params);
     appendAudit(db, actor, "REPORT_EXPORTED", "REPORT", params.studentProfileId ?? "ALL", {
       format: params.format,
+      from: params.from ?? null,
+      to: params.to ?? null,
     });
     saveDb(db);
 
+    const { students } = await this.getTeacherStudents(token);
+    const studentNameById = new Map(students.map((s) => [s.studentProfileId, s.fullName]));
+    const selectedStudent = params.studentProfileId
+      ? students.find((s) => s.studentProfileId === params.studentProfileId)
+      : undefined;
+    const selectedActivityTitle = params.activityId
+      ? (db.activities.find((a) => a.id === params.activityId)?.title ?? params.activityId)
+      : undefined;
+
+    const fromMs = params.from ? new Date(`${params.from}T00:00:00.000+08:00`).getTime() : null;
+    const toMs = params.to ? new Date(`${params.to}T23:59:59.999+08:00`).getTime() : null;
+    const inRange = (iso: string) => {
+      const t = new Date(iso).getTime();
+      if (fromMs !== null && t < fromMs) return false;
+      if (toMs !== null && t > toMs) return false;
+      return true;
+    };
+
+    const scopeSlug = (selectedStudent?.fullName ?? "class-overview")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "class-overview";
+    const today = new Intl.DateTimeFormat("en-CA", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      timeZone: "Asia/Kuala_Lumpur",
+    }).format(new Date());
+    const datePart =
+      params.from && params.to
+        ? `${params.from}-to-${params.to}`
+        : params.from
+          ? `from-${params.from}`
+          : params.to
+            ? `to-${params.to}`
+            : today;
+    const dateRangeLabel =
+      params.from && params.to
+        ? `${params.from} to ${params.to}`
+        : params.from
+          ? `From ${params.from}`
+          : params.to
+            ? `Up to ${params.to}`
+            : "All Time";
+    const buildFilename = (ext: string) => `bijak-ppdk-${scopeSlug}-${datePart}.${ext}`;
+
+    const scopedStudentStates = params.studentProfileId
+      ? db.students.filter((s) => s.studentProfileId === params.studentProfileId)
+      : db.students;
+
+    const scopedNotes = scopedStudentStates
+      .flatMap((st) =>
+        st.notes.map((note) => ({
+          ...note,
+          studentName: studentNameById.get(st.studentProfileId) ?? "Student",
+        })),
+      )
+      .filter((n) => inRange(n.createdAt))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+    const scopedAwards = scopedStudentStates
+      .flatMap((st) =>
+        st.awards.map((award) => ({
+          ...award,
+          studentName: studentNameById.get(st.studentProfileId) ?? "Student",
+        })),
+      )
+      .filter((a) => inRange(a.awardedAt))
+      .sort((a, b) => b.awardedAt.localeCompare(a.awardedAt));
+
     if (params.format === "CSV") {
-      const header =
-        "Activity,Difficulty,Status,Score,AccuracyPct,DurationMs,FeedbackP95Ms,AttemptedAt";
-      const rows = analytics.recentProgress.map(
-        (r) =>
-          `"${r.activityTitle.replace(/"/g, '""')}",${r.difficultyLevel},${r.completionStatus},${r.score},${r.accuracyPct},${r.durationMs},${r.feedbackLatencyP95Ms ?? ""},${r.attemptedAt}`,
+      const escapeCsv = (raw: string | number | null | undefined): string => {
+        if (raw === null || raw === undefined) return "";
+        let value = String(raw);
+        if (/^[=+\-@\t\r]/.test(value)) value = `'${value}`;
+        return /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+      };
+      const fmtMyt = (iso: string): string => {
+        try {
+          const parts = new Intl.DateTimeFormat("en-CA", {
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+            timeZone: "Asia/Kuala_Lumpur",
+          }).formatToParts(new Date(iso));
+          const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+          return `${get("year")}-${get("month")}-${get("day")} ${get("hour")}:${get("minute")}`;
+        } catch {
+          return iso.slice(0, 16).replace("T", " ");
+        }
+      };
+
+      const header = [
+        "Student",
+        "Activity",
+        "Difficulty",
+        "Status",
+        "Score",
+        "Accuracy (%)",
+        "Attempts",
+        "Duration (s)",
+        "Feedback Latency P95 (ms)",
+        "Attempted At (MYT)",
+      ]
+        .map(escapeCsv)
+        .join(",");
+
+      const rows = analytics.recentProgress.map((r) =>
+        [
+          studentNameById.get(r.studentProfileId) ?? r.studentProfileId,
+          r.activityTitle,
+          r.difficultyLevel,
+          r.completionStatus,
+          r.score,
+          r.accuracyPct,
+          r.attemptsCount,
+          Math.max(0, Math.round(r.durationMs / 1000)),
+          r.feedbackLatencyP95Ms ?? "",
+          fmtMyt(r.attemptedAt),
+        ]
+          .map(escapeCsv)
+          .join(","),
       );
+
       return {
-        blob: new Blob([[header, ...rows].join("\r\n")], { type: "text/csv; charset=utf-8" }),
-        filename: "bijak-ppdk-report.csv",
+        blob: new Blob([`\uFEFF${[header, ...rows].join("\r\n")}\r\n`], {
+          type: "text/csv; charset=utf-8",
+        }),
+        filename: buildFilename("csv"),
       };
     }
 
-    const pdfBody = `%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n% Bijak PPDK Progress Report | Attempts: ${analytics.totalAttempts} | Avg Accuracy: ${analytics.avgAccuracyPct}%\n%%EOF`;
+    if (params.format === "XLSX") {
+      const bytes = buildProfessionalMockXlsx({
+        actor: { fullName: actor.fullName, username: actor.username },
+        analytics,
+        students,
+        selectedStudent,
+        selectedActivityTitle,
+        dateRangeLabel,
+        notes: scopedNotes,
+        awards: scopedAwards,
+      });
+      return {
+        blob: new Blob([bytes.buffer as ArrayBuffer], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        }),
+        filename: buildFilename("xlsx"),
+      };
+    }
+
+    const pdfBody = buildProfessionalMockPdf({
+      actor: { fullName: actor.fullName, username: actor.username },
+      analytics,
+      students,
+      selectedStudent,
+      selectedActivityTitle,
+      dateRangeLabel,
+      notes: scopedNotes,
+      awards: scopedAwards,
+    });
     return {
       blob: new Blob([pdfBody], { type: "application/pdf" }),
-      filename: "bijak-ppdk-report.pdf",
+      filename: buildFilename("pdf"),
     };
   },
 

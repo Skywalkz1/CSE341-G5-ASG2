@@ -144,7 +144,7 @@ export function ActivityRunnerPage() {
       };
 
       const queueOffline = async () => {
-        await offlineSyncService.saveLocally(payload);
+        await offlineSyncService.saveLocally(payload, user?.studentProfileId ?? undefined);
         if (user?.studentProfileId) {
           const updatedSchedule = await offlineSyncService.markCachedAssignmentCompleted(
             user.studentProfileId,

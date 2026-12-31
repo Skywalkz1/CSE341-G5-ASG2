@@ -26,10 +26,31 @@ import { asyncHandler } from "./asyncHandler.js";
 // requireAuth() and requireRole("TEACHER", "ADMIN") are applied to all of /teacher in api/index.ts.
 export const teacherRoutes = Router();
 
+const dateStringSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD format.");
+
 const analyticsQuerySchema = z.object({
   studentProfileId: uuidSchema.optional(),
   activityId: uuidSchema.optional(),
+  from: dateStringSchema.optional(),
+  to: dateStringSchema.optional(),
 });
+
+function parseMytDateRange(from?: string, to?: string): { from?: Date; to?: Date } {
+  const fromDate = from ? new Date(`${from}T00:00:00.000+08:00`) : undefined;
+  const toDate = to ? new Date(`${to}T23:59:59.999+08:00`) : undefined;
+  if (fromDate && Number.isNaN(fromDate.getTime())) {
+    throw new z.ZodError([{ code: "custom", path: ["from"], message: "Invalid start date." }]);
+  }
+  if (toDate && Number.isNaN(toDate.getTime())) {
+    throw new z.ZodError([{ code: "custom", path: ["to"], message: "Invalid end date." }]);
+  }
+  if (fromDate && toDate && fromDate.getTime() > toDate.getTime()) {
+    throw new z.ZodError([
+      { code: "custom", path: ["from"], message: "Start date must be on or before end date." },
+    ]);
+  }
+  return { from: fromDate, to: toDate };
+}
 
 teacherRoutes.get(
   "/students",
@@ -44,8 +65,18 @@ teacherRoutes.get(
     const query = analyticsQuerySchema.parse({
       studentProfileId: req.query.studentProfileId || undefined,
       activityId: req.query.activityId || undefined,
+      from: req.query.from || undefined,
+      to: req.query.to || undefined,
     });
-    res.json(await getTeacherAnalytics(query));
+    const range = parseMytDateRange(query.from, query.to);
+    res.json(
+      await getTeacherAnalytics({
+        studentProfileId: query.studentProfileId,
+        activityId: query.activityId,
+        from: range.from,
+        to: range.to,
+      }),
+    );
   }),
 );
 

@@ -35,5 +35,5 @@ export const AUDIT_ACTIONS = [
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
-export const REPORT_EXPORT_FORMATS = ["PDF", "CSV"] as const;
+export const REPORT_EXPORT_FORMATS = ["PDF", "CSV", "XLSX"] as const;
 export type ReportExportFormat = (typeof REPORT_EXPORT_FORMATS)[number];

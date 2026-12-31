@@ -65,6 +65,13 @@ export async function getRewardCatalogue(): Promise<RewardItemDTO[]> {
   return rewards.map(toRewardItemDto);
 }
 
+export async function listRewardAwardsForStudent(
+  studentProfileId: string,
+): Promise<RewardAwardDTO[]> {
+  const awards = await listRewardAwards(studentProfileId);
+  return awards.map(toRewardAwardDto);
+}
+
 /** Manually grants a reward, updates student total points, and writes the audit log atomically. */
 export async function grantRewardToStudent(
   request: GrantRewardRequest,

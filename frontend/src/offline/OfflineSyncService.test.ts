@@ -100,4 +100,85 @@ describe("OfflineSyncService", () => {
     expect(await offlineSyncService.getPendingCount()).toBe(1);
     expect(offlineSyncService.getState().lastError).toBe("Will retry sync");
   });
+
+  it("isolates queued offline records by studentProfileId on shared tablets", async () => {
+    const adamId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+    const saraId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+    const adamPayload: SubmitProgressRequest = {
+      ...samplePayload,
+      clientRecordId: "11111111-1111-4111-8111-111111111101",
+    };
+    const saraPayload: SubmitProgressRequest = {
+      ...samplePayload,
+      clientRecordId: "11111111-1111-4111-8111-111111111102",
+    };
+
+    await offlineSyncService.saveLocally(adamPayload, adamId);
+    await offlineSyncService.saveLocally(saraPayload, saraId);
+
+    expect(await offlineSyncService.getPendingCount(adamId)).toBe(1);
+    expect(await offlineSyncService.getPendingCount(saraId)).toBe(1);
+
+    const spy = vi.spyOn(apiClient, "offlineSync").mockResolvedValue({
+      results: [
+        {
+          clientRecordId: saraPayload.clientRecordId,
+          status: "SYNCED",
+          progressRecordId: "55555555-5555-4555-8555-555555555502",
+          pointsEarned: 10,
+        },
+      ],
+      summary: {
+        syncedCount: 1,
+        alreadySyncedCount: 0,
+        failedCount: 0,
+        newTotalPoints: 30,
+      },
+    });
+
+    await offlineSyncService.synchronise(saraId);
+    expect(spy).toHaveBeenCalledWith({ records: [saraPayload] });
+    expect(await offlineSyncService.getPendingCount(saraId)).toBe(0);
+    expect(await offlineSyncService.getPendingCount(adamId)).toBe(1);
+  });
+
+  it("automatically retries transient sync failures with backoff and records lastSyncedAt", async () => {
+    vi.useFakeTimers();
+    try {
+      await offlineSyncService.saveLocally(samplePayload, sampleSchedule.studentProfileId);
+
+      const spy = vi
+        .spyOn(apiClient, "offlineSync")
+        .mockRejectedValueOnce(new Error("Temporary network blip"))
+        .mockResolvedValueOnce({
+          results: [
+            {
+              clientRecordId: samplePayload.clientRecordId,
+              status: "SYNCED",
+              progressRecordId: "55555555-5555-4555-8555-555555555599",
+              pointsEarned: 10,
+            },
+          ],
+          summary: {
+            syncedCount: 1,
+            alreadySyncedCount: 0,
+            failedCount: 0,
+            newTotalPoints: 30,
+          },
+        });
+
+      await offlineSyncService.synchronise(sampleSchedule.studentProfileId);
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(offlineSyncService.getState().lastError).toBe("Will retry sync");
+      expect(offlineSyncService.getState().lastSyncedAt).toBeNull();
+
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect(spy).toHaveBeenCalledTimes(2);
+      expect(await offlineSyncService.getPendingCount(sampleSchedule.studentProfileId)).toBe(0);
+      expect(offlineSyncService.getState().lastError).toBeNull();
+      expect(offlineSyncService.getState().lastSyncedAt).not.toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

@@ -166,10 +166,17 @@ export const apiClient = {
   async getTeacherAnalytics(params?: {
     studentProfileId?: string;
     activityId?: string;
+    from?: string;
+    to?: string;
   }): Promise<TeacherAnalyticsResponse> {
     if (isMockApiEnabled()) return mockApi.getTeacherAnalytics(currentToken, params);
     return requestJson<TeacherAnalyticsResponse>(
-      `/teacher/analytics${buildQuery({ studentProfileId: params?.studentProfileId, activityId: params?.activityId })}`,
+      `/teacher/analytics${buildQuery({
+        studentProfileId: params?.studentProfileId,
+        activityId: params?.activityId,
+        from: params?.from,
+        to: params?.to,
+      })}`,
     );
   },
 
@@ -254,6 +261,8 @@ export const apiClient = {
     format: ReportExportFormat;
     studentProfileId?: string;
     activityId?: string;
+    from?: string;
+    to?: string;
   }): Promise<{ blob: Blob; filename: string }> {
     if (isMockApiEnabled()) return mockApi.exportReport(currentToken, params);
     const headers = new Headers();
@@ -263,6 +272,8 @@ export const apiClient = {
         format: params.format,
         studentProfileId: params.studentProfileId,
         activityId: params.activityId,
+        from: params.from,
+        to: params.to,
       })}`,
       { headers },
     );
@@ -273,8 +284,19 @@ export const apiClient = {
         `Report export failed (${response.status})`,
       );
     }
+    const contentType = response.headers.get("Content-Type") ?? "";
+    if (contentType.includes("text/html")) {
+      throw new ApiError(
+        502,
+        "EXPORT_INVALID_RESPONSE",
+        "Report export endpoint returned HTML instead of a report file. Ensure the backend API is running.",
+      );
+    }
     const ext = params.format.toLowerCase();
-    return { blob: await response.blob(), filename: `bijak-ppdk-report.${ext}` };
+    const disposition = response.headers.get("Content-Disposition") ?? "";
+    const match = disposition.match(/filename="([^"]+)"/i);
+    const filename = match?.[1] ?? `bijak-ppdk-report.${ext}`;
+    return { blob: await response.blob(), filename };
   },
 
   async getAdminUsers(): Promise<{ users: UserDTO[] }> {

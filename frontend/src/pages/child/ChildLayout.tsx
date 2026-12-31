@@ -29,29 +29,37 @@ export function ChildLayout() {
 
   const isHome = pathname === "/child" || pathname === "/child/";
 
+  const activeStudentId = user?.studentProfileId ?? undefined;
+
   const handleSyncNow = useCallback(async () => {
-    const result = await offlineSyncService.synchronise();
+    const result = await offlineSyncService.synchronise(activeStudentId);
     if (result) {
       setTotalPoints(result.summary.newTotalPoints);
     }
-  }, []);
+  }, [activeStudentId]);
 
   useEffect(() => {
     const unsubscribe = offlineSyncService.subscribe(setSyncState);
-    void offlineSyncService.refreshState().then((state) => {
+    void offlineSyncService.refreshState(activeStudentId).then((state) => {
       if (state.pendingCount > 0 && (typeof navigator === "undefined" || navigator.onLine)) {
         void handleSyncNow();
       }
     });
-    return unsubscribe;
-  }, [handleSyncNow]);
+    return () => {
+      unsubscribe();
+      offlineSyncService.cancelScheduledRetry();
+    };
+  }, [activeStudentId, handleSyncNow]);
 
   useEffect(() => {
     const handleOnline = () => {
       setIsOnline(true);
       void handleSyncNow();
     };
-    const handleOffline = () => setIsOnline(false);
+    const handleOffline = () => {
+      setIsOnline(false);
+      offlineSyncService.cancelScheduledRetry();
+    };
     window.addEventListener("online", handleOnline);
     window.addEventListener("offline", handleOffline);
     return () => {

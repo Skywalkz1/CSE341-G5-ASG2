@@ -46,6 +46,10 @@ describe("Teacher Clinical Notebook workspace", () => {
     expect(await screen.findByText(/Avg Accuracy/i)).toBeInTheDocument();
     expect(screen.getByText(/Avg Completion Time/i)).toBeInTheDocument();
     expect(screen.getByText(/Avg Feedback p95/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Date Range/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 2, name: /Activity Performance Breakdown/i }),
+    ).toBeInTheDocument();
   });
 
   it("reorders visual schedule assignments using Move Up / Move Down buttons on AssignmentsPage", async () => {
@@ -60,6 +64,10 @@ describe("Teacher Clinical Notebook workspace", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: /Activity Assignments/i }),
     ).toBeInTheDocument();
+    expect(await screen.findByText(/queued · .* completed/i)).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent(/already queued/i);
+    expect(screen.getByRole("button", { name: /Add to Board/i })).toBeDisabled();
+
     const moveDownButtons = await screen.findAllByRole("button", { name: /Move Down/i });
     fireEvent.click(moveDownButtons[0]!);
 

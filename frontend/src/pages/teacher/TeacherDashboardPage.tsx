@@ -12,6 +12,7 @@ import {
   FileSpreadsheet,
   Leaf,
   Star,
+  Table,
   Target,
   Zap,
 } from "lucide-react";
@@ -20,10 +21,12 @@ import { Link } from "react-router";
 import { apiClient } from "../../lib/apiClient";
 import { Button } from "../../ui_components/Button";
 import {
+  type DateRangePreset,
   EmptyState,
   ErrorBanner,
   formatDateTime,
   formatDurationMs,
+  resolveDateRange,
   TableSkeleton,
   triggerBlobDownload,
 } from "../WorkspaceStates";
@@ -35,9 +38,14 @@ export function TeacherDashboardPage() {
 
   const [selectedStudentId, setSelectedStudentId] = useState("");
   const [selectedActivityId, setSelectedActivityId] = useState("");
+  const [datePreset, setDatePreset] = useState<DateRangePreset>("ALL");
+  const [customFrom, setCustomFrom] = useState("");
+  const [customTo, setCustomTo] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [exportingFormat, setExportingFormat] = useState<ReportExportFormat | null>(null);
+
+  const activeRange = resolveDateRange(datePreset, customFrom, customTo);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -49,6 +57,8 @@ export function TeacherDashboardPage() {
         apiClient.getTeacherAnalytics({
           studentProfileId: selectedStudentId || undefined,
           activityId: selectedActivityId || undefined,
+          from: activeRange.from,
+          to: activeRange.to,
         }),
       ]);
       setStudents(studentsRes.students);
@@ -59,7 +69,7 @@ export function TeacherDashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [selectedActivityId, selectedStudentId]);
+  }, [activeRange.from, activeRange.to, selectedActivityId, selectedStudentId]);
 
   useEffect(() => {
     void loadData();
@@ -72,6 +82,8 @@ export function TeacherDashboardPage() {
         format,
         studentProfileId: selectedStudentId || undefined,
         activityId: selectedActivityId || undefined,
+        from: activeRange.from,
+        to: activeRange.to,
       });
       triggerBlobDownload(blob, filename);
     } catch {
@@ -82,6 +94,36 @@ export function TeacherDashboardPage() {
   };
 
   const studentNameById = new Map(students.map((s) => [s.studentProfileId, s.fullName]));
+
+  const activityBreakdown = (() => {
+    if (!analytics) return [];
+    const buckets = new Map<
+      string,
+      { id: string; title: string; count: number; accSum: number; durSum: number }
+    >();
+    for (const r of analytics.recentProgress) {
+      const cur = buckets.get(r.activityId) ?? {
+        id: r.activityId,
+        title: r.activityTitle,
+        count: 0,
+        accSum: 0,
+        durSum: 0,
+      };
+      cur.count += 1;
+      cur.accSum += r.accuracyPct;
+      cur.durSum += r.durationMs;
+      buckets.set(r.activityId, cur);
+    }
+    return Array.from(buckets.values())
+      .map((b) => ({
+        id: b.id,
+        title: b.title,
+        attempts: b.count,
+        avgAccuracyPct: b.count > 0 ? b.accSum / b.count : 0,
+        avgDurationMs: b.count > 0 ? Math.round(b.durSum / b.count) : 0,
+      }))
+      .sort((a, b) => b.attempts - a.attempts);
+  })();
 
   return (
     <div className="space-y-6">
@@ -105,6 +147,16 @@ export function TeacherDashboardPage() {
           >
             <Download size={18} strokeWidth={2.25} aria-hidden="true" />
             Export PDF
+          </Button>
+          <Button
+            variant="secondary"
+            size="floor"
+            loading={exportingFormat === "XLSX"}
+            loadingLabel="Exporting Excel..."
+            onClick={() => void handleExport("XLSX")}
+          >
+            <Table size={18} strokeWidth={2.25} aria-hidden="true" />
+            Export Excel
           </Button>
           <Button
             variant="secondary"
@@ -168,13 +220,71 @@ export function TeacherDashboardPage() {
           </select>
         </div>
 
-        {selectedStudentId || selectedActivityId ? (
+        <div className="min-w-[170px] flex-1">
+          <label
+            htmlFor="filter-date-range"
+            className="block text-xs font-semibold text-[var(--color-ink-muted)]"
+          >
+            Date Range
+          </label>
+          <select
+            id="filter-date-range"
+            value={datePreset}
+            onChange={(e) => setDatePreset(e.target.value as DateRangePreset)}
+            className="mt-1 min-h-[48px] w-full rounded-[var(--radius-input)] border-2 border-[var(--color-border-interactive)] bg-[var(--color-surface)] px-3 py-2 text-sm font-medium text-[var(--color-ink)]"
+          >
+            <option value="ALL">All Time</option>
+            <option value="7D">Last 7 Days</option>
+            <option value="30D">Last 30 Days</option>
+            <option value="CUSTOM">Custom Range</option>
+          </select>
+        </div>
+
+        {datePreset === "CUSTOM" ? (
+          <>
+            <div className="min-w-[155px]">
+              <label
+                htmlFor="filter-date-from"
+                className="block text-xs font-semibold text-[var(--color-ink-muted)]"
+              >
+                From
+              </label>
+              <input
+                id="filter-date-from"
+                type="date"
+                value={customFrom}
+                onChange={(e) => setCustomFrom(e.target.value)}
+                className="mt-1 min-h-[48px] w-full rounded-[var(--radius-input)] border-2 border-[var(--color-border-interactive)] bg-[var(--color-surface)] px-3 py-2 text-sm font-medium text-[var(--color-ink)]"
+              />
+            </div>
+            <div className="min-w-[155px]">
+              <label
+                htmlFor="filter-date-to"
+                className="block text-xs font-semibold text-[var(--color-ink-muted)]"
+              >
+                To
+              </label>
+              <input
+                id="filter-date-to"
+                type="date"
+                value={customTo}
+                onChange={(e) => setCustomTo(e.target.value)}
+                className="mt-1 min-h-[48px] w-full rounded-[var(--radius-input)] border-2 border-[var(--color-border-interactive)] bg-[var(--color-surface)] px-3 py-2 text-sm font-medium text-[var(--color-ink)]"
+              />
+            </div>
+          </>
+        ) : null}
+
+        {selectedStudentId || selectedActivityId || datePreset !== "ALL" ? (
           <Button
             variant="secondary"
             size="floor"
             onClick={() => {
               setSelectedStudentId("");
               setSelectedActivityId("");
+              setDatePreset("ALL");
+              setCustomFrom("");
+              setCustomTo("");
             }}
           >
             Clear Filters
@@ -253,6 +363,50 @@ export function TeacherDashboardPage() {
               </p>
             </article>
           </section>
+
+          {/* Activity Performance Breakdown */}
+          {activityBreakdown.length > 0 ? (
+            <section aria-labelledby="activity-breakdown-heading" className="space-y-3">
+              <h2
+                id="activity-breakdown-heading"
+                className="font-display text-lg font-bold text-[var(--color-ink)]"
+              >
+                Activity Performance Breakdown
+              </h2>
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {activityBreakdown.map((item) => (
+                  <div
+                    key={item.id}
+                    className="rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-4"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="font-semibold text-[var(--color-ink)]">{item.title}</p>
+                      <span className="text-sm font-bold text-[var(--color-primary-text)] tabular-nums">
+                        {item.avgAccuracyPct.toFixed(1)}%
+                      </span>
+                    </div>
+                    <div
+                      className="mt-2.5 h-2.5 w-full overflow-hidden rounded-[var(--radius-pill)] bg-[var(--color-surface-muted)]"
+                      role="progressbar"
+                      aria-label={`${item.title} average accuracy`}
+                      aria-valuenow={Math.round(item.avgAccuracyPct)}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                    >
+                      <div
+                        className="h-full rounded-[var(--radius-pill)] bg-[var(--color-primary)]"
+                        style={{ width: `${Math.min(100, Math.max(2, item.avgAccuracyPct))}%` }}
+                      />
+                    </div>
+                    <p className="mt-2 text-xs text-[var(--color-ink-muted)] tabular-nums">
+                      {item.attempts} {item.attempts === 1 ? "attempt" : "attempts"} · Avg{" "}
+                      {formatDurationMs(item.avgDurationMs)}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : null}
 
           {/* Student Roster Table */}
           <section aria-labelledby="students-heading" className="space-y-3">

@@ -10,7 +10,11 @@ export interface OfflineSyncState {
   pendingCount: number;
   isSyncing: boolean;
   lastError: string | null;
+  lastSyncedAt: string | null;
 }
+
+const BACKOFF_DELAYS_MS = [5_000, 15_000, 45_000] as const;
+const MAX_RECORD_RETRIES = 3;
 
 type Listener = (state: OfflineSyncState) => void;
 
@@ -19,15 +23,41 @@ class OfflineSyncServiceImpl {
     pendingCount: 0,
     isSyncing: false,
     lastError: null,
+    lastSyncedAt: null,
   };
   private readonly listeners = new Set<Listener>();
   private inFlightSync: Promise<OfflineSyncResponse | null> | null = null;
+  private retryTimer: ReturnType<typeof setTimeout> | null = null;
+  private consecutiveFailures = 0;
 
   private setState(patch: Partial<OfflineSyncState>): void {
     this.state = { ...this.state, ...patch };
     for (const listener of this.listeners) {
       listener(this.state);
     }
+  }
+
+  cancelScheduledRetry(): void {
+    if (this.retryTimer !== null) {
+      clearTimeout(this.retryTimer);
+      this.retryTimer = null;
+    }
+  }
+
+  private scheduleRetry(studentProfileId?: string): void {
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      return;
+    }
+    this.cancelScheduledRetry();
+    const delayIdx = Math.min(
+      Math.max(0, this.consecutiveFailures - 1),
+      BACKOFF_DELAYS_MS.length - 1,
+    );
+    const delayMs = BACKOFF_DELAYS_MS[delayIdx]!;
+    this.retryTimer = setTimeout(() => {
+      this.retryTimer = null;
+      void this.synchronise(studentProfileId);
+    }, delayMs);
   }
 
   getState(): OfflineSyncState {
@@ -42,8 +72,8 @@ class OfflineSyncServiceImpl {
     };
   }
 
-  async refreshState(): Promise<OfflineSyncState> {
-    const pendingCount = await offlineDb.countPendingProgress();
+  async refreshState(studentProfileId?: string): Promise<OfflineSyncState> {
+    const pendingCount = await offlineDb.countPendingProgress(studentProfileId);
     this.setState({ pendingCount });
     return this.state;
   }
@@ -80,32 +110,37 @@ class OfflineSyncServiceImpl {
     return updated;
   }
 
-  async saveLocally(payload: SubmitProgressRequest): Promise<void> {
+  async saveLocally(payload: SubmitProgressRequest, studentProfileId?: string): Promise<void> {
     await offlineDb.putPendingProgress({
       clientRecordId: payload.clientRecordId,
+      studentProfileId,
       payload,
       queuedAt: new Date().toISOString(),
+      retryCount: 0,
     });
-    const pendingCount = await offlineDb.countPendingProgress();
+    const pendingCount = await offlineDb.countPendingProgress(studentProfileId);
     this.setState({ pendingCount, lastError: null });
   }
 
-  async getPendingCount(): Promise<number> {
-    const pendingCount = await offlineDb.countPendingProgress();
+  async getPendingCount(studentProfileId?: string): Promise<number> {
+    const pendingCount = await offlineDb.countPendingProgress(studentProfileId);
     this.setState({ pendingCount });
     return pendingCount;
   }
 
-  async synchronise(): Promise<OfflineSyncResponse | null> {
+  async synchronise(studentProfileId?: string): Promise<OfflineSyncResponse | null> {
     if (this.inFlightSync) return this.inFlightSync;
 
     const run = async (): Promise<OfflineSyncResponse | null> => {
       if (typeof navigator !== "undefined" && !navigator.onLine) {
+        this.cancelScheduledRetry();
         return null;
       }
 
-      const pending = await offlineDb.listPendingProgress();
+      const pending = await offlineDb.listPendingProgress(studentProfileId);
       if (pending.length === 0) {
+        this.consecutiveFailures = 0;
+        this.cancelScheduledRetry();
         this.setState({ pendingCount: 0, isSyncing: false, lastError: null });
         return null;
       }
@@ -116,29 +151,56 @@ class OfflineSyncServiceImpl {
           records: pending.map((entry) => entry.payload),
         });
 
+        let shouldRetry = false;
         for (const item of response.results) {
           if (item.status === "SYNCED" || item.status === "ALREADY_SYNCED") {
             await offlineDb.deletePendingProgress(item.clientRecordId);
           } else if (item.status === "FAILED") {
             const existing = pending.find((p) => p.clientRecordId === item.clientRecordId);
             if (existing) {
+              const nextRetryCount = (existing.retryCount ?? 0) + 1;
+              if (nextRetryCount < MAX_RECORD_RETRIES) {
+                shouldRetry = true;
+              }
               await offlineDb.putPendingProgress({
                 ...existing,
+                retryCount: nextRetryCount,
                 lastError: item.error ?? "Sync failed",
               });
             }
           }
         }
 
-        const remaining = await offlineDb.countPendingProgress();
-        this.setState({
-          pendingCount: remaining,
-          isSyncing: false,
-          lastError: response.summary.failedCount > 0 ? "Some items will retry sync" : null,
-        });
+        const remaining = await offlineDb.countPendingProgress(studentProfileId);
+        if (response.summary.failedCount > 0) {
+          this.consecutiveFailures += 1;
+          if (shouldRetry) {
+            this.scheduleRetry(studentProfileId);
+          } else {
+            this.cancelScheduledRetry();
+          }
+          this.setState({
+            pendingCount: remaining,
+            isSyncing: false,
+            lastError: shouldRetry
+              ? "Some items will retry sync"
+              : "Some items could not be synced after retries",
+          });
+        } else {
+          this.consecutiveFailures = 0;
+          this.cancelScheduledRetry();
+          this.setState({
+            pendingCount: remaining,
+            isSyncing: false,
+            lastError: null,
+            lastSyncedAt: new Date().toISOString(),
+          });
+        }
         return response;
       } catch {
-        const remaining = await offlineDb.countPendingProgress();
+        this.consecutiveFailures += 1;
+        this.scheduleRetry(studentProfileId);
+        const remaining = await offlineDb.countPendingProgress(studentProfileId);
         this.setState({
           pendingCount: remaining,
           isSyncing: false,
@@ -155,8 +217,10 @@ class OfflineSyncServiceImpl {
   }
 
   async clearAll(): Promise<void> {
+    this.cancelScheduledRetry();
+    this.consecutiveFailures = 0;
     await offlineDb.clearAll();
-    this.setState({ pendingCount: 0, isSyncing: false, lastError: null });
+    this.setState({ pendingCount: 0, isSyncing: false, lastError: null, lastSyncedAt: null });
   }
 }
 

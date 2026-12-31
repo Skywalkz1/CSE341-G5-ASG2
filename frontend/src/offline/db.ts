@@ -9,8 +9,10 @@ export interface CachedScheduleEntry {
 
 export interface PendingProgressEntry {
   clientRecordId: string;
+  studentProfileId?: string;
   payload: SubmitProgressRequest;
   queuedAt: string;
+  retryCount?: number;
   lastError?: string;
 }
 
@@ -81,21 +83,32 @@ export const offlineDb = {
     await db.put("pending_progress", entry);
   },
 
-  async listPendingProgress(): Promise<PendingProgressEntry[]> {
+  async listPendingProgress(studentProfileId?: string): Promise<PendingProgressEntry[]> {
+    const matchesStudent = (entry: PendingProgressEntry) =>
+      !studentProfileId ||
+      entry.studentProfileId === undefined ||
+      entry.studentProfileId === studentProfileId;
+
     if (!hasIndexedDb()) {
-      return [...memoryPending.values()].sort((a, b) => a.queuedAt.localeCompare(b.queuedAt));
+      return [...memoryPending.values()]
+        .filter(matchesStudent)
+        .sort((a, b) => a.queuedAt.localeCompare(b.queuedAt));
     }
     const db = await getDb();
     const entries = await db.getAll("pending_progress");
-    return entries.sort((a, b) => a.queuedAt.localeCompare(b.queuedAt));
+    return entries.filter(matchesStudent).sort((a, b) => a.queuedAt.localeCompare(b.queuedAt));
   },
 
-  async countPendingProgress(): Promise<number> {
-    if (!hasIndexedDb()) {
-      return memoryPending.size;
+  async countPendingProgress(studentProfileId?: string): Promise<number> {
+    if (!studentProfileId) {
+      if (!hasIndexedDb()) {
+        return memoryPending.size;
+      }
+      const db = await getDb();
+      return db.count("pending_progress");
     }
-    const db = await getDb();
-    return db.count("pending_progress");
+    const entries = await this.listPendingProgress(studentProfileId);
+    return entries.length;
   },
 
   async deletePendingProgress(clientRecordId: string): Promise<void> {

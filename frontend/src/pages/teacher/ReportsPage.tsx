@@ -4,15 +4,17 @@ import type {
   TeacherAnalyticsResponse,
   TeacherStudentSummaryDTO,
 } from "@bijak-ppdk/shared";
-import { CheckCircle2, Download, FileSpreadsheet } from "lucide-react";
+import { CheckCircle2, Download, FileSpreadsheet, Table } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { apiClient } from "../../lib/apiClient";
 import { Button } from "../../ui_components/Button";
 import {
+  type DateRangePreset,
   EmptyState,
   ErrorBanner,
   formatDateTime,
   formatDurationMs,
+  resolveDateRange,
   TableSkeleton,
   triggerBlobDownload,
 } from "../WorkspaceStates";
@@ -24,10 +26,15 @@ export function ReportsPage() {
 
   const [selectedStudentId, setSelectedStudentId] = useState("");
   const [selectedActivityId, setSelectedActivityId] = useState("");
+  const [datePreset, setDatePreset] = useState<DateRangePreset>("ALL");
+  const [customFrom, setCustomFrom] = useState("");
+  const [customTo, setCustomTo] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [exporting, setExporting] = useState<ReportExportFormat | null>(null);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
+
+  const activeRange = resolveDateRange(datePreset, customFrom, customTo);
 
   const loadPreview = useCallback(async () => {
     setLoading(true);
@@ -39,6 +46,8 @@ export function ReportsPage() {
         apiClient.getTeacherAnalytics({
           studentProfileId: selectedStudentId || undefined,
           activityId: selectedActivityId || undefined,
+          from: activeRange.from,
+          to: activeRange.to,
         }),
       ]);
       setStudents(studentsRes.students);
@@ -49,7 +58,7 @@ export function ReportsPage() {
     } finally {
       setLoading(false);
     }
-  }, [selectedActivityId, selectedStudentId]);
+  }, [activeRange.from, activeRange.to, selectedActivityId, selectedStudentId]);
 
   useEffect(() => {
     void loadPreview();
@@ -64,6 +73,8 @@ export function ReportsPage() {
         format,
         studentProfileId: selectedStudentId || undefined,
         activityId: selectedActivityId || undefined,
+        from: activeRange.from,
+        to: activeRange.to,
       });
       triggerBlobDownload(blob, filename);
       setExportNotice(`Downloaded ${filename} (${format} export logged to AuditLog).`);
@@ -137,8 +148,61 @@ export function ReportsPage() {
               ))}
             </select>
           </div>
-        </div>
+          <div className="min-w-[170px]">
+            <label
+              htmlFor="report-date-range"
+              className="block text-xs font-semibold text-[var(--color-ink-muted)]"
+            >
+              Date Range
+            </label>
+            <select
+              id="report-date-range"
+              value={datePreset}
+              onChange={(e) => setDatePreset(e.target.value as DateRangePreset)}
+              className="mt-1 min-h-[48px] w-full rounded-[var(--radius-input)] border-2 border-[var(--color-border-interactive)] bg-[var(--color-surface)] px-3 py-2 text-sm font-medium text-[var(--color-ink)]"
+            >
+              <option value="ALL">All Time</option>
+              <option value="7D">Last 7 Days</option>
+              <option value="30D">Last 30 Days</option>
+              <option value="CUSTOM">Custom Range</option>
+            </select>
+          </div>
 
+          {datePreset === "CUSTOM" ? (
+            <>
+              <div className="min-w-[155px]">
+                <label
+                  htmlFor="report-date-from"
+                  className="block text-xs font-semibold text-[var(--color-ink-muted)]"
+                >
+                  From
+                </label>
+                <input
+                  id="report-date-from"
+                  type="date"
+                  value={customFrom}
+                  onChange={(e) => setCustomFrom(e.target.value)}
+                  className="mt-1 min-h-[48px] w-full rounded-[var(--radius-input)] border-2 border-[var(--color-border-interactive)] bg-[var(--color-surface)] px-3 py-2 text-sm font-medium text-[var(--color-ink)]"
+                />
+              </div>
+              <div className="min-w-[155px]">
+                <label
+                  htmlFor="report-date-to"
+                  className="block text-xs font-semibold text-[var(--color-ink-muted)]"
+                >
+                  To
+                </label>
+                <input
+                  id="report-date-to"
+                  type="date"
+                  value={customTo}
+                  onChange={(e) => setCustomTo(e.target.value)}
+                  className="mt-1 min-h-[48px] w-full rounded-[var(--radius-input)] border-2 border-[var(--color-border-interactive)] bg-[var(--color-surface)] px-3 py-2 text-sm font-medium text-[var(--color-ink)]"
+                />
+              </div>
+            </>
+          ) : null}
+        </div>
         <div className="flex flex-wrap items-center gap-3">
           <Button
             variant="primary"
@@ -149,6 +213,16 @@ export function ReportsPage() {
           >
             <Download size={18} strokeWidth={2.25} aria-hidden="true" />
             Export PDF
+          </Button>
+          <Button
+            variant="secondary"
+            size="floor"
+            loading={exporting === "XLSX"}
+            loadingLabel="Exporting Excel..."
+            onClick={() => void handleExport("XLSX")}
+          >
+            <Table size={18} strokeWidth={2.25} aria-hidden="true" />
+            Export Excel
           </Button>
           <Button
             variant="secondary"
@@ -222,6 +296,9 @@ export function ReportsPage() {
                     onClick={() => {
                       setSelectedStudentId("");
                       setSelectedActivityId("");
+                      setDatePreset("ALL");
+                      setCustomFrom("");
+                      setCustomTo("");
                     }}
                   >
                     Reset Filters
