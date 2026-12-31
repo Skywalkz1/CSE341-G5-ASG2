@@ -10,11 +10,13 @@ import {
   Smile,
   Volume2,
 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Navigate, useNavigate } from "react-router";
 import { ApiError, isMockApiEnabled } from "../../lib/apiClient";
 import { useAuth } from "../../lib/authContext";
+import { gsap, useGSAP } from "../../lib/gsap";
 import { usePreferences } from "../../lib/preferencesContext";
+import { useMotionAllowed } from "../../lib/useMotionAllowed";
 import { Button } from "../../ui_components/Button";
 import { CalmModeToggle } from "../../ui_components/CalmModeToggle";
 import { getRoleHomePath } from "../RoleGuard";
@@ -75,6 +77,89 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const motionAllowed = useMotionAllowed();
+  const isSignedIn = Boolean(user);
+
+  useGSAP(
+    () => {
+      if (!motionAllowed || isSignedIn) return;
+
+      const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
+      tl.addLabel("intro")
+        .from(
+          "[data-gsap='login-showcase']",
+          {
+            y: 14,
+            autoAlpha: 0.01,
+            duration: 0.45,
+            clearProps: "transform,opacity,visibility",
+          },
+          "intro",
+        )
+        .from(
+          "[data-gsap='login-hero-art']",
+          {
+            y: 10,
+            scale: 0.96,
+            autoAlpha: 0.01,
+            duration: 0.45,
+            clearProps: "opacity,visibility",
+          },
+          "intro+=0.12",
+        )
+        .from(
+          "[data-gsap='login-badge']",
+          {
+            y: 10,
+            autoAlpha: 0.01,
+            duration: 0.35,
+            stagger: 0.07,
+            clearProps: "transform,opacity,visibility",
+          },
+          "intro+=0.22",
+        )
+        .from(
+          "[data-gsap='login-card']",
+          {
+            y: 14,
+            autoAlpha: 0.01,
+            duration: 0.45,
+            clearProps: "transform,opacity,visibility",
+          },
+          "intro+=0.1",
+        );
+
+      if (isMockApiEnabled()) {
+        tl.from(
+          "[data-gsap='login-demo-tile']",
+          {
+            y: 10,
+            scale: 0.97,
+            autoAlpha: 0.01,
+            duration: 0.32,
+            stagger: 0.05,
+            clearProps: "transform,opacity,visibility",
+          },
+          "intro+=0.26",
+        );
+      }
+
+      // Subtle ambient float on hero illustration in Standard Mode only
+      tl.to(
+        "[data-gsap='login-hero-art']",
+        {
+          y: -4,
+          duration: 3,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut",
+        },
+        ">",
+      );
+    },
+    { scope: containerRef, dependencies: [motionAllowed, isSignedIn], revertOnUpdate: true },
+  );
 
   if (user) {
     return <Navigate to={getRoleHomePath(user.role)} replace />;
@@ -107,7 +192,10 @@ export function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--color-canvas)] text-[var(--color-ink)]">
+    <div
+      ref={containerRef}
+      className="flex min-h-screen flex-col bg-[var(--color-canvas)] text-[var(--color-ink)]"
+    >
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
@@ -138,6 +226,7 @@ export function LoginPage() {
         <div className="grid w-full grid-cols-1 items-stretch gap-6 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)]">
           {/* Left Botanical Storybook Showcase Panel */}
           <aside
+            data-gsap="login-showcase"
             aria-label="About Bijak PPDK classroom"
             className="flex flex-col justify-between rounded-[var(--radius-card)] bg-[var(--color-rail)] p-7 text-[var(--color-rail-ink)] shadow-[var(--shadow-card)] sm:p-8"
           >
@@ -152,6 +241,7 @@ export function LoginPage() {
 
               <div className="mt-6 flex justify-center">
                 <img
+                  data-gsap="login-hero-art"
                   src="/illustrations/classroom-hero.svg"
                   alt="Warm classroom tabletop with open storybook, botanical plant, wooden shape blocks, and a gold star"
                   width={360}
@@ -162,7 +252,10 @@ export function LoginPage() {
             </div>
 
             <ul className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-              <li className="flex items-center gap-2 rounded-[var(--radius-input)] bg-[var(--color-rail-surface)] px-3 py-2.5 text-xs font-semibold text-[var(--color-rail-ink)]">
+              <li
+                data-gsap="login-badge"
+                className="flex items-center gap-2 rounded-[var(--radius-input)] bg-[var(--color-rail-surface)] px-3 py-2.5 text-xs font-semibold text-[var(--color-rail-ink)]"
+              >
                 <ListChecks
                   size={16}
                   strokeWidth={2.25}
@@ -171,7 +264,10 @@ export function LoginPage() {
                 />
                 <span>First-Then Boards</span>
               </li>
-              <li className="flex items-center gap-2 rounded-[var(--radius-input)] bg-[var(--color-rail-surface)] px-3 py-2.5 text-xs font-semibold text-[var(--color-rail-ink)]">
+              <li
+                data-gsap="login-badge"
+                className="flex items-center gap-2 rounded-[var(--radius-input)] bg-[var(--color-rail-surface)] px-3 py-2.5 text-xs font-semibold text-[var(--color-rail-ink)]"
+              >
                 <Leaf
                   size={16}
                   strokeWidth={2.25}
@@ -180,7 +276,10 @@ export function LoginPage() {
                 />
                 <span>1-Tap Calm Mode</span>
               </li>
-              <li className="flex items-center gap-2 rounded-[var(--radius-input)] bg-[var(--color-rail-surface)] px-3 py-2.5 text-xs font-semibold text-[var(--color-rail-ink)]">
+              <li
+                data-gsap="login-badge"
+                className="flex items-center gap-2 rounded-[var(--radius-input)] bg-[var(--color-rail-surface)] px-3 py-2.5 text-xs font-semibold text-[var(--color-rail-ink)]"
+              >
                 <Volume2
                   size={16}
                   strokeWidth={2.25}
@@ -194,6 +293,7 @@ export function LoginPage() {
 
           {/* Right Warm Ivory Sign-In Card */}
           <section
+            data-gsap="login-card"
             aria-labelledby="login-heading"
             className="flex flex-col justify-center rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-7 shadow-[var(--shadow-card)] transition-colors sm:p-8"
           >
@@ -305,6 +405,7 @@ export function LoginPage() {
                     return (
                       <button
                         key={acct.username}
+                        data-gsap="login-demo-tile"
                         type="button"
                         disabled={submitting}
                         onClick={() => void performLogin(acct.username, acct.password)}

@@ -95,3 +95,7 @@ export function usePreferences(): PreferencesContextValue {
   if (!ctx) throw new Error("usePreferences must be used inside PreferencesProvider");
   return ctx;
 }
+
+export function useOptionalPreferences(): PreferencesContextValue | null {
+  return useContext(PreferencesContext);
+}

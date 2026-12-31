@@ -5,8 +5,10 @@ import type {
   TeacherStudentSummaryDTO,
 } from "@bijak-ppdk/shared";
 import { CheckCircle2, Download, FileSpreadsheet } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { apiClient } from "../../lib/apiClient";
+import { gsap, useGSAP } from "../../lib/gsap";
+import { useMotionAllowed } from "../../lib/useMotionAllowed";
 import { Button } from "../../ui_components/Button";
 import {
   EmptyState,
@@ -28,6 +30,25 @@ export function ReportsPage() {
   const [error, setError] = useState<string | null>(null);
   const [exporting, setExporting] = useState<ReportExportFormat | null>(null);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const motionAllowed = useMotionAllowed();
+  const hasPreview = Boolean(!loading && preview);
+
+  useGSAP(
+    () => {
+      if (!motionAllowed || !hasPreview) return;
+
+      gsap.from("[data-gsap='report-kpi']", {
+        y: 10,
+        autoAlpha: 0,
+        stagger: 0.06,
+        duration: 0.35,
+        ease: "power2.out",
+        clearProps: "transform,opacity,visibility",
+      });
+    },
+    { scope: containerRef, dependencies: [motionAllowed, hasPreview], revertOnUpdate: true },
+  );
 
   const loadPreview = useCallback(async () => {
     setLoading(true);
@@ -77,7 +98,7 @@ export function ReportsPage() {
   const studentNameById = new Map(students.map((s) => [s.studentProfileId, s.fullName]));
 
   return (
-    <div className="space-y-6">
+    <div ref={containerRef} className="space-y-6">
       <div>
         <h1 className="font-display text-[1.75rem] font-bold leading-[1.3] text-[var(--color-ink)]">
           Progress Reports
@@ -183,19 +204,28 @@ export function ReportsPage() {
             aria-label="Report preview summary"
             className="grid grid-cols-1 gap-4 sm:grid-cols-3"
           >
-            <div className="rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-4">
+            <div
+              data-gsap="report-kpi"
+              className="rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-4"
+            >
               <p className="text-xs font-semibold text-[var(--color-ink-muted)]">Rows Included</p>
               <p className="mt-1.5 text-2xl font-bold text-[var(--color-ink)] tabular-nums">
                 {preview.totalAttempts}
               </p>
             </div>
-            <div className="rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-4">
+            <div
+              data-gsap="report-kpi"
+              className="rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-4"
+            >
               <p className="text-xs font-semibold text-[var(--color-ink-muted)]">Mean Accuracy</p>
               <p className="mt-1.5 text-2xl font-bold text-[var(--color-primary-text)] tabular-nums">
                 {preview.avgAccuracyPct.toFixed(1)}%
               </p>
             </div>
-            <div className="rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-4">
+            <div
+              data-gsap="report-kpi"
+              className="rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-4"
+            >
               <p className="text-xs font-semibold text-[var(--color-ink-muted)]">Mean Duration</p>
               <p className="mt-1.5 text-2xl font-bold text-[var(--color-ink)] tabular-nums">
                 {formatDurationMs(preview.avgDurationMs)}
