@@ -114,5 +114,3 @@ npm run test:e2e    # Playwright E2E (axe-core WCAG AA, touch targets, offline s
 | Muhammad Haris Sufyan bin Mohd Shukri | 23303115 | Slice 5: Offline Sync, Progress, Teacher Dashboard & PDF/CSV (`QA-3: Offline`) |
 
 
-- [`docs/specs/API_CONTRACTS.md`](./docs/specs/API_CONTRACTS.md) — `/api/v1/*` routes, payloads, RBAC & AuditLog triggers
-- [`docs/specs/DESIGN.md`](./docs/specs/DESIGN.md) — Warm Classroom Storybook palette, Calm Mode CSS, accessibility rules
