@@ -1,6 +1,7 @@
 import {
   createAssignmentRequestSchema,
   createTeacherNoteRequestSchema,
+  grantRewardRequestSchema,
   reorderScheduleRequestSchema,
   uuidSchema,
 } from "@bijak-ppdk/shared";
@@ -14,6 +15,7 @@ import {
   removeAssignment,
   reorderStudentSchedule,
 } from "../services/assignmentService.js";
+import { getRewardCatalogue, grantRewardToStudent } from "../services/rewardService.js";
 import {
   addNoteForStudent,
   listNotesForStudent,
@@ -21,7 +23,7 @@ import {
 } from "../services/studentService.js";
 import { asyncHandler } from "./asyncHandler.js";
 
-// requireAuth() and requireRole("TEACHER", "ADMIN") are applied to /teacher in api/index.ts.
+// requireAuth() and requireRole("TEACHER", "ADMIN") are applied to all of /teacher in api/index.ts.
 export const teacherRoutes = Router();
 
 const analyticsQuerySchema = z.object({
@@ -108,5 +110,21 @@ teacherRoutes.post(
       req.ip ?? null,
     );
     res.status(201).json({ note });
+  }),
+);
+
+teacherRoutes.get(
+  "/rewards",
+  asyncHandler(async (_req, res) => {
+    res.json({ rewards: await getRewardCatalogue() });
+  }),
+);
+
+teacherRoutes.post(
+  "/rewards/award",
+  asyncHandler(async (req, res) => {
+    const body = grantRewardRequestSchema.parse(req.body);
+    const result = await grantRewardToStudent(body, currentUser(req), req.ip ?? null);
+    res.status(201).json(result);
   }),
 );
