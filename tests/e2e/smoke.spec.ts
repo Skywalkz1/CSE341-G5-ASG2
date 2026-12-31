@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { waitForMotionToSettle } from "./helpers/motion";
 
 const SELF_HOSTED_FONTS = [
   "/fonts/Lexend-Variable.woff2",
@@ -35,6 +36,7 @@ test("Sprint 0 smoke: Warm Classroom Storybook tokens, Calm Mode toggle, offline
   expect(standardStyles.htmlBg).toBe("rgb(214, 201, 178)");
   expect(standardStyles.cardTransition).toBe("0.16s");
 
+  await waitForMotionToSettle(page);
   const standardAxe = await new AxeBuilder({ page }).analyze();
   expect(standardAxe.violations).toEqual([]);
 
@@ -51,6 +53,7 @@ test("Sprint 0 smoke: Warm Classroom Storybook tokens, Calm Mode toggle, offline
   expect(calmStyles.htmlBg).toBe("rgb(196, 204, 198)");
   expect(calmStyles.cardTransition).toBe("0s");
 
+  await waitForMotionToSettle(page);
   const calmAxe = await new AxeBuilder({ page }).analyze();
   expect(calmAxe.violations).toEqual([]);
 

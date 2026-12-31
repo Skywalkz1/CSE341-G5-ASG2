@@ -1,7 +1,10 @@
 import {
+  createUser,
+  ensureStudentWorkspace,
   findStudentByUserId,
   findUserById,
   findUserCredentials,
+  withTransaction,
   type SafeUser,
 } from "@bijak-ppdk/database";
 import {
@@ -10,6 +13,7 @@ import {
   type AuthMeResponse,
   type LoginRequest,
   type LoginResponse,
+  type RegisterRequest,
   type UserDTO,
 } from "@bijak-ppdk/shared";
 import bcrypt from "bcryptjs";
@@ -36,6 +40,54 @@ export function toUserDto(user: SafeUser): UserDTO {
     studentProfileId: user.role === "CHILD" ? (user.studentProfile?.id ?? null) : null,
     createdAt: user.createdAt.toISOString(),
   });
+}
+
+function signAuthToken(user: Pick<SafeUser, "id" | "role" | "username">): string {
+  return jwt.sign({ role: user.role, username: user.username }, config.jwtSecret, {
+    subject: user.id,
+    expiresIn: config.jwtExpiresInSeconds,
+    algorithm: JWT_ALGORITHM,
+  });
+}
+
+export async function register(
+  request: RegisterRequest,
+  ipAddress: string | null,
+): Promise<LoginResponse> {
+  const passwordHash = await hashPassword(request.password);
+
+  // Public self-registration is locked to CHILD so visitors can never self-elevate to TEACHER/ADMIN.
+  const user = await withTransaction(async (tx) => {
+    const created = await createUser(
+      {
+        username: request.username,
+        fullName: request.fullName,
+        passwordHash,
+        role: "CHILD",
+      },
+      tx,
+    );
+    if (!created) {
+      throw new HttpError(409, "CONFLICT", `Username '${request.username}' already exists.`);
+    }
+    await ensureStudentWorkspace(created.id, tx);
+    const saved = await findUserById(created.id, tx);
+    if (!saved) throw new HttpError(500, "INTERNAL_ERROR", "Could not load created account.");
+    await recordAudit(
+      {
+        actor: saved,
+        action: "USER_CREATED",
+        targetType: "USER",
+        targetId: saved.id,
+        metadata: { username: saved.username, role: "CHILD", selfRegistered: true },
+        ipAddress,
+      },
+      tx,
+    );
+    return saved;
+  });
+
+  return { token: signAuthToken(user), user: toUserDto(user) };
 }
 
 export async function login(
@@ -65,12 +117,7 @@ export async function login(
     targetId: user.id,
     ipAddress,
   });
-  const token = jwt.sign({ role: user.role, username: user.username }, config.jwtSecret, {
-    subject: user.id,
-    expiresIn: config.jwtExpiresInSeconds,
-    algorithm: JWT_ALGORITHM,
-  });
-  return { token, user: toUserDto(user) };
+  return { token: signAuthToken(user), user: toUserDto(user) };
 }
 
 /**

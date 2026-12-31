@@ -1,8 +1,10 @@
 import type { Role, UserDTO } from "@bijak-ppdk/shared";
 import { ROLES } from "@bijak-ppdk/shared";
 import { CheckCircle2, UserPlus } from "lucide-react";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { ApiError, apiClient } from "../../lib/apiClient";
+import { gsap, useGSAP } from "../../lib/gsap";
+import { useMotionAllowed } from "../../lib/useMotionAllowed";
 import { Button } from "../../ui_components/Button";
 import { EmptyState, ErrorBanner, RoleBadge, TableSkeleton } from "../WorkspaceStates";
 
@@ -18,6 +20,24 @@ export function AdminUsersPage() {
   const [role, setRole] = useState<Role>("CHILD");
   const [creating, setCreating] = useState(false);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const motionAllowed = useMotionAllowed();
+
+  useGSAP(
+    () => {
+      if (!motionAllowed) return;
+
+      gsap.from("[data-gsap='admin-section']", {
+        y: 10,
+        autoAlpha: 0.01,
+        stagger: 0.06,
+        duration: 0.35,
+        ease: "power2.out",
+        clearProps: "transform,opacity,visibility",
+      });
+    },
+    { scope: containerRef, dependencies: [motionAllowed], revertOnUpdate: true },
+  );
 
   const loadUsers = useCallback(async () => {
     setLoading(true);
@@ -84,8 +104,8 @@ export function AdminUsersPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div>
+    <div ref={containerRef} className="space-y-6">
+      <div data-gsap="admin-section">
         <h1 className="font-display text-[1.75rem] font-bold leading-[1.3] text-[var(--color-ink)]">
           User Directory
         </h1>
@@ -109,6 +129,7 @@ export function AdminUsersPage() {
 
       {/* Inline Create User Form */}
       <form
+        data-gsap="admin-section"
         onSubmit={handleCreateUser}
         className="rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-5"
       >

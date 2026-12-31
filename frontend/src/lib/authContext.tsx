@@ -1,4 +1,9 @@
-import type { LearningPreferencesDTO, UserDTO } from "@bijak-ppdk/shared";
+import type {
+  LearningPreferencesDTO,
+  LoginResponse,
+  RegisterRequest,
+  UserDTO,
+} from "@bijak-ppdk/shared";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { ApiError, apiClient, isMockApiEnabled, setAuthToken } from "./apiClient";
 
@@ -40,6 +45,7 @@ interface AuthContextValue {
   initialPreferences: LearningPreferencesDTO | null;
   isLoading: boolean;
   login: (username: string, password: string) => Promise<UserDTO>;
+  register: (input: RegisterRequest) => Promise<UserDTO>;
   logout: () => Promise<void>;
 }
 
@@ -125,8 +131,7 @@ export function AuthProvider({ children, autoLoginMockChild = false }: AuthProvi
     };
   }, [autoLoginMockChild]);
 
-  const login = useCallback(async (username: string, password: string): Promise<UserDTO> => {
-    const res = await apiClient.login({ username, password });
+  const establishSession = useCallback(async (res: LoginResponse): Promise<UserDTO> => {
     setAuthToken(res.token);
     if (typeof sessionStorage !== "undefined") {
       sessionStorage.setItem(TOKEN_STORAGE_KEY, res.token);
@@ -150,6 +155,22 @@ export function AuthProvider({ children, autoLoginMockChild = false }: AuthProvi
     return res.user;
   }, []);
 
+  const login = useCallback(
+    async (username: string, password: string): Promise<UserDTO> => {
+      const res = await apiClient.login({ username, password });
+      return establishSession(res);
+    },
+    [establishSession],
+  );
+
+  const register = useCallback(
+    async (input: RegisterRequest): Promise<UserDTO> => {
+      const res = await apiClient.register(input);
+      return establishSession(res);
+    },
+    [establishSession],
+  );
+
   const logout = useCallback(async (): Promise<void> => {
     try {
       if (token) await apiClient.logout();
@@ -168,7 +189,9 @@ export function AuthProvider({ children, autoLoginMockChild = false }: AuthProvi
   }, [token]);
 
   return (
-    <AuthContext.Provider value={{ user, token, initialPreferences, isLoading, login, logout }}>
+    <AuthContext.Provider
+      value={{ user, token, initialPreferences, isLoading, login, register, logout }}
+    >
       {children}
     </AuthContext.Provider>
   );

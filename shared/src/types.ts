@@ -19,6 +19,7 @@ import type {
   offlineSyncResponseSchema,
   patchPreferencesRequestSchema,
   progressRecordSummarySchema,
+  registerRequestSchema,
   reorderScheduleRequestSchema,
   rewardAwardSchema,
   rewardItemSchema,
@@ -35,6 +36,7 @@ import type {
 export type ApiErrorEnvelope = z.infer<typeof apiErrorEnvelopeSchema>;
 export type UserDTO = z.infer<typeof userDtoSchema>;
 export type LoginRequest = z.infer<typeof loginRequestSchema>;
+export type RegisterRequest = z.infer<typeof registerRequestSchema>;
 export type LoginResponse = z.infer<typeof loginResponseSchema>;
 export type AuthMeResponse = z.infer<typeof authMeResponseSchema>;
 export type LearningPreferencesDTO = z.infer<typeof learningPreferencesSchema>;

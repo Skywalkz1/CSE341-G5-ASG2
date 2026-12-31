@@ -15,9 +15,11 @@ import {
   Target,
   Zap,
 } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { apiClient } from "../../lib/apiClient";
+import { gsap, useGSAP } from "../../lib/gsap";
+import { useMotionAllowed } from "../../lib/useMotionAllowed";
 import { Button } from "../../ui_components/Button";
 import {
   EmptyState,
@@ -38,6 +40,25 @@ export function TeacherDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [exportingFormat, setExportingFormat] = useState<ReportExportFormat | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const motionAllowed = useMotionAllowed();
+  const hasAnalytics = Boolean(!loading && analytics);
+
+  useGSAP(
+    () => {
+      if (!motionAllowed || !hasAnalytics) return;
+
+      gsap.from("[data-gsap='kpi-card']", {
+        y: 10,
+        autoAlpha: 0,
+        stagger: 0.06,
+        duration: 0.35,
+        ease: "power2.out",
+        clearProps: "transform,opacity,visibility",
+      });
+    },
+    { scope: containerRef, dependencies: [motionAllowed, hasAnalytics], revertOnUpdate: true },
+  );
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -84,7 +105,7 @@ export function TeacherDashboardPage() {
   const studentNameById = new Map(students.map((s) => [s.studentProfileId, s.fullName]));
 
   return (
-    <div className="space-y-6">
+    <div ref={containerRef} className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-[1.75rem] font-bold leading-[1.3] text-[var(--color-ink)]">
@@ -193,7 +214,10 @@ export function TeacherDashboardPage() {
             aria-label="Summary metrics"
             className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
           >
-            <article className="rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)]">
+            <article
+              data-gsap="kpi-card"
+              className="rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)]"
+            >
               <div className="flex items-center justify-between gap-2">
                 <p className="text-xs font-bold text-[var(--color-ink-muted)]">Avg Accuracy</p>
                 <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-input)] border border-[var(--color-primary)] bg-[var(--color-primary-soft)] text-[var(--color-primary-text)]">
@@ -206,7 +230,10 @@ export function TeacherDashboardPage() {
               <p className="mt-1 text-xs text-[var(--color-ink-muted)]">Across filtered attempts</p>
             </article>
 
-            <article className="rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)]">
+            <article
+              data-gsap="kpi-card"
+              className="rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)]"
+            >
               <div className="flex items-center justify-between gap-2">
                 <p className="text-xs font-bold text-[var(--color-ink-muted)]">
                   Avg Completion Time
@@ -223,7 +250,10 @@ export function TeacherDashboardPage() {
               </p>
             </article>
 
-            <article className="rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)]">
+            <article
+              data-gsap="kpi-card"
+              className="rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)]"
+            >
               <div className="flex items-center justify-between gap-2">
                 <p className="text-xs font-bold text-[var(--color-ink-muted)]">Total Completed</p>
                 <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-input)] border border-[var(--color-sage)] bg-[var(--color-sage-soft)] text-[var(--color-sage-text)]">
@@ -236,7 +266,10 @@ export function TeacherDashboardPage() {
               <p className="mt-1 text-xs text-[var(--color-ink-muted)]">Synced progress records</p>
             </article>
 
-            <article className="rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)]">
+            <article
+              data-gsap="kpi-card"
+              className="rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)]"
+            >
               <div className="flex items-center justify-between gap-2">
                 <p className="text-xs font-bold text-[var(--color-ink-muted)]">Avg Feedback p95</p>
                 <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-input)] border border-[var(--color-sky)] bg-[var(--color-sky-soft)] text-[var(--color-sky-text)]">

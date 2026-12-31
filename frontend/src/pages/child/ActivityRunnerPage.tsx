@@ -12,8 +12,10 @@ import { getActivityPlugin } from "../../activities/registry";
 import type { ActivityAttemptResult } from "../../activities/types";
 import { ApiError, apiClient } from "../../lib/apiClient";
 import { useAuth } from "../../lib/authContext";
+import { gsap, useGSAP } from "../../lib/gsap";
 import { createLatencyProbe } from "../../lib/latencyProbe";
 import { usePreferences } from "../../lib/preferencesContext";
+import { useMotionAllowed } from "../../lib/useMotionAllowed";
 import { offlineSyncService } from "../../offline/OfflineSyncService";
 import { audioEngine } from "../../ui_components/AudioEngine";
 import { Button } from "../../ui_components/Button";
@@ -72,6 +74,29 @@ export function ActivityRunnerPage() {
   const [nextAssignment, setNextAssignment] = useState<ScheduleAssignmentDTO | null>(null);
   const [activityMeta, setActivityMeta] = useState<LearningActivityDTO | null>(null);
   const [isReadingIntro, setIsReadingIntro] = useState(false);
+  const runnerRef = useRef<HTMLDivElement>(null);
+  const motionAllowed = useMotionAllowed();
+  const isCompleted = Boolean(completedAward);
+
+  useGSAP(
+    () => {
+      if (!motionAllowed || isCompleted) return;
+
+      gsap.from("[data-gsap='activity-stage']", {
+        y: 10,
+        autoAlpha: 0.01,
+        duration: 0.34,
+        stagger: 0.07,
+        ease: "power2.out",
+        clearProps: "transform,opacity,visibility",
+      });
+    },
+    {
+      scope: runnerRef,
+      dependencies: [motionAllowed, slug, isCompleted],
+      revertOnUpdate: true,
+    },
+  );
 
   // Preload registered plugin audio/assets so tap-to-feedback stays <100ms (AGENTS.md #11)
   useEffect(() => {
@@ -227,8 +252,11 @@ export function ActivityRunnerPage() {
     const activityArt = activityMeta ? getActivityIllustration(activityMeta.activityType) : null;
 
     return (
-      <div className="mx-auto max-w-[900px] space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-card)] bg-[var(--color-rail)] p-6 text-[var(--color-rail-ink)] shadow-[var(--shadow-card)]">
+      <div ref={runnerRef} className="mx-auto max-w-[900px] space-y-6">
+        <div
+          data-gsap="activity-stage"
+          className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-card)] bg-[var(--color-rail)] p-6 text-[var(--color-rail-ink)] shadow-[var(--shadow-card)]"
+        >
           <div className="flex items-center gap-4">
             {activityArt ? (
               <img
@@ -273,6 +301,7 @@ export function ActivityRunnerPage() {
         />
 
         <section
+          data-gsap="activity-stage"
           aria-label="Activity plugin host shell"
           className="rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-7 shadow-[var(--shadow-card)] sm:p-8"
         >
@@ -326,7 +355,7 @@ export function ActivityRunnerPage() {
   const PluginComponent = plugin.launch;
 
   return (
-    <div className="mx-auto max-w-[900px] space-y-6">
+    <div ref={runnerRef} className="mx-auto max-w-[900px] space-y-6">
       {completedAward ? (
         <RewardCelebration
           rewardTitle={completedAward.rewardTitle}
@@ -337,7 +366,7 @@ export function ActivityRunnerPage() {
           onBackToBoard={() => navigate("/child")}
         />
       ) : (
-        <section aria-label={plugin.title} className="space-y-6">
+        <section data-gsap="activity-stage" aria-label={plugin.title} className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h1 className="font-child text-[1.75rem] font-semibold leading-[1.3] text-[var(--color-ink)]">

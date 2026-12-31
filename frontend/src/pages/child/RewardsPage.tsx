@@ -1,8 +1,10 @@
 import type { ChildRewardsResponse } from "@bijak-ppdk/shared";
 import { CheckCircle2, Coins, Headphones, Leaf, Lock, Star } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { apiClient } from "../../lib/apiClient";
 import { useAuth } from "../../lib/authContext";
+import { gsap, useGSAP } from "../../lib/gsap";
+import { useMotionAllowed } from "../../lib/useMotionAllowed";
 import { Button } from "../../ui_components/Button";
 import { useChildOutletContext } from "./ChildLayout";
 
@@ -43,6 +45,47 @@ export function RewardsPage() {
   const [rewards, setRewards] = useState<ChildRewardsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const motionAllowed = useMotionAllowed();
+  const hasRewards = Boolean(!loading && !authLoading && !error && rewards);
+
+  useGSAP(
+    () => {
+      if (!motionAllowed || !hasRewards) return;
+
+      const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
+      tl.from("[data-gsap='rewards-banner']", {
+        y: 12,
+        autoAlpha: 0.01,
+        duration: 0.38,
+        clearProps: "transform,opacity,visibility",
+      })
+        .from(
+          "[data-gsap='rewards-banner-star']",
+          {
+            scale: 0.86,
+            autoAlpha: 0.01,
+            duration: 0.42,
+            ease: "back.out(1.2)",
+            clearProps: "transform,opacity,visibility",
+          },
+          "-=0.22",
+        )
+        .from(
+          "[data-gsap='reward-card']",
+          {
+            y: 12,
+            scale: 0.98,
+            autoAlpha: 0.01,
+            duration: 0.36,
+            stagger: 0.06,
+            clearProps: "transform,opacity,visibility",
+          },
+          "-=0.22",
+        );
+    },
+    { scope: containerRef, dependencies: [motionAllowed, hasRewards], revertOnUpdate: true },
+  );
 
   const loadRewards = useCallback(async () => {
     setLoading(true);
@@ -108,13 +151,15 @@ export function RewardsPage() {
   const unlockedCount = REWARD_CATALOGUE.filter((item) => earnedByCode.has(item.code)).length;
 
   return (
-    <div className="space-y-6">
+    <div ref={containerRef} className="space-y-6">
       <section
+        data-gsap="rewards-banner"
         aria-label="Total stars earned"
         className="flex flex-wrap items-center justify-between gap-6 rounded-[var(--radius-card)] bg-[var(--color-rail)] p-6 text-[var(--color-rail-ink)] shadow-[var(--shadow-card)] transition-colors sm:p-7"
       >
         <div className="flex items-center gap-5">
           <img
+            data-gsap="rewards-banner-star"
             src="/illustrations/reward-star.svg"
             alt="Gold star medallion surrounded by botanical leaves"
             width={88}
@@ -150,6 +195,7 @@ export function RewardsPage() {
             return (
               <li
                 key={item.code}
+                data-gsap="reward-card"
                 className={[
                   "flex flex-col justify-between rounded-[var(--radius-card)] p-5",
                   isEarned
