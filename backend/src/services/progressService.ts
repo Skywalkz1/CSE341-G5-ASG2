@@ -1,8 +1,6 @@
 import {
   createProgressOnce,
-  createRewardAward,
   findActivityBySlug,
-  findRewardByCode,
   findStudentByUserId,
   markAssignmentCompleted,
   withTransaction,
@@ -15,8 +13,7 @@ import {
 } from "@bijak-ppdk/shared";
 import { recordAudit } from "../authentication/auditLogger.js";
 import { HttpError } from "../httpError.js";
-
-const DEFAULT_ACTIVITY_REWARD_CODE = "gold_star";
+import { awardActivityCompletionReward } from "./rewardService.js";
 
 /**
  * Records a child's activity attempt idempotently by clientRecordId.
@@ -76,25 +73,14 @@ export async function submitProgress(
         await markAssignmentCompleted(input.assignmentId, student.id, tx);
       }
 
-      const defaultReward = await findRewardByCode(DEFAULT_ACTIVITY_REWARD_CODE, tx);
-      if (defaultReward) {
-        const pointsEarned = activity.defaultPoints;
-        const { newTotalPoints } = await createRewardAward(
-          {
-            studentProfileId: student.id,
-            rewardId: defaultReward.id,
-            progressRecordId: record.id,
-            pointsEarned,
-          },
-          tx,
-        );
-        award = {
-          rewardTitle: defaultReward.title,
-          rewardType: defaultReward.rewardType,
-          pointsEarned,
-          newTotalPoints,
-        };
-      }
+      award = await awardActivityCompletionReward(
+        {
+          studentProfileId: student.id,
+          progressRecordId: record.id,
+          pointsOverride: activity.defaultPoints,
+        },
+        tx,
+      );
     }
 
     return {

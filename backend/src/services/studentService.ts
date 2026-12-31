@@ -105,7 +105,7 @@ export async function listTeacherStudents(): Promise<TeacherStudentSummaryDTO[]>
 
 export async function listNotesForStudent(studentProfileId: string): Promise<TeacherNoteDTO[]> {
   const student = await findStudentById(studentProfileId);
-  if (!student) {
+  if (!student || student.user.role !== "CHILD") {
     throw new HttpError(404, "NOT_FOUND", "Student profile not found.");
   }
 
@@ -129,7 +129,7 @@ export async function addNoteForStudent(
 ): Promise<TeacherNoteDTO> {
   return withTransaction(async (tx) => {
     const student = await findStudentById(studentProfileId, tx);
-    if (!student) {
+    if (!student || student.user.role !== "CHILD") {
       throw new HttpError(404, "NOT_FOUND", "Student profile not found.");
     }
 

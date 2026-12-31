@@ -56,7 +56,7 @@ function toScheduleAssignmentDto(
 
 export async function getStudentSchedule(studentProfileId: string): Promise<ScheduleAssignmentDTO[]> {
   const student = await findStudentById(studentProfileId);
-  if (!student) {
+  if (!student || student.user.role !== "CHILD") {
     throw new HttpError(404, "NOT_FOUND", "Student profile not found.");
   }
 
@@ -71,7 +71,7 @@ export async function assignActivity(
 ): Promise<ScheduleAssignmentDTO> {
   return withTransaction(async (tx) => {
     const student = await findStudentById(input.studentProfileId, tx);
-    if (!student || !student.visualSchedule) {
+    if (!student || student.user.role !== "CHILD" || !student.visualSchedule) {
       throw new HttpError(404, "NOT_FOUND", "Student schedule not found.");
     }
 
@@ -121,7 +121,7 @@ export async function reorderStudentSchedule(
 ): Promise<ScheduleAssignmentDTO[]> {
   return withTransaction(async (tx) => {
     const student = await findStudentById(studentProfileId, tx);
-    if (!student) {
+    if (!student || student.user.role !== "CHILD") {
       throw new HttpError(404, "NOT_FOUND", "Student profile not found.");
     }
 

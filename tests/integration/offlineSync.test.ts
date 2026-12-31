@@ -1,5 +1,13 @@
 // @vitest-environment node
-import type { AuditLogEntryDTO, Role, UserDTO } from "@bijak-ppdk/shared";
+import {
+  childScheduleResponseSchema,
+  offlineSyncResponseSchema,
+  submitProgressResponseSchema,
+  teacherAnalyticsResponseSchema,
+  type AuditLogEntryDTO,
+  type Role,
+  type UserDTO,
+} from "@bijak-ppdk/shared";
 import { randomUUID } from "node:crypto";
 import type { Express } from "express";
 import type pg from "pg";
@@ -8,6 +16,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { prepareTestDatabase } from "./helpers/testDatabase";
 
 const API = "/api/v1";
+const UNKNOWN_ID = "00000000-0000-4000-8000-000000000000";
 const ACCOUNTS = {
   ADMIN: { username: "admin_ppdk", password: "Admin@PPDK2026" },
   TEACHER: { username: "cikgu_amina", password: "Teacher@PPDK2026" },
@@ -72,8 +81,9 @@ describe("QA-3: Offline Resilience & Idempotent Sync", () => {
       .get(`${API}/child/schedule`)
       .set("Authorization", `Bearer ${tokens.CHILD}`);
     expect(scheduleRes.status).toBe(200);
-    expect(scheduleRes.body.studentProfileId).toBe(users.CHILD.studentProfileId);
-    expect(Array.isArray(scheduleRes.body.assignments)).toBe(true);
+    const parsedSchedule = childScheduleResponseSchema.parse(scheduleRes.body);
+    expect(parsedSchedule.studentProfileId).toBe(users.CHILD.studentProfileId);
+    expect(parsedSchedule.assignments.length).toBeGreaterThanOrEqual(1);
 
     const prefRes = await request(app)
       .patch(`${API}/child/preferences`)
@@ -89,6 +99,42 @@ describe("QA-3: Offline Resilience & Idempotent Sync", () => {
       .send({ calmMode: false, speechRate: 0.9 });
   });
 
+  it("enforces 401/403 RBAC and 400/404 validation across Slice 5 endpoints", async () => {
+    expect((await request(app).post(`${API}/offline-sync`).send({ records: [] })).status).toBe(401);
+
+    const teacherOffline = await request(app)
+      .post(`${API}/offline-sync`)
+      .set("Authorization", `Bearer ${tokens.TEACHER}`)
+      .send({ records: [makeProgressPayload()] });
+    expect(teacherOffline.status).toBe(403);
+    expect(await latestAudit("ACCESS_DENIED")).toMatchObject({
+      actorRole: "TEACHER",
+      targetId: `${API}/offline-sync`,
+    });
+
+    const childExport = await request(app)
+      .get(`${API}/reports/export?format=CSV`)
+      .set("Authorization", `Bearer ${tokens.CHILD}`);
+    expect(childExport.status).toBe(403);
+    expect(await latestAudit("ACCESS_DENIED")).toMatchObject({
+      actorUsername: "adam_student",
+      targetId: `${API}/reports/export`,
+    });
+
+    const badPayload = await request(app)
+      .post(`${API}/progress`)
+      .set("Authorization", `Bearer ${tokens.CHILD}`)
+      .send({ clientRecordId: "not-a-uuid" });
+    expect(badPayload.status).toBe(400);
+    expect(badPayload.body.error.code).toBe("VALIDATION_ERROR");
+
+    const missingStudentNotes = await request(app)
+      .get(`${API}/teacher/students/${UNKNOWN_ID}/notes`)
+      .set("Authorization", `Bearer ${tokens.TEACHER}`);
+    expect(missingStudentNotes.status).toBe(404);
+    expect(missingStudentNotes.body.error.code).toBe("NOT_FOUND");
+  });
+
   it("submits online progress idempotently by clientRecordId without double-awarding points", async () => {
     const beforeSchedule = await request(app)
       .get(`${API}/child/schedule`)
@@ -102,9 +148,10 @@ describe("QA-3: Offline Resilience & Idempotent Sync", () => {
       .set("Authorization", `Bearer ${tokens.CHILD}`)
       .send(payload);
     expect(first.status).toBe(201);
-    expect(first.body.status).toBe("CREATED");
-    expect(first.body.award.pointsEarned).toBeGreaterThan(0);
-    const pointsAfterFirst: number = first.body.award.newTotalPoints;
+    const firstBody = submitProgressResponseSchema.parse(first.body);
+    expect(firstBody.status).toBe("CREATED");
+    expect(firstBody.award?.pointsEarned).toBeGreaterThan(0);
+    const pointsAfterFirst = firstBody.award!.newTotalPoints;
     expect(pointsAfterFirst).toBeGreaterThan(initialPoints);
 
     // Replay the exact same clientRecordId
@@ -113,9 +160,10 @@ describe("QA-3: Offline Resilience & Idempotent Sync", () => {
       .set("Authorization", `Bearer ${tokens.CHILD}`)
       .send(payload);
     expect(replay.status).toBe(200);
-    expect(replay.body.status).toBe("ALREADY_SYNCED");
-    expect(replay.body.progressRecordId).toBe(first.body.progressRecordId);
-    expect(replay.body.award).toBeNull();
+    const replayBody = submitProgressResponseSchema.parse(replay.body);
+    expect(replayBody.status).toBe("ALREADY_SYNCED");
+    expect(replayBody.progressRecordId).toBe(firstBody.progressRecordId);
+    expect(replayBody.award).toBeNull();
 
     // Verify 0 duplicate rows and unchanged points
     const { rows } = await db.query(
@@ -140,10 +188,11 @@ describe("QA-3: Offline Resilience & Idempotent Sync", () => {
       .send({ records: [recordA, recordB] });
 
     expect(firstSync.status).toBe(200);
-    expect(firstSync.body.summary.syncedCount).toBe(2);
-    expect(firstSync.body.summary.alreadySyncedCount).toBe(0);
-    expect(firstSync.body.summary.failedCount).toBe(0);
-    const pointsAfterFirstSync: number = firstSync.body.summary.newTotalPoints;
+    const firstParsed = offlineSyncResponseSchema.parse(firstSync.body);
+    expect(firstParsed.summary.syncedCount).toBe(2);
+    expect(firstParsed.summary.alreadySyncedCount).toBe(0);
+    expect(firstParsed.summary.failedCount).toBe(0);
+    const pointsAfterFirstSync = firstParsed.summary.newTotalPoints;
 
     expect(await latestAudit("OFFLINE_SYNC_COMPLETED")).toMatchObject({
       actorUsername: "adam_student",
@@ -157,10 +206,11 @@ describe("QA-3: Offline Resilience & Idempotent Sync", () => {
       .send({ records: [recordA, recordB] });
 
     expect(secondSync.status).toBe(200);
-    expect(secondSync.body.summary.syncedCount).toBe(0);
-    expect(secondSync.body.summary.alreadySyncedCount).toBe(2);
-    expect(secondSync.body.summary.failedCount).toBe(0);
-    expect(secondSync.body.summary.newTotalPoints).toBe(pointsAfterFirstSync);
+    const secondParsed = offlineSyncResponseSchema.parse(secondSync.body);
+    expect(secondParsed.summary.syncedCount).toBe(0);
+    expect(secondParsed.summary.alreadySyncedCount).toBe(2);
+    expect(secondParsed.summary.failedCount).toBe(0);
+    expect(secondParsed.summary.newTotalPoints).toBe(pointsAfterFirstSync);
 
     const { rows } = await db.query(
       "SELECT COUNT(*)::int AS count FROM progress_records WHERE client_record_id = ANY($1::uuid[])",
@@ -191,8 +241,8 @@ describe("QA-3: Offline Resilience & Idempotent Sync", () => {
       .get(`${API}/teacher/analytics?studentProfileId=${users.CHILD.studentProfileId}`)
       .set("Authorization", `Bearer ${tokens.TEACHER}`);
     expect(analyticsRes.status).toBe(200);
-    expect(analyticsRes.body.totalAttempts).toBeGreaterThanOrEqual(3);
-    expect(Array.isArray(analyticsRes.body.recentProgress)).toBe(true);
+    const parsedAnalytics = teacherAnalyticsResponseSchema.parse(analyticsRes.body);
+    expect(parsedAnalytics.totalAttempts).toBeGreaterThanOrEqual(3);
 
     // Create & read teacher note
     const noteRes = await request(app)

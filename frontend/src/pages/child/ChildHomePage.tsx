@@ -25,6 +25,16 @@ export function ChildHomePage() {
   const loadSchedule = useCallback(async () => {
     setLoading(true);
     setError(null);
+    if (typeof navigator !== "undefined" && !navigator.onLine && user?.studentProfileId) {
+      const cached = await offlineSyncService.getCachedSchedule(user.studentProfileId);
+      if (cached) {
+        setSchedule(cached);
+        setTotalPoints(cached.totalPoints);
+        syncPreferences(cached.preferences);
+        setLoading(false);
+        return;
+      }
+    }
     try {
       const data = await apiClient.getChildSchedule();
       setSchedule(data);
