@@ -45,7 +45,7 @@ describe("Teacher Clinical Notebook workspace", () => {
 
     expect(await screen.findByText(/Avg Accuracy/i)).toBeInTheDocument();
     expect(screen.getByText(/Avg Completion Time/i)).toBeInTheDocument();
-    expect(screen.getByText(/Avg Feedback p95/i)).toBeInTheDocument();
+    expect(screen.getByText(/App Response Speed/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Date Range/i)).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { level: 2, name: /Activity Performance Breakdown/i }),

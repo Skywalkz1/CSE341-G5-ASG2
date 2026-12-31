@@ -210,7 +210,7 @@ describe("mockApi contract compliance", () => {
     const csvText = await readBlobText(csv.blob);
     const csvLines = csvText.replace(/^\uFEFF/, "").trim().split("\r\n");
     expect(csvLines[0]).toBe(
-      "Student,Activity,Difficulty,Status,Score,Accuracy (%),Attempts,Duration (s),Feedback Latency P95 (ms),Attempted At (MYT)",
+      "Student,Activity,Difficulty,Status,Score,Accuracy (%),Attempts,Duration (s),Response Speed (ms),Attempted At (MYT)",
     );
     expect(csvLines.length).toBeGreaterThan(1);
 

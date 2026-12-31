@@ -453,7 +453,7 @@ export function buildProfessionalMockPdf(data: MockPdfReportData): string {
       color: COLORS.ink,
     },
     {
-      label: "FEEDBACK P95 LATENCY",
+      label: "APP RESPONSE SPEED",
       value: p95Text,
       sub: p95Sub,
       color: COLORS.ink,
@@ -667,7 +667,7 @@ export function buildProfessionalMockPdf(data: MockPdfReportData): string {
       { label: "Score", w: CONTENT_W * 0.08, align: "right" as const },
       { label: "Acc %", w: CONTENT_W * 0.09, align: "right" as const },
       { label: "Time", w: CONTENT_W * 0.09, align: "right" as const },
-      { label: "P95", w: CONTENT_W * 0.08, align: "right" as const },
+      { label: "Speed", w: CONTENT_W * 0.08, align: "right" as const },
     ];
 
     const drawProgressHeader = () => {

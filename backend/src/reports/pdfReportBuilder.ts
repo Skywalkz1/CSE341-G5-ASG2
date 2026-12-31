@@ -371,7 +371,7 @@ export async function buildPdfReport(
         color: COLORS.ink,
       },
       {
-        label: "FEEDBACK P95 LATENCY",
+        label: "APP RESPONSE SPEED",
         value: p95Text,
         sub: p95Sub,
         color: COLORS.ink,
@@ -624,7 +624,7 @@ export async function buildPdfReport(
         { label: "Score", w: CONTENT_WIDTH * 0.08, align: "right" as const },
         { label: "Acc %", w: CONTENT_WIDTH * 0.09, align: "right" as const },
         { label: "Time", w: CONTENT_WIDTH * 0.09, align: "right" as const },
-        { label: "P95", w: CONTENT_WIDTH * 0.08, align: "right" as const },
+        { label: "Speed", w: CONTENT_WIDTH * 0.08, align: "right" as const },
       ];
 
       const drawProgressHeader = () => {

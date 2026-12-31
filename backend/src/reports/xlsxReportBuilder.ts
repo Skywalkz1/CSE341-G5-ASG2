@@ -432,7 +432,7 @@ export async function buildXlsxReport(
         { cells: ["Average Completion Time", formatDuration(analytics.avgDurationMs)] },
         {
           cells: [
-            "Feedback Latency P95 (ms)",
+            "Response Speed (ms)",
             analytics.avgFeedbackLatencyP95Ms !== null
               ? Number(analytics.avgFeedbackLatencyP95Ms.toFixed(1))
               : "N/A",
@@ -509,7 +509,7 @@ export async function buildXlsxReport(
             "Attempts",
             "Duration (ms)",
             "Duration",
-            "Feedback Latency P95 (ms)",
+            "Response Speed (ms)",
             "Attempted At",
             "Synced At",
           ],

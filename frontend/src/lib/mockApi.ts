@@ -1227,7 +1227,7 @@ export const mockApi = {
         "Accuracy (%)",
         "Attempts",
         "Duration (s)",
-        "Feedback Latency P95 (ms)",
+        "Response Speed (ms)",
         "Attempted At (MYT)",
       ]
         .map(escapeCsv)

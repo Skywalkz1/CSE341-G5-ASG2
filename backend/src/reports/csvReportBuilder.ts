@@ -60,7 +60,7 @@ const CSV_HEADERS = [
   "Accuracy (%)",
   "Attempts",
   "Duration (s)",
-  "Feedback Latency P95 (ms)",
+  "Response Speed (ms)",
   "Attempted At (MYT)",
 ];
 

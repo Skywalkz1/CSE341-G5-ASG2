@@ -381,7 +381,7 @@ export function TeacherDashboardPage() {
               className="rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-card)]"
             >
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-bold text-[var(--color-ink-muted)]">Avg Feedback p95</p>
+                <p className="text-xs font-bold text-[var(--color-ink-muted)]">App Response Speed</p>
                 <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-input)] border border-[var(--color-sky)] bg-[var(--color-sky-soft)] text-[var(--color-sky-text)]">
                   <Zap size={18} strokeWidth={2.25} aria-hidden="true" />
                 </span>
@@ -591,7 +591,7 @@ export function TeacherDashboardPage() {
                         Duration
                       </th>
                       <th scope="col" className="px-4 py-3.5">
-                        Feedback p95
+                        Response Speed
                       </th>
                       <th scope="col" className="px-4 py-3.5">
                         Completed At

@@ -170,7 +170,7 @@ export function StudentDetailPage() {
           {!analytics || analytics.recentProgress.length === 0 ? (
             <EmptyState
               title="No completed activities yet"
-              description="Once this learner finishes an activity, accuracy and response latency appear here."
+              description="Once this learner finishes an activity, accuracy and response speed appear here."
             />
           ) : (
             <div className="overflow-x-auto rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)]">
@@ -190,7 +190,7 @@ export function StudentDetailPage() {
                       Time
                     </th>
                     <th scope="col" className="px-4 py-3">
-                      p95
+                      Speed
                     </th>
                     <th scope="col" className="px-4 py-3">
                       Date
