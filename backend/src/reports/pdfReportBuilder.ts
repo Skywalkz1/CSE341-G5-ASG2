@@ -33,13 +33,13 @@ interface ScopedAward extends RewardAwardDTO {
 }
 
 const COLORS = {
-  teal: "#183D3B",
-  tealText: "#103533",
-  ink: "#182224",
-  muted: "#4B5563",
-  headerWash: "#F3EFE6",
-  barTrack: "#E6E0D4",
-  hairline: "#D8D0C1",
+  teal: "#000000",
+  tealText: "#000000",
+  ink: "#000000",
+  muted: "#000000",
+  headerWash: "#FFFFFF",
+  barTrack: "#E5E5E5",
+  hairline: "#D4D4D4",
   white: "#FFFFFF",
 } as const;
 
@@ -229,16 +229,40 @@ export async function buildPdfReport(
         .stroke();
     };
 
+    const drawGridRow = (
+      yTop: number,
+      rowH: number,
+      cols: { w: number }[],
+      includeTop = false,
+    ) => {
+      if (includeTop) drawRule(yTop, COLORS.ink, 0.5);
+      drawRule(yTop + rowH, COLORS.ink, 0.5);
+      let x = MARGIN;
+      doc
+        .moveTo(x, yTop)
+        .lineTo(x, yTop + rowH)
+        .lineWidth(0.5)
+        .strokeColor(COLORS.ink)
+        .stroke();
+      for (const c of cols) {
+        x += c.w;
+        doc
+          .moveTo(x, yTop)
+          .lineTo(x, yTop + rowH)
+          .lineWidth(0.5)
+          .strokeColor(COLORS.ink)
+          .stroke();
+      }
+    };
+
     const drawSectionHeading = (title: string, minBodySpace = 52) => {
-      ensureSpace(22 + minBodySpace);
+      ensureSpace(18 + minBodySpace);
       doc
         .font("Helvetica-Bold")
         .fontSize(10.5)
         .fillColor(COLORS.teal)
         .text(title, MARGIN, y, { lineBreak: false });
-      y += 15;
-      drawRule(y, COLORS.hairline, 0.6);
-      y += 8;
+      y += 18;
     };
 
     // 1. Clean Institutional Letterhead (consistent with website "Bijak PPDK · USM")
@@ -287,7 +311,7 @@ export async function buildPdfReport(
     drawRule(y, COLORS.teal, 1.2);
     y += 11;
 
-    // 2. Inline Scope Metadata Row (no box)
+    // 2. Inline Scope Metadata Grid (2 rows x 3 columns, no truncation)
     const preparedBy = actor ? `${actor.fullName} (@${actor.username})` : "PPDK Educator";
     const studentScopeLabel = selectedStudent
       ? `${selectedStudent.fullName} (@${selectedStudent.username})`
@@ -298,32 +322,36 @@ export async function buildPdfReport(
         ? filter.activityId
         : "All Learning Activities";
 
-    const metaItems = [
-      { k: "Prepared By", v: truncateText(preparedBy, 24), w: CONTENT_WIDTH * 0.22 },
-      { k: "Student Scope", v: truncateText(studentScopeLabel, 24), w: CONTENT_WIDTH * 0.22 },
-      { k: "Activity Scope", v: truncateText(activityScopeLabel, 24), w: CONTENT_WIDTH * 0.24 },
-      {
-        k: "Date Range",
-        v: truncateText(formatDateRangeLabel(filter.fromLabel, filter.toLabel), 24),
-        w: CONTENT_WIDTH * 0.21,
-      },
-      { k: "Records", v: `${analytics.totalAttempts}`, w: CONTENT_WIDTH * 0.11 },
+    const metaRows = [
+      [
+        { k: "Prepared By", v: preparedBy },
+        { k: "Student Scope", v: studentScopeLabel },
+        { k: "Activity Scope", v: activityScopeLabel },
+      ],
+      [
+        { k: "Date Range", v: formatDateRangeLabel(filter.fromLabel, filter.toLabel) },
+        { k: "Records", v: `${analytics.totalAttempts} progress records` },
+      ],
     ];
-    let metaX = MARGIN;
-    for (const item of metaItems) {
-      doc
-        .font("Helvetica")
-        .fontSize(7.2)
-        .fillColor(COLORS.muted)
-        .text(item.k, metaX, y, { width: item.w - 8, lineBreak: false });
-      doc
-        .font("Helvetica-Bold")
-        .fontSize(8.2)
-        .fillColor(COLORS.ink)
-        .text(item.v, metaX, y + 10.5, { width: item.w - 8, lineBreak: false });
-      metaX += item.w;
+    const metaColW = CONTENT_WIDTH / 3;
+    for (const row of metaRows) {
+      let maxRowH = 22;
+      row.forEach((item, idx) => {
+        const mx = MARGIN + idx * metaColW;
+        const colInnerW = metaColW - 10;
+        doc
+          .font("Helvetica")
+          .fontSize(7.2)
+          .fillColor(COLORS.muted)
+          .text(item.k, mx, y, { width: colInnerW, lineBreak: false });
+        doc.font("Helvetica-Bold").fontSize(8.4);
+        const valH = doc.heightOfString(item.v, { width: colInnerW });
+        doc.fillColor(COLORS.ink).text(item.v, mx, y + 10.5, { width: colInnerW });
+        maxRowH = Math.max(maxRowH, 10.5 + valH + 6);
+      });
+      y += maxRowH;
     }
-    y += 28;
+    y += 4;
     drawRule(y, COLORS.hairline, 0.5);
     y += 14;
 
@@ -346,10 +374,8 @@ export async function buildPdfReport(
           : "Above 100 ms target"
         : "No telemetry yet";
 
-    const stripH = 54;
-    doc.rect(MARGIN, y, CONTENT_WIDTH, stripH).fill(COLORS.headerWash);
-    drawRule(y, COLORS.hairline, 0.5);
-    drawRule(y + stripH, COLORS.hairline, 0.5);
+    // 3. Clean Text-Only KPI Summary Row (white background, black text, no card)
+    const stripH = 44;
 
     const kpis = [
       {
@@ -380,29 +406,21 @@ export async function buildPdfReport(
     const kpiW = CONTENT_WIDTH / kpis.length;
     kpis.forEach((kpi, idx) => {
       const kx = MARGIN + idx * kpiW;
-      if (idx > 0) {
-        doc
-          .moveTo(kx, y + 10)
-          .lineTo(kx, y + stripH - 10)
-          .lineWidth(0.5)
-          .strokeColor(COLORS.hairline)
-          .stroke();
-      }
       doc
         .font("Helvetica-Bold")
         .fontSize(6.8)
         .fillColor(COLORS.muted)
-        .text(kpi.label, kx + 12, y + 10, { width: kpiW - 20, lineBreak: false });
+        .text(kpi.label, kx, y + 2, { width: kpiW - 12, lineBreak: false });
       doc
         .font("Helvetica-Bold")
         .fontSize(14.5)
         .fillColor(kpi.color)
-        .text(kpi.value, kx + 12, y + 21, { width: kpiW - 20, lineBreak: false });
+        .text(kpi.value, kx, y + 13, { width: kpiW - 12, lineBreak: false });
       doc
         .font("Helvetica")
         .fontSize(7.4)
         .fillColor(COLORS.muted)
-        .text(kpi.sub, kx + 12, y + 39, { width: kpiW - 20, lineBreak: false });
+        .text(kpi.sub, kx, y + 31, { width: kpiW - 12, lineBreak: false });
     });
 
     y += stripH + 22;
@@ -458,8 +476,7 @@ export async function buildPdfReport(
       ];
 
       const drawClassHeader = () => {
-        doc.rect(MARGIN, y, CONTENT_WIDTH, 19).fill(COLORS.headerWash);
-        drawRule(y + 19, COLORS.teal, 0.9);
+        drawGridRow(y, 19, cols, true);
         let x = MARGIN;
         cols.forEach((c) => {
           doc
@@ -475,6 +492,7 @@ export async function buildPdfReport(
       drawClassHeader();
       students.forEach((st) => {
         ensureSpace(20, drawClassHeader);
+        drawGridRow(y, 20, cols);
         const vals = [
           truncateText(st.fullName, 24),
           `@${truncateText(st.username, 16)}`,
@@ -497,12 +515,11 @@ export async function buildPdfReport(
           x += c.w;
         });
         y += 20;
-        drawRule(y, COLORS.hairline, 0.4);
       });
       y += 20;
     }
 
-    // 5. Activity Performance Breakdown (clean hairline table + 3pt single-tone teal sparkbar)
+    // 5. Activity Performance Breakdown (bordered text-only table)
     drawSectionHeading("Activity Performance Breakdown", 46);
     if (breakdown.length === 0) {
       doc
@@ -513,15 +530,14 @@ export async function buildPdfReport(
       y += 22;
     } else {
       const cols = [
-        { label: "Learning Activity", w: CONTENT_WIDTH * 0.35, align: "left" as const },
-        { label: "Attempts", w: CONTENT_WIDTH * 0.11, align: "right" as const },
-        { label: "Avg Score", w: CONTENT_WIDTH * 0.12, align: "right" as const },
-        { label: "Avg Accuracy", w: CONTENT_WIDTH * 0.29, align: "left" as const },
-        { label: "Avg Time", w: CONTENT_WIDTH * 0.13, align: "right" as const },
+        { label: "Learning Activity", w: CONTENT_WIDTH * 0.44, align: "left" as const },
+        { label: "Attempts", w: CONTENT_WIDTH * 0.13, align: "right" as const },
+        { label: "Avg Score", w: CONTENT_WIDTH * 0.14, align: "right" as const },
+        { label: "Avg Accuracy", w: CONTENT_WIDTH * 0.15, align: "right" as const },
+        { label: "Avg Time", w: CONTENT_WIDTH * 0.14, align: "right" as const },
       ];
       const drawBreakdownHeader = () => {
-        doc.rect(MARGIN, y, CONTENT_WIDTH, 19).fill(COLORS.headerWash);
-        drawRule(y + 19, COLORS.teal, 0.9);
+        drawGridRow(y, 19, cols, true);
         let x = MARGIN;
         cols.forEach((c) => {
           doc
@@ -536,71 +552,29 @@ export async function buildPdfReport(
 
       drawBreakdownHeader();
       breakdown.forEach((row) => {
-        ensureSpace(21, drawBreakdownHeader);
+        ensureSpace(20, drawBreakdownHeader);
+        drawGridRow(y, 20, cols);
+        const vals = [
+          truncateText(row.activityTitle, 36),
+          String(row.attempts),
+          row.avgScore.toFixed(0),
+          `${row.avgAccuracyPct.toFixed(1)}%`,
+          formatDuration(row.avgDurationMs),
+        ];
         let x = MARGIN;
-        doc
-          .font("Helvetica-Bold")
-          .fontSize(8.2)
-          .fillColor(COLORS.ink)
-          .text(truncateText(row.activityTitle, 28), x + 5, y + 6.5, {
-            width: cols[0]!.w - 10,
-            lineBreak: false,
-          });
-        x += cols[0]!.w;
-
-        doc
-          .font("Helvetica")
-          .fontSize(8.2)
-          .fillColor(COLORS.ink)
-          .text(String(row.attempts), x + 5, y + 6.5, {
-            width: cols[1]!.w - 10,
-            align: "right",
-            lineBreak: false,
-          });
-        x += cols[1]!.w;
-
-        doc
-          .font("Helvetica")
-          .fontSize(8.2)
-          .fillColor(COLORS.ink)
-          .text(row.avgScore.toFixed(0), x + 5, y + 6.5, {
-            width: cols[2]!.w - 10,
-            align: "right",
-            lineBreak: false,
-          });
-        x += cols[2]!.w;
-
-        // Minimal 3pt single-tone teal sparkbar
-        const barX = x + 5;
-        const barY = y + 9.5;
-        const barW = 86;
-        const barH = 3;
-        const fillW = Math.max(1.5, Math.min(barW, (row.avgAccuracyPct / 100) * barW));
-        doc.rect(barX, barY, barW, barH).fill(COLORS.barTrack);
-        doc.rect(barX, barY, fillW, barH).fill(COLORS.teal);
-        doc
-          .font("Helvetica-Bold")
-          .fontSize(8)
-          .fillColor(COLORS.tealText)
-          .text(`${row.avgAccuracyPct.toFixed(1)}%`, barX + barW + 6, y + 6.5, {
-            width: 44,
-            align: "right",
-            lineBreak: false,
-          });
-        x += cols[3]!.w;
-
-        doc
-          .font("Helvetica")
-          .fontSize(8.2)
-          .fillColor(COLORS.ink)
-          .text(formatDuration(row.avgDurationMs), x + 5, y + 6.5, {
-            width: cols[4]!.w - 10,
-            align: "right",
-            lineBreak: false,
-          });
-
-        y += 21;
-        drawRule(y, COLORS.hairline, 0.4);
+        cols.forEach((c, cIdx) => {
+          doc
+            .font(cIdx === 0 || cIdx === 3 ? "Helvetica-Bold" : "Helvetica")
+            .fontSize(8.2)
+            .fillColor(COLORS.ink)
+            .text(vals[cIdx] ?? "", x + 5, y + 6, {
+              width: c.w - 10,
+              align: c.align,
+              lineBreak: false,
+            });
+          x += c.w;
+        });
+        y += 20;
       });
       y += 20;
     }
@@ -628,8 +602,7 @@ export async function buildPdfReport(
       ];
 
       const drawProgressHeader = () => {
-        doc.rect(MARGIN, y, CONTENT_WIDTH, 19).fill(COLORS.headerWash);
-        drawRule(y + 19, COLORS.teal, 0.9);
+        drawGridRow(y, 19, cols, true);
         let x = MARGIN;
         cols.forEach((c) => {
           doc
@@ -645,6 +618,7 @@ export async function buildPdfReport(
       drawProgressHeader();
       analytics.recentProgress.forEach((record) => {
         ensureSpace(19, drawProgressHeader);
+        drawGridRow(y, 19, cols);
         const studentName = studentMap.get(record.studentProfileId)?.fullName ?? "Student";
         const vals = [
           record.attemptedAt.slice(0, 10),
@@ -678,12 +652,11 @@ export async function buildPdfReport(
           x += c.w;
         });
         y += 19;
-        drawRule(y, COLORS.hairline, 0.35);
       });
       y += 20;
     }
 
-    // 7. Educator Observation Notes (clean stacked entries with hairline dividers)
+    // 7. Educator Observation Notes (bordered text-only table)
     drawSectionHeading("Educator Observation Notes", 42);
     if (scopedNotes.length === 0) {
       doc
@@ -693,34 +666,76 @@ export async function buildPdfReport(
         .text("No educator observation notes recorded for this scope yet.", MARGIN, y);
       y += 22;
     } else {
-      scopedNotes.forEach((note, idx) => {
-        doc.font("Helvetica").fontSize(8.5);
-        const bodyH = doc.heightOfString(note.content, { width: CONTENT_WIDTH });
-        const blockH = 14 + bodyH + 8;
-        ensureSpace(blockH + 4);
+      const cols = [
+        { label: "Date", w: CONTENT_WIDTH * 0.14, align: "left" as const },
+        { label: "Student", w: CONTENT_WIDTH * 0.14, align: "left" as const },
+        { label: "Educator", w: CONTENT_WIDTH * 0.18, align: "left" as const },
+        { label: "Observation Note", w: CONTENT_WIDTH * 0.54, align: "left" as const },
+      ];
 
-        const headerLabel = selectedStudent
-          ? `${note.teacherName}  ·  ${formatShortDate(note.createdAt)}`
-          : `${note.studentName}  ·  ${note.teacherName}  ·  ${formatShortDate(note.createdAt)}`;
+      const drawNotesHeader = () => {
+        drawGridRow(y, 19, cols, true);
+        let x = MARGIN;
+        cols.forEach((c) => {
+          doc
+            .font("Helvetica-Bold")
+            .fontSize(7.8)
+            .fillColor(COLORS.ink)
+            .text(c.label, x + 5, y + 6, { width: c.w - 10, align: c.align, lineBreak: false });
+          x += c.w;
+        });
+        y += 19;
+      };
+
+      drawNotesHeader();
+      scopedNotes.forEach((note) => {
+        const noteColW = cols[3]!.w - 10;
+        doc.font("Helvetica").fontSize(8);
+        const bodyH = doc.heightOfString(note.content, { width: noteColW });
+        const rowH = Math.max(20, Math.ceil(bodyH) + 10);
+        ensureSpace(rowH, drawNotesHeader);
+        drawGridRow(y, rowH, cols);
+
+        let x = MARGIN;
+        doc
+          .font("Helvetica")
+          .fontSize(7.8)
+          .fillColor(COLORS.ink)
+          .text(formatShortDate(note.createdAt), x + 5, y + 6, {
+            width: cols[0]!.w - 10,
+            lineBreak: false,
+          });
+        x += cols[0]!.w;
+
         doc
           .font("Helvetica-Bold")
-          .fontSize(7.9)
-          .fillColor(COLORS.tealText)
-          .text(headerLabel, MARGIN, y, { width: CONTENT_WIDTH, lineBreak: false });
+          .fontSize(8)
+          .fillColor(COLORS.ink)
+          .text(truncateText(note.studentName, 14), x + 5, y + 6, {
+            width: cols[1]!.w - 10,
+            lineBreak: false,
+          });
+        x += cols[1]!.w;
 
         doc
           .font("Helvetica")
-          .fontSize(8.5)
+          .fontSize(8)
           .fillColor(COLORS.ink)
-          .text(note.content, MARGIN, y + 12, { width: CONTENT_WIDTH });
+          .text(truncateText(note.teacherName, 18), x + 5, y + 6, {
+            width: cols[2]!.w - 10,
+            lineBreak: false,
+          });
+        x += cols[2]!.w;
 
-        y += blockH;
-        if (idx < scopedNotes.length - 1) {
-          drawRule(y - 2, COLORS.hairline, 0.4);
-          y += 5;
-        }
+        doc
+          .font("Helvetica")
+          .fontSize(8)
+          .fillColor(COLORS.ink)
+          .text(note.content, x + 5, y + 5.5, { width: noteColW });
+
+        y += rowH;
       });
-      y += 16;
+      y += 20;
     }
 
     // 8. Recent Rewards & Recognition
@@ -742,8 +757,7 @@ export async function buildPdfReport(
       ];
 
       const drawAwardsHeader = () => {
-        doc.rect(MARGIN, y, CONTENT_WIDTH, 19).fill(COLORS.headerWash);
-        drawRule(y + 19, COLORS.teal, 0.9);
+        drawGridRow(y, 19, cols, true);
         let x = MARGIN;
         cols.forEach((c) => {
           doc
@@ -759,6 +773,7 @@ export async function buildPdfReport(
       drawAwardsHeader();
       scopedAwards.forEach((award) => {
         ensureSpace(19, drawAwardsHeader);
+        drawGridRow(y, 19, cols);
         const vals = [
           truncateText(award.reward.title, 32),
           award.reward.rewardType,
@@ -780,7 +795,6 @@ export async function buildPdfReport(
           x += c.w;
         });
         y += 19;
-        drawRule(y, COLORS.hairline, 0.4);
       });
     }
 

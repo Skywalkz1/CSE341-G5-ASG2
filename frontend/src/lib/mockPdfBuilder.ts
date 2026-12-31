@@ -42,13 +42,13 @@ interface ActivityAggregate {
 type Rgb = readonly [number, number, number];
 
 const COLORS = {
-  teal: [24 / 255, 61 / 255, 59 / 255] as Rgb,
-  tealText: [16 / 255, 53 / 255, 51 / 255] as Rgb,
-  ink: [24 / 255, 34 / 255, 36 / 255] as Rgb,
-  muted: [75 / 255, 85 / 255, 99 / 255] as Rgb,
-  headerWash: [243 / 255, 239 / 255, 230 / 255] as Rgb,
-  barTrack: [230 / 255, 224 / 255, 212 / 255] as Rgb,
-  hairline: [216 / 255, 208 / 255, 193 / 255] as Rgb,
+  teal: [0, 0, 0] as Rgb,
+  tealText: [0, 0, 0] as Rgb,
+  ink: [0, 0, 0] as Rgb,
+  muted: [0, 0, 0] as Rgb,
+  headerWash: [1, 1, 1] as Rgb,
+  barTrack: [229 / 255, 229 / 255, 229 / 255] as Rgb,
+  hairline: [212 / 255, 212 / 255, 212 / 255] as Rgb,
 } as const;
 
 const PAGE_W = 595.28;
@@ -340,12 +340,26 @@ export function buildProfessionalMockPdf(data: MockPdfReportData): string {
     canvas.line(MARGIN, yPos, MARGIN + CONTENT_W, yPos, color, width);
   };
 
+  const drawGridRow = (
+    yTop: number,
+    rowH: number,
+    cols: { w: number }[],
+    includeTop = false,
+  ) => {
+    if (includeTop) drawRule(yTop, COLORS.ink, 0.5);
+    drawRule(yTop + rowH, COLORS.ink, 0.5);
+    let x = MARGIN;
+    canvas.line(x, yTop, x, yTop + rowH, COLORS.ink, 0.5);
+    for (const c of cols) {
+      x += c.w;
+      canvas.line(x, yTop, x, yTop + rowH, COLORS.ink, 0.5);
+    }
+  };
+
   const drawSectionHeading = (title: string, minBodySpace = 52) => {
-    ensureSpace(22 + minBodySpace);
+    ensureSpace(18 + minBodySpace);
     canvas.text(title, MARGIN, y, { size: 10.5, bold: true, color: COLORS.teal });
-    y += 15;
-    drawRule(y, COLORS.hairline, 0.6);
-    y += 8;
+    y += 18;
   };
 
   // 1. Clean Institutional Letterhead (consistent with website "Bijak PPDK · USM")
@@ -385,27 +399,44 @@ export function buildProfessionalMockPdf(data: MockPdfReportData): string {
   drawRule(y, COLORS.teal, 1.2);
   y += 11;
 
-  // 2. Inline Scope Metadata Row (no box)
+  // 2. Inline Scope Metadata Grid (2 rows x 3 columns, no truncation)
   const preparedBy = actor ? `${actor.fullName} (@${actor.username})` : "PPDK Educator";
   const studentScopeLabel = selectedStudent
     ? `${selectedStudent.fullName} (@${selectedStudent.username})`
     : `All Students (${students.length} enrolled)`;
   const activityScopeLabel = selectedActivityTitle ?? "All Learning Activities";
 
-  const metaItems = [
-    { k: "Prepared By", v: truncateText(preparedBy, 24), w: CONTENT_W * 0.22 },
-    { k: "Student Scope", v: truncateText(studentScopeLabel, 24), w: CONTENT_W * 0.22 },
-    { k: "Activity Scope", v: truncateText(activityScopeLabel, 24), w: CONTENT_W * 0.24 },
-    { k: "Date Range", v: truncateText(data.dateRangeLabel ?? "All Time", 24), w: CONTENT_W * 0.21 },
-    { k: "Records", v: `${analytics.totalAttempts}`, w: CONTENT_W * 0.11 },
+  const metaRows = [
+    [
+      { k: "Prepared By", v: preparedBy },
+      { k: "Student Scope", v: studentScopeLabel },
+      { k: "Activity Scope", v: activityScopeLabel },
+    ],
+    [
+      { k: "Date Range", v: data.dateRangeLabel ?? "All Time" },
+      { k: "Records", v: `${analytics.totalAttempts} progress records` },
+    ],
   ];
-  let metaX = MARGIN;
-  for (const item of metaItems) {
-    canvas.text(item.k, metaX, y, { size: 7.2, color: COLORS.muted });
-    canvas.text(item.v, metaX, y + 10.5, { size: 8.2, bold: true, color: COLORS.ink });
-    metaX += item.w;
+  const metaColW = CONTENT_W / 3;
+  for (const row of metaRows) {
+    let maxRowH = 22;
+    row.forEach((item, idx) => {
+      const mx = MARGIN + idx * metaColW;
+      const colInnerW = metaColW - 10;
+      canvas.text(item.k, mx, y, { size: 7.2, color: COLORS.muted });
+      const wrapped = wrapTextToWidth(item.v, colInnerW, 8.4, true);
+      wrapped.forEach((line, lIdx) => {
+        canvas.text(line, mx, y + 10.5 + lIdx * 10.5, {
+          size: 8.4,
+          bold: true,
+          color: COLORS.ink,
+        });
+      });
+      maxRowH = Math.max(maxRowH, 10.5 + wrapped.length * 10.5 + 6);
+    });
+    y += maxRowH;
   }
-  y += 28;
+  y += 4;
   drawRule(y, COLORS.hairline, 0.5);
   y += 14;
 
@@ -428,10 +459,8 @@ export function buildProfessionalMockPdf(data: MockPdfReportData): string {
         : "Above 100 ms target"
       : "No telemetry yet";
 
-  const stripH = 54;
-  canvas.fillRect(MARGIN, y, CONTENT_W, stripH, COLORS.headerWash);
-  drawRule(y, COLORS.hairline, 0.5);
-  drawRule(y + stripH, COLORS.hairline, 0.5);
+  // 3. Clean Text-Only KPI Summary Row (white background, black text, no card)
+  const stripH = 44;
 
   const kpis = [
     {
@@ -462,12 +491,9 @@ export function buildProfessionalMockPdf(data: MockPdfReportData): string {
   const kpiW = CONTENT_W / kpis.length;
   kpis.forEach((kpi, idx) => {
     const kx = MARGIN + idx * kpiW;
-    if (idx > 0) {
-      canvas.line(kx, y + 10, kx, y + stripH - 10, COLORS.hairline, 0.5);
-    }
-    canvas.text(kpi.label, kx + 12, y + 10, { size: 6.8, bold: true, color: COLORS.muted });
-    canvas.text(kpi.value, kx + 12, y + 21, { size: 14.5, bold: true, color: kpi.color });
-    canvas.text(kpi.sub, kx + 12, y + 39, { size: 7.4, color: COLORS.muted });
+    canvas.text(kpi.label, kx, y + 2, { size: 6.8, bold: true, color: COLORS.muted });
+    canvas.text(kpi.value, kx, y + 13, { size: 14.5, bold: true, color: kpi.color });
+    canvas.text(kpi.sub, kx, y + 31, { size: 7.4, color: COLORS.muted });
   });
 
   y += stripH + 22;
@@ -515,8 +541,7 @@ export function buildProfessionalMockPdf(data: MockPdfReportData): string {
     ];
 
     const drawClassHeader = () => {
-      canvas.fillRect(MARGIN, y, CONTENT_W, 19, COLORS.headerWash);
-      drawRule(y + 19, COLORS.teal, 0.9);
+      drawGridRow(y, 19, cols, true);
       let x = MARGIN;
       cols.forEach((c) => {
         canvas.text(c.label, x + 5, y + 6, {
@@ -534,6 +559,7 @@ export function buildProfessionalMockPdf(data: MockPdfReportData): string {
     drawClassHeader();
     students.forEach((st) => {
       ensureSpace(20, drawClassHeader);
+      drawGridRow(y, 20, cols);
       const vals = [
         truncateText(st.fullName, 24),
         `@${truncateText(st.username, 16)}`,
@@ -554,12 +580,11 @@ export function buildProfessionalMockPdf(data: MockPdfReportData): string {
         x += c.w;
       });
       y += 20;
-      drawRule(y, COLORS.hairline, 0.4);
     });
     y += 20;
   }
 
-  // 5. Activity Performance Breakdown (hairline table + 3pt single-tone teal sparkbar)
+  // 5. Activity Performance Breakdown (bordered text-only table)
   drawSectionHeading("Activity Performance Breakdown", 46);
   if (breakdown.length === 0) {
     canvas.text("No activity performance data available for the selected filter.", MARGIN, y, {
@@ -569,15 +594,14 @@ export function buildProfessionalMockPdf(data: MockPdfReportData): string {
     y += 22;
   } else {
     const cols = [
-      { label: "Learning Activity", w: CONTENT_W * 0.35, align: "left" as const },
-      { label: "Attempts", w: CONTENT_W * 0.11, align: "right" as const },
-      { label: "Avg Score", w: CONTENT_W * 0.12, align: "right" as const },
-      { label: "Avg Accuracy", w: CONTENT_W * 0.29, align: "left" as const },
-      { label: "Avg Time", w: CONTENT_W * 0.13, align: "right" as const },
+      { label: "Learning Activity", w: CONTENT_W * 0.44, align: "left" as const },
+      { label: "Attempts", w: CONTENT_W * 0.13, align: "right" as const },
+      { label: "Avg Score", w: CONTENT_W * 0.14, align: "right" as const },
+      { label: "Avg Accuracy", w: CONTENT_W * 0.15, align: "right" as const },
+      { label: "Avg Time", w: CONTENT_W * 0.14, align: "right" as const },
     ];
     const drawBreakdownHeader = () => {
-      canvas.fillRect(MARGIN, y, CONTENT_W, 19, COLORS.headerWash);
-      drawRule(y + 19, COLORS.teal, 0.9);
+      drawGridRow(y, 19, cols, true);
       let x = MARGIN;
       cols.forEach((c) => {
         canvas.text(c.label, x + 5, y + 6, {
@@ -594,57 +618,27 @@ export function buildProfessionalMockPdf(data: MockPdfReportData): string {
 
     drawBreakdownHeader();
     breakdown.forEach((row) => {
-      ensureSpace(21, drawBreakdownHeader);
+      ensureSpace(20, drawBreakdownHeader);
+      drawGridRow(y, 20, cols);
+      const vals = [
+        truncateText(row.activityTitle, 36),
+        String(row.attempts),
+        row.avgScore.toFixed(0),
+        `${row.avgAccuracyPct.toFixed(1)}%`,
+        formatDuration(row.avgDurationMs),
+      ];
       let x = MARGIN;
-      canvas.text(truncateText(row.activityTitle, 28), x + 5, y + 6.5, {
-        size: 8.2,
-        bold: true,
-        color: COLORS.ink,
+      cols.forEach((c, cIdx) => {
+        canvas.text(vals[cIdx] ?? "", x + 5, y + 6, {
+          size: 8.2,
+          bold: cIdx === 0 || cIdx === 3,
+          color: COLORS.ink,
+          width: c.w - 10,
+          align: c.align,
+        });
+        x += c.w;
       });
-      x += cols[0]!.w;
-
-      canvas.text(String(row.attempts), x + 5, y + 6.5, {
-        size: 8.2,
-        color: COLORS.ink,
-        width: cols[1]!.w - 10,
-        align: "right",
-      });
-      x += cols[1]!.w;
-
-      canvas.text(row.avgScore.toFixed(0), x + 5, y + 6.5, {
-        size: 8.2,
-        color: COLORS.ink,
-        width: cols[2]!.w - 10,
-        align: "right",
-      });
-      x += cols[2]!.w;
-
-      // Minimal 3pt single-tone teal sparkbar
-      const barX = x + 5;
-      const barY = y + 9.5;
-      const barW = 86;
-      const barH = 3;
-      const fillW = Math.max(1.5, Math.min(barW, (row.avgAccuracyPct / 100) * barW));
-      canvas.fillRect(barX, barY, barW, barH, COLORS.barTrack);
-      canvas.fillRect(barX, barY, fillW, barH, COLORS.teal);
-      canvas.text(`${row.avgAccuracyPct.toFixed(1)}%`, barX + barW + 6, y + 6.5, {
-        size: 8,
-        bold: true,
-        color: COLORS.tealText,
-        width: 44,
-        align: "right",
-      });
-      x += cols[3]!.w;
-
-      canvas.text(formatDuration(row.avgDurationMs), x + 5, y + 6.5, {
-        size: 8.2,
-        color: COLORS.ink,
-        width: cols[4]!.w - 10,
-        align: "right",
-      });
-
-      y += 21;
-      drawRule(y, COLORS.hairline, 0.4);
+      y += 20;
     });
     y += 20;
   }
@@ -671,8 +665,7 @@ export function buildProfessionalMockPdf(data: MockPdfReportData): string {
     ];
 
     const drawProgressHeader = () => {
-      canvas.fillRect(MARGIN, y, CONTENT_W, 19, COLORS.headerWash);
-      drawRule(y + 19, COLORS.teal, 0.9);
+      drawGridRow(y, 19, cols, true);
       let x = MARGIN;
       cols.forEach((c) => {
         canvas.text(c.label, x + 3, y + 6, {
@@ -690,6 +683,7 @@ export function buildProfessionalMockPdf(data: MockPdfReportData): string {
     drawProgressHeader();
     analytics.recentProgress.forEach((record) => {
       ensureSpace(19, drawProgressHeader);
+      drawGridRow(y, 19, cols);
       const studentName = studentMap.get(record.studentProfileId)?.fullName ?? "Student";
       const vals = [
         record.attemptedAt.slice(0, 10),
@@ -720,12 +714,11 @@ export function buildProfessionalMockPdf(data: MockPdfReportData): string {
         x += c.w;
       });
       y += 19;
-      drawRule(y, COLORS.hairline, 0.35);
     });
     y += 20;
   }
 
-  // 7. Educator Observation Notes (clean stacked entries with hairline dividers)
+  // 7. Educator Observation Notes (bordered text-only table)
   drawSectionHeading("Educator Observation Notes", 42);
   if (data.notes.length === 0) {
     canvas.text("No educator observation notes recorded for this scope yet.", MARGIN, y, {
@@ -734,28 +727,70 @@ export function buildProfessionalMockPdf(data: MockPdfReportData): string {
     });
     y += 22;
   } else {
-    const visibleNotes = data.notes.slice(0, 10);
-    visibleNotes.forEach((note, idx) => {
-      const wrapped = wrapTextToWidth(note.content, CONTENT_W, 8.5, false);
-      const blockH = 14 + wrapped.length * 11.5 + 8;
-      ensureSpace(blockH + 4);
+    const cols = [
+      { label: "Date", w: CONTENT_W * 0.14, align: "left" as const },
+      { label: "Student", w: CONTENT_W * 0.14, align: "left" as const },
+      { label: "Educator", w: CONTENT_W * 0.18, align: "left" as const },
+      { label: "Observation Note", w: CONTENT_W * 0.54, align: "left" as const },
+    ];
 
-      const headerLabel = selectedStudent
-        ? `${note.teacherName}  ·  ${formatShortDate(note.createdAt)}`
-        : `${note.studentName}  ·  ${note.teacherName}  ·  ${formatShortDate(note.createdAt)}`;
-      canvas.text(headerLabel, MARGIN, y, { size: 7.9, bold: true, color: COLORS.tealText });
+    const drawNotesHeader = () => {
+      drawGridRow(y, 19, cols, true);
+      let x = MARGIN;
+      cols.forEach((c) => {
+        canvas.text(c.label, x + 5, y + 6, {
+          size: 7.8,
+          bold: true,
+          color: COLORS.ink,
+          width: c.w - 10,
+          align: c.align,
+        });
+        x += c.w;
+      });
+      y += 19;
+    };
+
+    drawNotesHeader();
+    data.notes.slice(0, 10).forEach((note) => {
+      const noteColW = cols[3]!.w - 10;
+      const wrapped = wrapTextToWidth(note.content, noteColW, 8, false);
+      const rowH = Math.max(20, wrapped.length * 10.5 + 10);
+      ensureSpace(rowH, drawNotesHeader);
+      drawGridRow(y, rowH, cols);
+
+      let x = MARGIN;
+      canvas.text(formatShortDate(note.createdAt), x + 5, y + 6, {
+        size: 7.8,
+        color: COLORS.ink,
+        width: cols[0]!.w - 10,
+      });
+      x += cols[0]!.w;
+
+      canvas.text(truncateText(note.studentName, 14), x + 5, y + 6, {
+        size: 8,
+        bold: true,
+        color: COLORS.ink,
+        width: cols[1]!.w - 10,
+      });
+      x += cols[1]!.w;
+
+      canvas.text(truncateText(note.teacherName, 18), x + 5, y + 6, {
+        size: 8,
+        color: COLORS.ink,
+        width: cols[2]!.w - 10,
+      });
+      x += cols[2]!.w;
 
       wrapped.forEach((line, lIdx) => {
-        canvas.text(line, MARGIN, y + 12 + lIdx * 11.5, { size: 8.5, color: COLORS.ink });
+        canvas.text(line, x + 5, y + 5.5 + lIdx * 10.5, {
+          size: 8,
+          color: COLORS.ink,
+        });
       });
 
-      y += blockH;
-      if (idx < visibleNotes.length - 1) {
-        drawRule(y - 2, COLORS.hairline, 0.4);
-        y += 5;
-      }
+      y += rowH;
     });
-    y += 16;
+    y += 20;
   }
 
   // 8. Recent Rewards & Recognition
@@ -776,8 +811,7 @@ export function buildProfessionalMockPdf(data: MockPdfReportData): string {
     ];
 
     const drawAwardsHeader = () => {
-      canvas.fillRect(MARGIN, y, CONTENT_W, 19, COLORS.headerWash);
-      drawRule(y + 19, COLORS.teal, 0.9);
+      drawGridRow(y, 19, cols, true);
       let x = MARGIN;
       cols.forEach((c) => {
         canvas.text(c.label, x + 5, y + 6, {
@@ -795,6 +829,7 @@ export function buildProfessionalMockPdf(data: MockPdfReportData): string {
     drawAwardsHeader();
     data.awards.slice(0, 12).forEach((award) => {
       ensureSpace(19, drawAwardsHeader);
+      drawGridRow(y, 19, cols);
       const vals = [
         truncateText(award.reward.title, 32),
         award.reward.rewardType,
@@ -814,7 +849,6 @@ export function buildProfessionalMockPdf(data: MockPdfReportData): string {
         x += c.w;
       });
       y += 19;
-      drawRule(y, COLORS.hairline, 0.4);
     });
   }
 
