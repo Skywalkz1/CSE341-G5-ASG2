@@ -18,6 +18,7 @@ import type {
   OfflineSyncResponse,
   PatchPreferencesRequest,
   ProgressRecordSummaryDTO,
+  RegisterRequest,
   ReorderScheduleRequest,
   ReportExportFormat,
   RewardAwardDTO,
@@ -40,6 +41,7 @@ import {
   loginRequestSchema,
   offlineSyncRequestSchema,
   patchPreferencesRequestSchema,
+  registerRequestSchema,
   reorderScheduleRequestSchema,
   submitProgressRequestSchema,
   updateUserRoleRequestSchema,
@@ -666,6 +668,60 @@ function recordProgressInternal(
 }
 
 export const mockApi = {
+  async register(rawBody: RegisterRequest): Promise<LoginResponse> {
+    const body = registerRequestSchema.parse(rawBody);
+    const db = loadDb();
+    if (db.users.some((u) => u.username === body.username)) {
+      throw new ApiError(409, "CONFLICT", `Username '${body.username}' already exists.`);
+    }
+    const userId = nextUuidV4();
+    const studentProfileId = nextUuidV4();
+    const record: MockUserRecord = {
+      id: userId,
+      username: body.username,
+      password: body.password,
+      fullName: body.fullName,
+      role: "CHILD",
+      studentProfileId,
+      isActive: true,
+      createdAt: new Date().toISOString(),
+    };
+    db.users.push(record);
+
+    const starterActivities = db.activities
+      .filter((a) => a.slug === "sound-matching" || a.slug === "daily-living")
+      .map((activity, index) => ({
+        assignmentId: nextUuidV4(),
+        scheduleOrder: index + 1,
+        difficultyLevel: "EASY" as const,
+        isCompleted: false,
+        activity,
+      }));
+
+    db.students.push({
+      studentProfileId,
+      userId,
+      scheduleTitle: "Today's Learning Board",
+      totalPoints: 0,
+      preferences: {
+        audioInstructions: true,
+        textToSpeech: true,
+        calmMode: false,
+        speechRate: 0.9,
+      },
+      assignments: starterActivities,
+      awards: [],
+      notes: [],
+    });
+    appendAudit(db, record, "USER_CREATED", "USER", userId, {
+      role: "CHILD",
+      username: body.username,
+      selfRegistered: true,
+    });
+    saveDb(db);
+    return { token: `mock-jwt:${userId}`, user: toUserDto(record) };
+  },
+
   async login(rawBody: LoginRequest): Promise<LoginResponse> {
     const body = loginRequestSchema.parse(rawBody);
     const db = loadDb();

@@ -17,6 +17,7 @@ import type {
   OfflineSyncRequest,
   OfflineSyncResponse,
   PatchPreferencesRequest,
+  RegisterRequest,
   ReorderScheduleRequest,
   ReportExportFormat,
   RewardAwardDTO,
@@ -99,6 +100,14 @@ function buildQuery(params: Record<string, string | number | undefined>): string
 }
 
 export const apiClient = {
+  async register(body: RegisterRequest): Promise<LoginResponse> {
+    if (isMockApiEnabled()) return mockApi.register(body);
+    return requestJson<LoginResponse>("/auth/register", {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+  },
+
   async login(body: LoginRequest): Promise<LoginResponse> {
     if (isMockApiEnabled()) return mockApi.login(body);
     return requestJson<LoginResponse>("/auth/login", {

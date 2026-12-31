@@ -9,6 +9,8 @@ import { ArrowDown, ArrowUp, CheckCircle2, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router";
 import { apiClient } from "../../lib/apiClient";
+import { Flip, gsap, useGSAP } from "../../lib/gsap";
+import { useMotionAllowed } from "../../lib/useMotionAllowed";
 import { Button } from "../../ui_components/Button";
 import { EmptyState, ErrorBanner, TableSkeleton } from "../WorkspaceStates";
 
@@ -27,6 +29,51 @@ export function AssignmentsPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLOListElement>(null);
+  const flipStateRef = useRef<Flip.FlipState | null>(null);
+  const motionAllowed = useMotionAllowed();
+  const orderSignature = assignments.map((a) => a.assignmentId).join(",");
+
+  useGSAP(
+    () => {
+      if (!motionAllowed || loading || assignments.length === 0) return;
+
+      gsap.from("[data-gsap='schedule-item']", {
+        y: 10,
+        autoAlpha: 0.01,
+        stagger: 0.05,
+        duration: 0.32,
+        ease: "power2.out",
+        clearProps: "transform,opacity,visibility",
+      });
+    },
+    {
+      scope: containerRef,
+      dependencies: [motionAllowed, loading, selectedStudentId],
+      revertOnUpdate: true,
+    },
+  );
+
+  useGSAP(
+    () => {
+      const state = flipStateRef.current;
+      flipStateRef.current = null;
+      if (!state || !motionAllowed) return;
+
+      Flip.from(state, {
+        duration: 0.35,
+        ease: "power2.out",
+        simple: true,
+        clearProps: "transform",
+      });
+    },
+    {
+      scope: containerRef,
+      dependencies: [orderSignature, motionAllowed],
+      revertOnUpdate: true,
+    },
+  );
 
   const loadBootstrap = useCallback(async () => {
     setLoading(true);
@@ -109,6 +156,9 @@ export function AssignmentsPage() {
       const res = await apiClient.reorderSchedule(selectedStudentId, {
         orderedAssignmentIds: nextOrder.map((a) => a.assignmentId),
       });
+      if (motionAllowed && listRef.current) {
+        flipStateRef.current = Flip.getState(listRef.current.querySelectorAll("[data-flip-id]"));
+      }
       setAssignments(res.assignments);
       setStatusMsg("Updated First-Then board order.");
     } catch {
@@ -149,7 +199,7 @@ export function AssignmentsPage() {
   const selectedActivityTitle = activities.find((a) => a.id === newActivityId)?.title;
 
   return (
-    <div className="space-y-6">
+    <div ref={containerRef} className="space-y-6">
       <div>
         <h1 className="font-display text-[1.75rem] font-bold leading-[1.3] text-[var(--color-ink)]">
           Activity Assignments
@@ -292,10 +342,12 @@ export function AssignmentsPage() {
                 description="Choose an activity and difficulty above to build their First-Then learning sequence."
               />
             ) : (
-              <ol className="space-y-3">
+              <ol ref={listRef} className="space-y-3">
                 {assignments.map((item, idx) => (
                   <li
                     key={item.assignmentId}
+                    data-flip-id={item.assignmentId}
+                    data-gsap="schedule-item"
                     className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-4"
                   >
                     <div className="flex items-center gap-4">

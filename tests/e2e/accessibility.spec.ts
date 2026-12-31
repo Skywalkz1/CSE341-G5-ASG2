@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { waitForMotionToSettle } from "./helpers/motion";
 
 const CHILD_ROUTES = [
   { path: "/child", heading: /Today's Learning Board/i },
@@ -15,6 +16,7 @@ async function signInViaDemoButton(page: Page, buttonPattern: RegExp) {
 }
 
 async function assertChildAccessibilityInvariants(page: Page, routeLabel: string) {
+  await waitForMotionToSettle(page);
   const axeResult = await new AxeBuilder({ page }).analyze();
   expect(axeResult.violations, `Axe WCAG violations on ${routeLabel}`).toEqual([]);
 
@@ -164,6 +166,7 @@ test.describe("QA-1: Full Application Accessibility, Touch Targets & Calm Mode",
     for (const route of teacherRoutes) {
       await page.goto(route.path);
       await expect(page.getByRole("heading", { level: 1, name: route.heading })).toBeVisible();
+      await waitForMotionToSettle(page);
       const axe = await new AxeBuilder({ page }).analyze();
       expect(axe.violations, `Axe violations on ${route.path}`).toEqual([]);
       const overflowX = await page.evaluate(
@@ -183,6 +186,7 @@ test.describe("QA-1: Full Application Accessibility, Touch Targets & Calm Mode",
     for (const route of adminRoutes) {
       await page.goto(route.path);
       await expect(page.getByRole("heading", { level: 1, name: route.heading })).toBeVisible();
+      await waitForMotionToSettle(page);
       const axe = await new AxeBuilder({ page }).analyze();
       expect(axe.violations, `Axe violations on ${route.path}`).toEqual([]);
       const overflowX = await page.evaluate(

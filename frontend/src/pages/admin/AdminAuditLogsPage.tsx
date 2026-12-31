@@ -1,8 +1,10 @@
 import type { AuditAction, AuditLogEntryDTO } from "@bijak-ppdk/shared";
 import { AUDIT_ACTIONS } from "@bijak-ppdk/shared";
 import { Lock, RefreshCw } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { apiClient } from "../../lib/apiClient";
+import { gsap, useGSAP } from "../../lib/gsap";
+import { useMotionAllowed } from "../../lib/useMotionAllowed";
 import { Button } from "../../ui_components/Button";
 import {
   AuditActionBadge,
@@ -19,6 +21,24 @@ export function AdminAuditLogsPage() {
   const [limit, setLimit] = useState<number>(50);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const motionAllowed = useMotionAllowed();
+
+  useGSAP(
+    () => {
+      if (!motionAllowed) return;
+
+      gsap.from("[data-gsap='audit-section']", {
+        y: 10,
+        autoAlpha: 0.01,
+        stagger: 0.06,
+        duration: 0.35,
+        ease: "power2.out",
+        clearProps: "transform,opacity,visibility",
+      });
+    },
+    { scope: containerRef, dependencies: [motionAllowed], revertOnUpdate: true },
+  );
 
   const loadLogs = useCallback(async () => {
     setLoading(true);
@@ -41,8 +61,8 @@ export function AdminAuditLogsPage() {
   }, [loadLogs]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div ref={containerRef} className="space-y-6">
+      <div data-gsap="audit-section" className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-[1.75rem] font-bold leading-[1.3] text-[var(--color-ink)]">
             System Audit Logs
@@ -61,6 +81,7 @@ export function AdminAuditLogsPage() {
 
       {/* Filter Bar */}
       <section
+        data-gsap="audit-section"
         aria-label="Audit log filters"
         className="flex flex-wrap items-end gap-4 rounded-[var(--radius-card)] border-2 border-[var(--color-border-decorative)] bg-[var(--color-surface)] p-4"
       >

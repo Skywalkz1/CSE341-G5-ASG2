@@ -241,4 +241,35 @@ describe("mockApi contract compliance", () => {
       logsRes.logs.some((l) => l.action === "ACCESS_DENIED" && l.actorUsername === "adam_student"),
     ).toBe(true);
   });
+
+  it("registers a new CHILD account, rejects duplicate usernames, and allows immediate login", async () => {
+    const created = loginResponseSchema.parse(
+      await mockApi.register({
+        fullName: "Aisyah",
+        username: "aisyah_student",
+        password: "Child@PPDK2026",
+      }),
+    );
+    expect(created.user.role).toBe("CHILD");
+    expect(created.user.studentProfileId).not.toBeNull();
+    expect("password" in created.user).toBe(false);
+
+    const schedule = childScheduleResponseSchema.parse(
+      await mockApi.getChildSchedule(created.token),
+    );
+    expect(schedule.assignments.length).toBeGreaterThanOrEqual(2);
+
+    await expect(
+      mockApi.register({
+        fullName: "Duplicate",
+        username: "aisyah_student",
+        password: "Child@PPDK2026",
+      }),
+    ).rejects.toMatchObject({ status: 409, code: "CONFLICT" } satisfies Partial<ApiError>);
+
+    const signedIn = loginResponseSchema.parse(
+      await mockApi.login({ username: "aisyah_student", password: "Child@PPDK2026" }),
+    );
+    expect(signedIn.user.id).toBe(created.user.id);
+  });
 });

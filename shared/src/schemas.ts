@@ -45,6 +45,12 @@ export const loginRequestSchema = z.object({
   password: z.string().min(1),
 });
 
+export const registerRequestSchema = z.object({
+  username: z.string().trim().min(3).max(64),
+  password: z.string().min(8).max(128),
+  fullName: z.string().trim().min(1).max(120),
+});
+
 export const loginResponseSchema = z.object({
   token: z.string().min(1),
   user: userDtoSchema,
