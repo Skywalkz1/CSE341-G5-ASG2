@@ -169,8 +169,8 @@ export function ChildHomePage() {
     const first = remaining[0];
     const then = remaining[1];
     const spoken = first
-      ? `First: ${first.activity.title}. Then: ${then ? then.activity.title : "Earn your star"}.`
-      : "You finished today's learning board. Well done!";
+      ? `Hi friend! Ready to play? First, let's do ${first.activity.title}! Then, ${then ? then.activity.title : "you get your shiny star"}! You can do it!`
+      : "Yay! You finished today's learning board! Good job, superstar!";
 
     setIsSpeaking(true);
     try {

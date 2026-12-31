@@ -77,6 +77,136 @@ describe("Warm Classroom Storybook leaf ui_components", () => {
     expect(playToneSpy).toHaveBeenCalledTimes(2);
   });
 
+  it("picks an upbeat female teacher voice over male system voices and raises pitch in Standard Mode", async () => {
+    const davidVoice = {
+      name: "Microsoft David Desktop - English (United States)",
+      lang: "en-US",
+      default: true,
+      localService: true,
+      voiceURI: "david",
+    } as SpeechSynthesisVoice;
+    const ziraVoice = {
+      name: "Microsoft Zira Desktop - English (United States)",
+      lang: "en-US",
+      default: false,
+      localService: true,
+      voiceURI: "zira",
+    } as SpeechSynthesisVoice;
+    const ariaVoice = {
+      name: "Microsoft Aria Online (Natural) - English (United States)",
+      lang: "en-US",
+      default: false,
+      localService: false,
+      voiceURI: "aria",
+    } as SpeechSynthesisVoice;
+
+    const spokenUtterances: Array<{ voice: SpeechSynthesisVoice | null; pitch: number; rate: number }> =
+      [];
+
+    class FakeUtterance {
+      text: string;
+      rate = 1;
+      pitch = 1;
+      lang = "en-US";
+      voice: SpeechSynthesisVoice | null = null;
+      onend: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      constructor(text: string) {
+        this.text = text;
+      }
+    }
+
+    vi.stubGlobal("SpeechSynthesisUtterance", FakeUtterance);
+    vi.stubGlobal("speechSynthesis", {
+      cancel: vi.fn(),
+      getVoices: () => [davidVoice, ziraVoice, ariaVoice],
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      speak: (u: FakeUtterance) => {
+        spokenUtterances.push({ voice: u.voice, pitch: u.pitch, rate: u.rate });
+        u.onend?.();
+      },
+    });
+
+    const engine = new AudioEngine();
+    await engine.speak("Hi friend!", {
+      calmMode: false,
+      audioInstructions: true,
+      textToSpeech: true,
+      speechRate: 0.9,
+    });
+
+    expect(spokenUtterances).toHaveLength(1);
+    expect(spokenUtterances[0]!.voice).toBe(ariaVoice);
+    expect(spokenUtterances[0]!.pitch).toBeGreaterThan(1.1);
+  });
+
+  it("plays recorded voice-*.mp3 clips before TTS and falls back to TTS when no clip matches", async () => {
+    const playedSrcs: Array<{ src: string; rate: number }> = [];
+    const speakFallbackSpy = vi.fn();
+
+    class FakeAudio {
+      src: string;
+      playbackRate = 1;
+      onended: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      pause = vi.fn();
+      constructor(src: string) {
+        this.src = src;
+      }
+      play() {
+        playedSrcs.push({ src: this.src, rate: this.playbackRate });
+        queueMicrotask(() => this.onended?.());
+        return Promise.resolve();
+      }
+    }
+
+    class FakeUtterance {
+      text: string;
+      rate = 1;
+      pitch = 1;
+      lang = "en-US";
+      voice: SpeechSynthesisVoice | null = null;
+      onend: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      constructor(text: string) {
+        this.text = text;
+      }
+    }
+
+    vi.stubGlobal("Audio", FakeAudio);
+    vi.stubGlobal("SpeechSynthesisUtterance", FakeUtterance);
+    vi.stubGlobal("speechSynthesis", {
+      cancel: vi.fn(),
+      getVoices: () => [],
+      speak: (u: FakeUtterance) => {
+        speakFallbackSpy(u.text);
+        u.onend?.();
+      },
+    });
+
+    const engine = new AudioEngine();
+    const prefs = {
+      calmMode: false,
+      audioInstructions: true,
+      textToSpeech: true,
+      speechRate: 0.9,
+    };
+
+    await engine.speak("Happy", prefs);
+    await engine.speak("Hi friend! Let's do Washing Hands together!", prefs);
+    await engine.speak("Hi friend! Let's do Packing School Bag together!", prefs);
+    await engine.speak("Unrecorded custom phrase", prefs);
+
+    expect(playedSrcs.map((p) => p.src)).toEqual([
+      "/audio/voice-happy.mp3",
+      "/audio/voice-hands.mp3",
+      "/audio/voice-bag.mp3",
+    ]);
+    expect(speakFallbackSpy).toHaveBeenCalledTimes(1);
+    expect(speakFallbackSpy.mock.calls[0]![0]).toContain("Unrecorded custom phrase");
+  });
+
   it("reserves fixed height in GentleFeedbackBanner and never renders 'Wrong' or danger color", () => {
     const { rerender, container } = render(<GentleFeedbackBanner state="idle" />);
     const region = screen.getByRole("status");

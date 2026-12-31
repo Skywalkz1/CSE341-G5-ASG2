@@ -76,10 +76,10 @@ export function DailyLivingActivity({
   const handleReadPrompt = async () => {
     setIsReadingPrompt(true);
     try {
-      const stepGuide = isRoundSolved
-        ? `${round.routineTitle} is complete!`
-        : `Choose Step ${placedCount + 1} of ${totalStepsInRound}.`;
-      await audioEngine.speak(`${round.routineTitle}. ${round.prompt} ${stepGuide}`, preferences);
+      const spoken = isRoundSolved
+        ? `Yay! Good job! ${round.routineTitle} is all done!`
+        : `Hi friend! Let's do ${round.routineTitle} together! ${round.prompt} Can you tap Step ${placedCount + 1}?`;
+      await audioEngine.speak(spoken, preferences);
     } finally {
       setIsReadingPrompt(false);
     }

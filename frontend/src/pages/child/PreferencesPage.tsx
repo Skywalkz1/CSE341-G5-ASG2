@@ -83,7 +83,7 @@ export function PreferencesPage() {
     setIsTestingVoice(true);
     try {
       await audioEngine.speak(
-        "Welcome to Bijak PPDK. Let us learn together at your pace.",
+        "Hi friend! Yay, let's learn and play together! Good job!",
         preferences,
       );
     } finally {
